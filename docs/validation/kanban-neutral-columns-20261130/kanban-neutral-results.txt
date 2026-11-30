@@ -1,0 +1,13 @@
+Browserslist: browsers data (caniuse-lite) is 9 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✔ [after light] Kanban a 320/390/834/1440 px y vista completa de las ocho fases (5316.639714ms)
+✔ [after dark] Kanban a 320/390/834/1440 px y vista completa de las ocho fases (4248.075488ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9940.40615

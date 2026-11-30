@@ -1,0 +1,630 @@
+{
+  "light": [
+    {
+      "stage": "queue",
+      "header": {
+        "backgroundColor": "color(srgb 0.920314 0.933098 0.948353)",
+        "color": "rgb(31, 41, 55)",
+        "borderBottomColor": "color(srgb 0.715294 0.759216 0.814902)",
+        "paddingTop": "15px",
+        "paddingBottom": "12px",
+        "marginTop": "3px",
+        "height": "52px",
+        "fontSize": "16px",
+        "title": {
+          "color": "rgb(31, 41, 55)",
+          "fontSize": "15px",
+          "fontWeight": "500",
+          "letterSpacing": "-0.15px"
+        },
+        "icon": {
+          "color": "rgb(51, 65, 85)",
+          "width": "18px"
+        },
+        "count": {
+          "color": "rgb(51, 65, 85)",
+          "backgroundColor": "color(srgb 0.914902 0.923686 0.936314)",
+          "borderTopColor": "color(srgb 0.392157 0.454902 0.545098 / 0.35)",
+          "height": "24px",
+          "fontSize": "13px"
+        }
+      },
+      "column": {
+        "borderTopColor": "color(srgb 0.707216 0.751608 0.808157)",
+        "boxShadow": "rgb(100, 116, 139) 0px 3px 0px 0px inset",
+        "width": "300px",
+        "borderRadius": "12px"
+      },
+      "columnBg": "color(srgb 0.911922 0.930431 0.950588)",
+      "bodyBg": "rgba(0, 0, 0, 0)",
+      "bodyPadding": "12px"
+    },
+    {
+      "stage": "analysis",
+      "header": {
+        "backgroundColor": "color(srgb 0.885725 0.938745 0.969529)",
+        "color": "rgb(31, 41, 55)",
+        "borderBottomColor": "color(srgb 0.638431 0.771765 0.861961)",
+        "paddingTop": "15px",
+        "paddingBottom": "12px",
+        "marginTop": "3px",
+        "height": "52px",
+        "fontSize": "16px",
+        "title": {
+          "color": "rgb(31, 41, 55)",
+          "fontSize": "15px",
+          "fontWeight": "500",
+          "letterSpacing": "-0.15px"
+        },
+        "icon": {
+          "color": "rgb(7, 89, 133)",
+          "width": "18px"
+        },
+        "count": {
+          "color": "rgb(7, 89, 133)",
+          "backgroundColor": "color(srgb 0.861098 0.932471 0.969255)",
+          "borderTopColor": "color(srgb 0.00784314 0.517647 0.780392 / 0.35)",
+          "height": "24px",
+          "fontSize": "13px"
+        }
+      },
+      "column": {
+        "borderTopColor": "color(srgb 0.622667 0.765412 0.859922)",
+        "boxShadow": "rgb(2, 132, 199) 0px 3px 0px 0px inset",
+        "width": "300px",
+        "borderRadius": "12px"
+      },
+      "columnBg": "color(srgb 0.888863 0.934196 0.964706)",
+      "bodyBg": "rgba(0, 0, 0, 0)",
+      "bodyPadding": "12px"
+    },
+    {
+      "stage": "design",
+      "header": {
+        "backgroundColor": "color(srgb 0.889608 0.944392 0.947294)",
+        "color": "rgb(31, 41, 55)",
+        "borderBottomColor": "color(srgb 0.647059 0.784314 0.812549)",
+        "paddingTop": "15px",
+        "paddingBottom": "12px",
+        "marginTop": "3px",
+        "height": "52px",
+        "fontSize": "16px",
+        "title": {
+          "color": "rgb(31, 41, 55)",
+          "fontSize": "15px",
+          "fontWeight": "500",
+          "letterSpacing": "-0.15px"
+        },
+        "icon": {
+          "color": "rgb(17, 94, 89)",
+          "width": "18px"
+        },
+        "count": {
+          "color": "rgb(17, 94, 89)",
+          "backgroundColor": "color(srgb 0.867137 0.941255 0.934667)",
+          "borderTopColor": "color(srgb 0.0509804 0.580392 0.533333 / 0.35)",
+          "height": "24px",
+          "fontSize": "13px"
+        }
+      },
+      "column": {
+        "borderTopColor": "color(srgb 0.632157 0.779216 0.805569)",
+        "boxShadow": "rgb(13, 148, 136) 0px 3px 0px 0px inset",
+        "width": "300px",
+        "borderRadius": "12px"
+      },
+      "columnBg": "color(srgb 0.891451 0.937961 0.949882)",
+      "bodyBg": "rgba(0, 0, 0, 0)",
+      "bodyPadding": "12px"
+    },
+    {
+      "stage": "build",
+      "header": {
+        "backgroundColor": "color(srgb 0.895608 0.912627 0.948)",
+        "color": "rgb(31, 41, 55)",
+        "borderBottomColor": "color(srgb 0.660392 0.713726 0.814118)",
+        "paddingTop": "15px",
+        "paddingBottom": "12px",
+        "marginTop": "3px",
+        "height": "52px",
+        "fontSize": "16px",
+        "title": {
+          "color": "rgb(31, 41, 55)",
+          "fontSize": "15px",
+          "fontWeight": "500",
+          "letterSpacing": "-0.15px"
+        },
+        "icon": {
+          "color": "rgb(30, 58, 138)",
+          "width": "18px"
+        },
+        "count": {
+          "color": "rgb(30, 58, 138)",
+          "backgroundColor": "color(srgb 0.876471 0.891843 0.935765)",
+          "borderTopColor": "color(srgb 0.117647 0.227451 0.541176 / 0.35)",
+          "height": "24px",
+          "fontSize": "13px"
+        }
+      },
+      "column": {
+        "borderTopColor": "color(srgb 0.646824 0.701569 0.807294)",
+        "boxShadow": "rgb(30, 58, 138) 0px 3px 0px 0px inset",
+        "width": "300px",
+        "borderRadius": "12px"
+      },
+      "columnBg": "color(srgb 0.895451 0.916784 0.950353)",
+      "bodyBg": "rgba(0, 0, 0, 0)",
+      "bodyPadding": "12px"
+    },
+    {
+      "stage": "review",
+      "header": {
+        "backgroundColor": "color(srgb 0.959843 0.948627 0.907412)",
+        "color": "rgb(31, 41, 55)",
+        "borderBottomColor": "color(srgb 0.803137 0.793725 0.723922)",
+        "paddingTop": "15px",
+        "paddingBottom": "12px",
+        "marginTop": "3px",
+        "height": "52px",
+        "fontSize": "16px",
+        "title": {
+          "color": "rgb(31, 41, 55)",
+          "fontSize": "15px",
+          "fontWeight": "500",
+          "letterSpacing": "-0.15px"
+        },
+        "icon": {
+          "color": "rgb(133, 77, 14)",
+          "width": "18px"
+        },
+        "count": {
+          "color": "rgb(133, 77, 14)",
+          "backgroundColor": "color(srgb 0.976392 0.947843 0.872627)",
+          "borderTopColor": "color(srgb 0.831373 0.627451 0.0901961 / 0.35)",
+          "height": "24px",
+          "fontSize": "13px"
+        }
+      },
+      "column": {
+        "borderTopColor": "color(srgb 0.803843 0.789569 0.708078)",
+        "boxShadow": "rgb(212, 160, 23) 0px 3px 0px 0px inset",
+        "width": "300px",
+        "borderRadius": "12px"
+      },
+      "columnBg": "color(srgb 0.938275 0.940784 0.923294)",
+      "bodyBg": "rgba(0, 0, 0, 0)",
+      "bodyPadding": "12px"
+    },
+    {
+      "stage": "testing",
+      "header": {
+        "backgroundColor": "color(srgb 0.95349 0.915098 0.903529)",
+        "color": "rgb(31, 41, 55)",
+        "borderBottomColor": "color(srgb 0.78902 0.719216 0.715294)",
+        "paddingTop": "15px",
+        "paddingBottom": "12px",
+        "marginTop": "3px",
+        "height": "52px",
+        "fontSize": "16px",
+        "title": {
+          "color": "rgb(31, 41, 55)",
+          "fontSize": "15px",
+          "fontWeight": "500",
+          "letterSpacing": "-0.15px"
+        },
+        "icon": {
+          "color": "rgb(154, 52, 18)",
+          "width": "18px"
+        },
+        "count": {
+          "color": "rgb(154, 52, 18)",
+          "backgroundColor": "color(srgb 0.96651 0.895686 0.866588)",
+          "borderTopColor": "color(srgb 0.760784 0.254902 0.0470588 / 0.35)",
+          "height": "24px",
+          "fontSize": "13px"
+        }
+      },
+      "column": {
+        "borderTopColor": "color(srgb 0.788314 0.707608 0.698588)",
+        "boxShadow": "rgb(194, 65, 12) 0px 3px 0px 0px inset",
+        "width": "300px",
+        "borderRadius": "12px"
+      },
+      "columnBg": "color(srgb 0.934039 0.918431 0.920706)",
+      "bodyBg": "rgba(0, 0, 0, 0)",
+      "bodyPadding": "12px"
+    },
+    {
+      "stage": "release",
+      "header": {
+        "backgroundColor": "color(srgb 0.889961 0.933098 0.950118)",
+        "color": "rgb(31, 41, 55)",
+        "borderBottomColor": "color(srgb 0.647843 0.759216 0.818824)",
+        "paddingTop": "15px",
+        "paddingBottom": "12px",
+        "marginTop": "3px",
+        "height": "52px",
+        "fontSize": "16px",
+        "title": {
+          "color": "rgb(31, 41, 55)",
+          "fontSize": "15px",
+          "fontWeight": "500",
+          "letterSpacing": "-0.15px"
+        },
+        "icon": {
+          "color": "rgb(21, 94, 117)",
+          "width": "18px"
+        },
+        "count": {
+          "color": "rgb(21, 94, 117)",
+          "backgroundColor": "color(srgb 0.867686 0.923686 0.939059)",
+          "borderTopColor": "color(srgb 0.054902 0.454902 0.564706 / 0.35)",
+          "height": "24px",
+          "fontSize": "13px"
+        }
+      },
+      "column": {
+        "borderTopColor": "color(srgb 0.63302 0.751608 0.812471)",
+        "boxShadow": "rgb(14, 116, 144) 0px 3px 0px 0px inset",
+        "width": "300px",
+        "borderRadius": "12px"
+      },
+      "columnBg": "color(srgb 0.891686 0.930431 0.951765)",
+      "bodyBg": "rgba(0, 0, 0, 0)",
+      "bodyPadding": "12px"
+    },
+    {
+      "stage": "done",
+      "header": {
+        "backgroundColor": "color(srgb 0.892431 0.937333 0.920824)",
+        "color": "rgb(31, 41, 55)",
+        "borderBottomColor": "color(srgb 0.653333 0.768627 0.753726)",
+        "paddingTop": "15px",
+        "paddingBottom": "12px",
+        "marginTop": "3px",
+        "height": "52px",
+        "fontSize": "16px",
+        "title": {
+          "color": "rgb(31, 41, 55)",
+          "fontSize": "15px",
+          "fontWeight": "500",
+          "letterSpacing": "-0.15px"
+        },
+        "icon": {
+          "color": "rgb(22, 101, 52)",
+          "width": "18px"
+        },
+        "count": {
+          "color": "rgb(22, 101, 52)",
+          "backgroundColor": "color(srgb 0.871529 0.930275 0.89349)",
+          "borderTopColor": "color(srgb 0.0823529 0.501961 0.239216 / 0.35)",
+          "height": "24px",
+          "fontSize": "13px"
+        }
+      },
+      "column": {
+        "borderTopColor": "color(srgb 0.639059 0.761961 0.740863)",
+        "boxShadow": "rgb(21, 128, 61) 0px 3px 0px 0px inset",
+        "width": "300px",
+        "borderRadius": "12px"
+      },
+      "columnBg": "color(srgb 0.893333 0.933255 0.932235)",
+      "bodyBg": "rgba(0, 0, 0, 0)",
+      "bodyPadding": "12px"
+    }
+  ],
+  "dark": [
+    {
+      "stage": "queue",
+      "header": {
+        "backgroundColor": "color(srgb 0.11498 0.144941 0.194824)",
+        "color": "rgb(226, 232, 240)",
+        "borderBottomColor": "color(srgb 0.241569 0.281569 0.35451)",
+        "paddingTop": "15px",
+        "paddingBottom": "12px",
+        "marginTop": "3px",
+        "height": "52px",
+        "fontSize": "16px",
+        "title": {
+          "color": "rgb(226, 232, 240)",
+          "fontSize": "15px",
+          "fontWeight": "500",
+          "letterSpacing": "-0.15px"
+        },
+        "icon": {
+          "color": "rgb(203, 213, 225)",
+          "width": "18px"
+        },
+        "count": {
+          "color": "rgb(203, 213, 225)",
+          "backgroundColor": "color(srgb 0.168941 0.204157 0.262902)",
+          "borderTopColor": "color(srgb 0.580392 0.639216 0.721569 / 0.35)",
+          "height": "24px",
+          "fontSize": "13px"
+        }
+      },
+      "column": {
+        "borderTopColor": "color(srgb 0.250039 0.29051 0.363686)",
+        "boxShadow": "rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset",
+        "width": "300px",
+        "borderRadius": "12px"
+      },
+      "columnBg": "color(srgb 0.084902 0.106471 0.140392)",
+      "bodyBg": "rgba(0, 0, 0, 0)",
+      "bodyPadding": "12px"
+    },
+    {
+      "stage": "analysis",
+      "header": {
+        "backgroundColor": "color(srgb 0.0861177 0.153098 0.214902)",
+        "color": "rgb(226, 232, 240)",
+        "borderBottomColor": "color(srgb 0.169412 0.301961 0.404706)",
+        "paddingTop": "15px",
+        "paddingBottom": "12px",
+        "marginTop": "3px",
+        "height": "52px",
+        "fontSize": "16px",
+        "title": {
+          "color": "rgb(226, 232, 240)",
+          "fontSize": "15px",
+          "fontWeight": "500",
+          "letterSpacing": "-0.15px"
+        },
+        "icon": {
+          "color": "rgb(125, 211, 252)",
+          "width": "18px"
+        },
+        "count": {
+          "color": "rgb(125, 211, 252)",
+          "backgroundColor": "color(srgb 0.118431 0.218431 0.298039)",
+          "borderTopColor": "color(srgb 0.219608 0.741176 0.972549 / 0.35)",
+          "height": "24px",
+          "fontSize": "13px"
+        }
+      },
+      "column": {
+        "borderTopColor": "color(srgb 0.170667 0.312941 0.418902)",
+        "boxShadow": "rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset",
+        "width": "300px",
+        "borderRadius": "12px"
+      },
+      "columnBg": "color(srgb 0.0668627 0.111569 0.152941)",
+      "bodyBg": "rgba(0, 0, 0, 0)",
+      "bodyPadding": "12px"
+    },
+    {
+      "stage": "design",
+      "header": {
+        "backgroundColor": "color(srgb 0.0826667 0.160314 0.19702)",
+        "color": "rgb(226, 232, 240)",
+        "borderBottomColor": "color(srgb 0.160784 0.32 0.36)",
+        "paddingTop": "15px",
+        "paddingBottom": "12px",
+        "marginTop": "3px",
+        "height": "52px",
+        "fontSize": "16px",
+        "title": {
+          "color": "rgb(226, 232, 240)",
+          "fontSize": "15px",
+          "fontWeight": "500",
+          "letterSpacing": "-0.15px"
+        },
+        "icon": {
+          "color": "rgb(94, 234, 212)",
+          "width": "18px"
+        },
+        "count": {
+          "color": "rgb(94, 234, 212)",
+          "backgroundColor": "color(srgb 0.112392 0.231059 0.266745)",
+          "borderTopColor": "color(srgb 0.176471 0.831373 0.74902 / 0.35)",
+          "height": "24px",
+          "fontSize": "13px"
+        }
+      },
+      "column": {
+        "borderTopColor": "color(srgb 0.161176 0.332784 0.369726)",
+        "boxShadow": "rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset",
+        "width": "300px",
+        "borderRadius": "12px"
+      },
+      "columnBg": "color(srgb 0.0647059 0.116078 0.141765)",
+      "bodyBg": "rgba(0, 0, 0, 0)",
+      "bodyPadding": "12px"
+    },
+    {
+      "stage": "build",
+      "header": {
+        "backgroundColor": "color(srgb 0.0986667 0.145569 0.215529)",
+        "color": "rgb(226, 232, 240)",
+        "borderBottomColor": "color(srgb 0.200784 0.283137 0.406274)",
+        "paddingTop": "15px",
+        "paddingBottom": "12px",
+        "marginTop": "3px",
+        "height": "52px",
+        "fontSize": "16px",
+        "title": {
+          "color": "rgb(226, 232, 240)",
+          "fontSize": "15px",
+          "fontWeight": "500",
+          "letterSpacing": "-0.15px"
+        },
+        "icon": {
+          "color": "rgb(147, 197, 253)",
+          "width": "18px"
+        },
+        "count": {
+          "color": "rgb(147, 197, 253)",
+          "backgroundColor": "color(srgb 0.140392 0.205255 0.299137)",
+          "borderTopColor": "color(srgb 0.376471 0.647059 0.980392 / 0.35)",
+          "height": "24px",
+          "fontSize": "13px"
+        }
+      },
+      "column": {
+        "borderTopColor": "color(srgb 0.205176 0.292235 0.420627)",
+        "boxShadow": "rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset",
+        "width": "300px",
+        "borderRadius": "12px"
+      },
+      "columnBg": "color(srgb 0.0747059 0.106863 0.153333)",
+      "bodyBg": "rgba(0, 0, 0, 0)",
+      "bodyPadding": "12px"
+    },
+    {
+      "stage": "review",
+      "header": {
+        "backgroundColor": "color(srgb 0.143216 0.152471 0.152471)",
+        "color": "rgb(226, 232, 240)",
+        "borderBottomColor": "color(srgb 0.312157 0.300392 0.248627)",
+        "paddingTop": "15px",
+        "paddingBottom": "12px",
+        "marginTop": "3px",
+        "height": "52px",
+        "fontSize": "16px",
+        "title": {
+          "color": "rgb(226, 232, 240)",
+          "fontSize": "15px",
+          "fontWeight": "500",
+          "letterSpacing": "-0.15px"
+        },
+        "icon": {
+          "color": "rgb(242, 206, 82)",
+          "width": "18px"
+        },
+        "count": {
+          "color": "rgb(242, 206, 82)",
+          "backgroundColor": "color(srgb 0.218353 0.217333 0.188784)",
+          "borderTopColor": "color(srgb 0.933333 0.733333 0.192157 / 0.35)",
+          "height": "24px",
+          "fontSize": "13px"
+        }
+      },
+      "column": {
+        "borderTopColor": "color(srgb 0.327686 0.311216 0.247216)",
+        "boxShadow": "rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset",
+        "width": "300px",
+        "borderRadius": "12px"
+      },
+      "columnBg": "color(srgb 0.102549 0.111176 0.113922)",
+      "bodyBg": "rgba(0, 0, 0, 0)",
+      "bodyPadding": "12px"
+    },
+    {
+      "stage": "testing",
+      "header": {
+        "backgroundColor": "color(srgb 0.147294 0.139608 0.155922)",
+        "color": "rgb(226, 232, 240)",
+        "borderBottomColor": "color(srgb 0.322353 0.268235 0.257255)",
+        "paddingTop": "15px",
+        "paddingBottom": "12px",
+        "marginTop": "3px",
+        "height": "52px",
+        "fontSize": "16px",
+        "title": {
+          "color": "rgb(226, 232, 240)",
+          "fontSize": "15px",
+          "fontWeight": "500",
+          "letterSpacing": "-0.15px"
+        },
+        "icon": {
+          "color": "rgb(253, 186, 116)",
+          "width": "18px"
+        },
+        "count": {
+          "color": "rgb(253, 186, 116)",
+          "backgroundColor": "color(srgb 0.22549 0.194824 0.194824)",
+          "borderTopColor": "color(srgb 0.984314 0.572549 0.235294 / 0.35)",
+          "height": "24px",
+          "fontSize": "13px"
+        }
+      },
+      "column": {
+        "borderTopColor": "color(srgb 0.338902 0.275843 0.256706)",
+        "boxShadow": "rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset",
+        "width": "300px",
+        "borderRadius": "12px"
+      },
+      "columnBg": "color(srgb 0.105098 0.103137 0.116078)",
+      "bodyBg": "rgba(0, 0, 0, 0)",
+      "bodyPadding": "12px"
+    },
+    {
+      "stage": "release",
+      "header": {
+        "backgroundColor": "color(srgb 0.0792157 0.16 0.211765)",
+        "color": "rgb(226, 232, 240)",
+        "borderBottomColor": "color(srgb 0.152157 0.319216 0.396863)",
+        "paddingTop": "15px",
+        "paddingBottom": "12px",
+        "marginTop": "3px",
+        "height": "52px",
+        "fontSize": "16px",
+        "title": {
+          "color": "rgb(226, 232, 240)",
+          "fontSize": "15px",
+          "fontWeight": "500",
+          "letterSpacing": "-0.15px"
+        },
+        "icon": {
+          "color": "rgb(103, 232, 249)",
+          "width": "18px"
+        },
+        "count": {
+          "color": "rgb(103, 232, 249)",
+          "backgroundColor": "color(srgb 0.106353 0.23051 0.292549)",
+          "borderTopColor": "color(srgb 0.133333 0.827451 0.933333 / 0.35)",
+          "height": "24px",
+          "fontSize": "13px"
+        }
+      },
+      "column": {
+        "borderTopColor": "color(srgb 0.151686 0.331922 0.410275)",
+        "boxShadow": "rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset",
+        "width": "300px",
+        "borderRadius": "12px"
+      },
+      "columnBg": "color(srgb 0.062549 0.115882 0.15098)",
+      "bodyBg": "rgba(0, 0, 0, 0)",
+      "bodyPadding": "12px"
+    },
+    {
+      "stage": "done",
+      "header": {
+        "backgroundColor": "color(srgb 0.0917647 0.163451 0.177255)",
+        "color": "rgb(226, 232, 240)",
+        "borderBottomColor": "color(srgb 0.183529 0.327843 0.310588)",
+        "paddingTop": "15px",
+        "paddingBottom": "12px",
+        "marginTop": "3px",
+        "height": "52px",
+        "fontSize": "16px",
+        "title": {
+          "color": "rgb(226, 232, 240)",
+          "fontSize": "15px",
+          "fontWeight": "500",
+          "letterSpacing": "-0.15px"
+        },
+        "icon": {
+          "color": "rgb(134, 239, 172)",
+          "width": "18px"
+        },
+        "count": {
+          "color": "rgb(134, 239, 172)",
+          "backgroundColor": "color(srgb 0.128314 0.236549 0.232157)",
+          "borderTopColor": "color(srgb 0.290196 0.870588 0.501961 / 0.35)",
+          "height": "24px",
+          "fontSize": "13px"
+        }
+      },
+      "column": {
+        "borderTopColor": "color(srgb 0.186196 0.341412 0.315373)",
+        "boxShadow": "rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset",
+        "width": "300px",
+        "borderRadius": "12px"
+      },
+      "columnBg": "color(srgb 0.0703922 0.118039 0.129412)",
+      "bodyBg": "rgba(0, 0, 0, 0)",
+      "bodyPadding": "12px"
+    }
+  ]
+}
