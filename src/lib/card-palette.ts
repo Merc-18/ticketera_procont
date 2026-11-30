@@ -1,30 +1,30 @@
-// Catálogo de colores personales (M17, 24 identificadores) y paleta ofrecida de 10 (24/11/2026). Módulo puro.
+// Catálogo de colores personales (M17, 24 identificadores) y paleta ofrecida de 10 (30/11/2026). Módulo puro.
 export const OWNER_COLORS = [
   { id: 'azul', label: 'Azul Procont' }, { id: 'azul-claro', label: 'Azul claro' },
   { id: 'azul-oscuro', label: 'Azul profundo' }, { id: 'azul-acero', label: 'Azul acero' },
   { id: 'celeste', label: 'Celeste' }, { id: 'celeste-claro', label: 'Celeste claro' },
-  { id: 'celeste-oscuro', label: 'Celeste intenso' }, { id: 'celeste-acero', label: 'Celeste acero' },
-  { id: 'dorado', label: 'Dorado' }, { id: 'dorado-claro', label: 'Dorado claro' },
+  { id: 'celeste-oscuro', label: 'Cian' }, { id: 'celeste-acero', label: 'Celeste acero' },
+  { id: 'dorado', label: 'Índigo' }, { id: 'dorado-claro', label: 'Violeta' },
   { id: 'dorado-oscuro', label: 'Dorado tostado' }, { id: 'dorado-ocre', label: 'Dorado ocre' },
-  { id: 'ambar', label: 'Ámbar' }, { id: 'ambar-claro', label: 'Ámbar claro' },
-  { id: 'ambar-oscuro', label: 'Ámbar profundo' }, { id: 'ambar-bronce', label: 'Ámbar bronce' },
+  { id: 'ambar', label: 'Púrpura' }, { id: 'ambar-claro', label: 'Ámbar claro' },
+  { id: 'ambar-oscuro', label: 'Ámbar profundo' }, { id: 'ambar-bronce', label: 'Fucsia' },
   { id: 'grafito', label: 'Grafito' }, { id: 'grafito-claro', label: 'Grafito claro' },
   { id: 'grafito-oscuro', label: 'Grafito oscuro' }, { id: 'grafito-humo', label: 'Grafito humo' },
   { id: 'pizarra', label: 'Pizarra' }, { id: 'pizarra-claro', label: 'Pizarra claro' },
-  { id: 'pizarra-oscuro', label: 'Pizarra oscuro' }, { id: 'pizarra-acero', label: 'Pizarra acero' },
+  { id: 'pizarra-oscuro', label: 'Pizarra oscuro' }, { id: 'pizarra-acero', label: 'Azul petróleo' },
 ] as const
 export type OwnerColorId = typeof OWNER_COLORS[number]['id']
 
 /**
- * Paleta ofrecida (24/11/2026): 10 colores, máximo pedido por el usuario. Son los 6 originales aprobados
- * (azul, celeste, dorado, ámbar, grafito, pizarra; incluyen las dos asignaciones reales: azul y pizarra) y los
- * 4 tonos del catálogo M17 más alejados de ellos en CIELAB, medido en claro y oscuro (BOARD_COLOR_PALETTE.md).
+ * Paleta ofrecida (30/11/2026): 10 colores claramente distintos, sin amarillo, rojo ni verde (Azul Procont, Celeste,
+ * Cian, Azul petróleo, Índigo, Violeta, Púrpura, Fucsia, Grafito y Pizarra). Para no migrar ni reiniciar preferencias se
+ * conservan los 10 identificadores que el servidor ofrece desde M18 (20261124000100); solo cambian su color (index.css)
+ * y su nombre visible. Por eso algunos identificadores históricos no coinciden con su nombre (p. ej. `dorado` = Índigo).
  * Los otros 14 identificadores siguen siendo válidos para PINTAR una asignación previa, pero no se ofrecen.
- * El servidor aplica la misma lista desde M18 (20261124000100): la autoasignación solo usa estos 10 y, sin
- * capacidad, deja al perfil sin color. Una prueba unitaria compara ambas listas.
+ * Una prueba unitaria compara esta lista con la del servidor. Métricas ΔE2000 en docs/validation/owner-palette-20261130.
  */
 export const OWNER_PALETTE: readonly OwnerColorId[] = [
-  'azul', 'celeste', 'dorado', 'ambar', 'grafito', 'pizarra', 'dorado-claro', 'ambar-bronce', 'celeste-oscuro', 'pizarra-acero',
+  'azul', 'celeste', 'celeste-oscuro', 'pizarra-acero', 'dorado', 'dorado-claro', 'ambar', 'ambar-bronce', 'grafito', 'pizarra',
 ]
 export const OWNER_PALETTE_SIZE = OWNER_PALETTE.length
 const OFFERED = new Set<string>(OWNER_PALETTE)
