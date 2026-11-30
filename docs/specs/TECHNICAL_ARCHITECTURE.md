@@ -155,7 +155,7 @@ flowchart TD
 ```mermaid
 flowchart TD
   S[Solicitud pending] --> V[Inicio de revisión por admin/superadmin]
-  V --> C[Clasificación: código, subproyecto y áreas si aplica]
+  V --> C[Clasificación: código y áreas si aplica]
   C --> D{Decisión}
   D -->|Rechazar| R[Motivo público y notas privadas]
   D -->|Aprobar| A[Responsable principal y prioridad definitiva]

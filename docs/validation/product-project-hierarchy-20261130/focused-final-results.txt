@@ -1,0 +1,31 @@
+Browserslist: browsers data (caniuse-lite) is 9 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✔ after refined cards light 320px: active, completed, archived (2108.099757ms)
+✔ after refined cards light 390px: active, completed, archived (1203.267997ms)
+✔ after refined cards light 834px: active, completed, archived (1065.502119ms)
+✔ after refined cards light 1440px: active, completed, archived (1090.222337ms)
+✔ after refined cards dark 320px: active, completed, archived (961.848608ms)
+✔ after refined cards dark 390px: active, completed, archived (952.145829ms)
+✔ after refined cards dark 834px: active, completed, archived (998.846265ms)
+✔ after refined cards dark 1440px: active, completed, archived (1050.351521ms)
+✔ Full metadata stays in detail: portfolio, project, INT/REQ, requester, area and administrative controls (818.050831ms)
+✔ Assignment is available only inside ticket detail and preserves the existing RPC/flow (984.881104ms)
+✔ Selection mode: mouse, Enter/Space, Escape, Cancel and normal keyboard drag/open (no-preference) (1341.973397ms)
+✔ Selection mode: mouse, Enter/Space, Escape, Cancel and normal keyboard drag/open (reduce) (1347.735471ms)
+✔ Existing bulk RPC: exact selected IDs, priority and archive, for superadmin/admin/developer (14100.914228ms)
+✔ Bulk failure keeps selection; busy guard, filter reset, view change and mobile action bar (2423.119009ms)
+✔ Viewer: no selection/bulk actions, normal keyboard access to ticket remains (659.130755ms)
+✔ Product and project filters are independent, combine with administrative filters, search and clear (light) (1304.580792ms)
+✔ Product and project filters are independent, combine with administrative filters, search and clear (dark) (1294.568036ms)
+✔ Historical project filter migrates without mixing portfolio; empty catalogs do not add empty controls (1202.229797ms)
+✔ Project filter applies to Table, Gantt, Roadmap and completed/archived; detail and CSV have no removed dimension (1523.18149ms)
+✔ Internal create form classifies by product and real operational project without a historical selector (778.11477ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 37583.355987

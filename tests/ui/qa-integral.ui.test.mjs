@@ -215,15 +215,15 @@ test('Tarjetas compactas: proyecto y responsables; metadatos completos conservad
   await page.getByRole('button', { name: /Tabla/ }).click()
   await page.locator('.data-view table').waitFor()
   const rows = await page.locator('.data-view tbody tr').evaluateAll(trs => trs.map(tr => ({
-    portfolio: tr.querySelector('.card-tag-portfolio')?.textContent?.replace('Portafolio: ', '').trim() ?? null,
+    portfolio: tr.querySelector('.table-portfolio')?.textContent?.replace('Portafolio: ', '').trim() ?? null,
     project: tr.querySelector('.card-tag-project')?.textContent?.replace('Proyecto: ', '').trim() ?? null,
     number: tr.querySelector('.card-number')?.textContent?.trim(), title: tr.querySelector('[title]')?.getAttribute('title') })))
   assert.equal(rows.length, cards.length)
   for (const r of rows) {
     const p = active.find(x => x.title === r.title && (x.project_number ?? 'Interno') === r.number)
     const c = cards.find(x => x.id === p.id)
-    const pf = QA.portfolios.find(x => x.id === p.portfolio_id)?.name ?? 'Sin portafolio'
-    assert.equal(r.project, c.project ?? 'Sin proyecto específico', `${r.title}: mismo proyecto; Tabla conserva explicación de ausencia`)
+    const pf = QA.portfolios.find(x => x.id === p.portfolio_id)?.name ?? null
+    assert.equal(r.project, c.project, `${r.title}: mismo proyecto; Tabla conserva explicación de ausencia`)
     assert.equal(r.portfolio, pf, 'Tabla conserva portafolio')
     assert.equal(r.number, p.project_number ?? 'Interno', 'Tabla conserva identificador')
   }
@@ -271,6 +271,8 @@ test('Confirmación: Portafolio → Proyecto dependiente, validación y RPC ató
   await pending.getByRole('button', { name: /Aprobar/ }).click()
   const dialog = page.getByRole('dialog')
   await dialog.locator('#validation-code').waitFor()
+  assert.equal(await dialog.locator('#validation-subsystem').count(),0,'sin selector de clasificación histórica')
+  assert.doesNotMatch(await dialog.innerText(),/Subproducto|Sin subproducto/)
   await dialog.locator('#validation-code').selectOption({ label: 'ARAPA' })
   await dialog.locator('#validation-responsible').selectOption(DEVELOPER)
   const confirm = dialog.getByRole('button', { name: 'Aceptar y crear trabajo' })
@@ -288,6 +290,8 @@ test('Confirmación: Portafolio → Proyecto dependiente, validación y RPC ató
   await page.waitForTimeout(400)
   const call = page.qa.log.find(l => l.name === 'approve_request_with_portfolio')
   assert.ok(call, 'usa la RPC atómica M20')
+  const classification = page.qa.log.find(l => l.name === 'classify_request')
+  assert.equal(classification.args.p_classification.subsystem_id,PENDING_FIRST.subsystem_id,'conserva el identificador histórico sin volver a editarlo')
   assert.deepEqual(call.args.p_portfolio, { mode: 'portfolio', portfolio_id: GESTION, initiative_id: BENEF })
   assert.equal(page.qa.log.filter(l => l.name === 'set_project_portfolio').length, 0, 'sin segunda escritura separada')
 

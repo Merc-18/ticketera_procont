@@ -1,4 +1,3 @@
-import { productPairError } from '../../lib/ticket-hierarchy'
 import RequestedPriority from './RequestedPriority'
 import ModalFocus from '../ui/ModalFocus'
 import { useEffect, useRef, useState } from 'react'
@@ -39,14 +38,13 @@ interface Props {
 
 /**
  * Vista del validador: datos originales del cliente (inmutables), evidencias y urgencia
- * solicitada; clasificación interna (código, subproducto, área/subárea) y decisión.
+ * solicitada; clasificación interna (código, área/subárea) y decisión.
  * SLA: interno y pendiente de configuración para Procont (no se calcula ni se inventa).
  */
 export default function RequestValidationModal({ request: r, initialMode, canManage, catalogs, users, onApprove, onReject, onClose }: Props) {
   const pending = r.status === 'pending'
   const [mode, setMode] = useState<Mode>(pending && canManage ? (initialMode === 'view' ? 'approve' : initialMode) : 'view')
   const [code, setCode] = useState(r.studio_code_id ?? '')
-  const [subsystem, setSubsystem] = useState(r.subsystem_id ?? '')
   const [area, setArea] = useState(r.area_id ?? '')
   const [subarea, setSubarea] = useState(r.subarea_id ?? '')
   const [responsible, setResponsible] = useState('')
@@ -74,24 +72,19 @@ export default function RequestValidationModal({ request: r, initialMode, canMan
 
   const name = (list: { id: string; name: string }[], id?: string | null) => (id ? list.find(x => x.id === id)?.name : undefined)
   const classified = !!r.studio_id
-  const system = catalogs.systems.find(s => s.id === r.system_id)
-  const subs = catalogs.subsystems.filter(s => s.system_id === r.system_id)
   // El código exacto seleccionado decide si aplican áreas; el estudio por sí solo no alcanza.
   const areaApplies = areasApply(code, catalogs.codes)
   const studioAreas = areaApplies ? catalogs.areas.filter(a => a.studio_id === r.studio_id && !a.parent_id) : []
   const subareas = catalogs.areas.filter(a => a.parent_id === area && area)
   const codes = catalogs.codes.filter(c => c.studio_id === r.studio_id)
-  const requiresSub = !!system?.requires_subproject && subs.length > 0
   const urgent = r.urgent_requested || !!r.observations?.startsWith('🔴 URGENTE')
 
-  // Requisitos de la decisión. La clasificación (código, área, subproducto) solo aplica a solicitudes
+  // Requisitos de la decisión. La clasificación (código y área) solo aplica a solicitudes
   // con estudio; el responsable al aceptar y el motivo público al rechazar se exigen SIEMPRE, también
   // en solicitudes históricas sin estudio (antes se omitían y solo el servidor las rechazaba).
   const missing = (() => {
     if (classified && !code) return 'Selecciona el código interno del estudio.'
     if (mode === 'approve' && classified && areaApplies && studioAreas.length > 0 && !area) return 'Selecciona el área (obligatoria para el código PROCONT).'
-    if (mode === 'approve' && classified && requiresSub && !subsystem) return 'Selecciona el subproducto.'
-    if (mode === 'approve') { const error = productPairError(r.system_id, subsystem, catalogs); if (error) return error }
     if (mode === 'approve' && !responsible) return 'Selecciona el responsable.'
     if (mode === 'approve') { const e = validateChoice(portfolioChoice, portfolioCatalog.initiatives); if (e) return e }
     if (mode === 'reject' && !reason.trim()) return 'Indica el motivo del rechazo para el solicitante.'
@@ -104,7 +97,7 @@ export default function RequestValidationModal({ request: r, initialMode, canMan
     setBusy(true)
     try {
       if (classified) {
-        await operations.classifyRequest(r.id, { studio_code_id: code, subsystem_id: subsystem || null,
+        await operations.classifyRequest(r.id, { studio_code_id: code, ...(r.subsystem_id ? { subsystem_id: r.subsystem_id } : {}),
           area_id: areaApplies ? area || null : null, subarea_id: areaApplies ? subarea || null : null })
       }
       if (mode === 'approve') {
@@ -179,7 +172,6 @@ export default function RequestValidationModal({ request: r, initialMode, canMan
               {decided || !canManage ? (
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-gray-50 border rounded-lg p-3">
                   <div><p className="text-xs text-gray-500">Código interno</p><p className="text-sm font-mono font-medium">{catalogs.codes.find(c => c.id === r.studio_code_id)?.code ?? '—'}</p></div>
-                  {info('Subproducto', name(catalogs.subsystems, r.subsystem_id))}
                   {areasApply(r.studio_code_id, catalogs.codes) && info('Área', name(catalogs.areas, r.area_id))}
                   {areasApply(r.studio_code_id, catalogs.codes) && info('Subárea', name(catalogs.areas, r.subarea_id))}
                 </div>
@@ -192,15 +184,6 @@ export default function RequestValidationModal({ request: r, initialMode, canMan
                       {codes.map(c => <option key={c.id} value={c.id}>{c.code}</option>)}
                     </select>
                   </div>
-                  {subs.length > 0 && (
-                    <div>
-                      <label htmlFor="validation-subsystem" className="block text-sm font-medium text-gray-700 mb-1">Subproducto {requiresSub && mode === 'approve' ? '*' : ''}</label>
-                      <select id="validation-subsystem" value={subsystem} onChange={e => setSubsystem(e.target.value)} className={input}>
-                        <option value="">Sin subproducto</option>
-                        {subs.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
-                      </select>
-                    </div>
-                  )}
                   {studioAreas.length > 0 ? (
                     <>
                       <div>

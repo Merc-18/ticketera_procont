@@ -89,7 +89,7 @@ test('shared portfolio catalog refreshes, recovers, preserves filters and cleans
     await page.locator('nav[aria-label="Secciones"]').waitFor()
     await page.getByRole('button', { name: /^Boards/ }).click()
     await page.locator('.project-card').first().waitFor()
-    await page.locator('.card-hierarchy').first().waitFor()
+    await page.getByLabel('Portafolio', { exact: true }).waitFor()
   }
   const forceRefresh = () => page.evaluate(() => {
     window.dispatchEvent(new Event('focus'))

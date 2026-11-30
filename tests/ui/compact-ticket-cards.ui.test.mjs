@@ -2,7 +2,7 @@
 import test, { before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { fileURLToPath } from 'node:url'
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync, readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { createServer } from 'vite'
 import { chromium } from 'playwright-core'
@@ -15,18 +15,22 @@ const STAGE = process.env.CARDS_STAGE ?? 'after'
 const EVIDENCE = process.env.CARDS_EVIDENCE
 const id = n => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
 const system = { id: id(9801), name: 'Quipu · Gestión contable y tributaria para empresas del estudio', is_active: true, sort_order: 1 }
+const otherSystem = { id: id(9810), name: 'QuipuFac · Facturación electrónica', is_active: true, sort_order: 2 }
 const subsystem = { id: id(9802), system_id: system.id, name: 'Escritorio · Reportes consolidados de múltiples establecimientos', is_active: true }
 const portfolio = { id: id(9803), name: 'Gestión corporativa · Portafolio conservado exclusivamente en detalle y administración', is_active: true, sort_order: 1 }
 const initiative = { id: id(9804), portfolio_id: portfolio.id, name: 'Beneficiarios finales · Identificación y verificación de estructuras empresariales', is_active: true, sort_order: 1 }
+const otherPortfolio = { id: id(9811), name: 'Operaciones', is_active: true, sort_order: 2 }
+const emptyInitiative = { id: id(9812), portfolio_id: otherPortfolio.id, name: 'Cierre de operaciones', is_active: true, sort_order: 2 }
+const studios = [{ id: id(177), name: 'Estudio Central', is_active: true }, { id: id(178), name: 'Estudio Norte', is_active: true }]
 STAFF['developer@simulado.invalid'].full_name = 'Ana María Fernández de los Andes · Desarrollo y operaciones'
 STAFF['admin@simulado.invalid'].full_name = 'Marco Tupa · Administración y seguimiento de proyectos'
 const rows = kanbanProjects.slice(0, 4).map((p, i) => ({
   ...structuredClone(p),
-  title: ['Consulta de beneficiarios finales y documentación completa de estructuras empresariales con múltiples establecimientos relacionados', 'Consulta de beneficiarios.', 'Ticket interno sin producto ni proyecto', 'Producto sin subproducto ni proyecto'][i],
+  title: ['Consulta de beneficiarios finales y documentación completa de estructuras empresariales con múltiples establecimientos relacionados', 'Consulta de beneficiarios.', 'Ticket interno sin producto ni proyecto', 'Producto sin proyecto'][i],
   portfolio_id: i < 2 ? portfolio.id : null, initiative_id: i < 2 ? initiative.id : null,
   created_at: new Date(Date.now() - [0, 1, 2, 15][i] * 86400000).toISOString(), due_date: '2020-01-01',
   is_blocked: i === 0, blocked_reason: i === 0 ? 'Confirmación pendiente del cliente; motivo largo disponible en el detalle.' : null,
-  requests: { ...p.requests, system_id: i === 2 ? null : system.id, subsystem_id: i === 0 ? subsystem.id : null,
+  requests: { ...p.requests, studio_id: studios[i === 1 ? 1 : 0].id, system_id: i === 2 ? null : i === 1 ? otherSystem.id : system.id, subsystem_id: i === 0 ? subsystem.id : null,
     requested_subsystem_id: null, requester_name: 'Solicitante reservado al detalle', requester_area: 'Área reservada al detalle' },
   project_flows: [{ ...p.project_flows[0], current_phase: 'backlog',
     assigned_to: i === 0 ? STAFF['developer@simulado.invalid'].id : i === 2 ? null : STAFF['admin@simulado.invalid'].id,
@@ -61,7 +65,7 @@ after(async () => {
   await browser?.close(); await vite?.close(); await fixture?.close()
   if (EVIDENCE) {
     mkdirSync(EVIDENCE, { recursive: true })
-    writeFileSync(`${EVIDENCE}/${STAGE}-captures.json`, JSON.stringify({ stage: STAGE, source: STAGE === 'before' ? 'main@3d2b4e677a9fba7652ec53f63c5ed35de7cbbcdc' : 'verified card content/proportions source', environment: 'React/Chromium with local Auth/REST fixtures; not hosted E2E', captures, measurements }, null, 2) + '\n')
+    writeFileSync(`${EVIDENCE}/${STAGE}-captures.json`, JSON.stringify({ stage: STAGE, source: STAGE === 'before' ? 'main@e60ad2694b205dd478354327f9c95752024ca676' : 'verified product/project hierarchy source', environment: 'React/Chromium with local Auth/REST fixtures; not hosted E2E', captures, measurements }, null, 2) + '\n')
   }
 })
 async function capture(page, name, meta, target = page) {
@@ -71,14 +75,15 @@ async function capture(page, name, meta, target = page) {
   const data = await target.screenshot({ path: `${EVIDENCE}/screenshots/${file}`, fullPage: target === page, animations: 'disabled' })
   captures.push({ file, ...meta, viewport: page.viewportSize(), sha256: createHash('sha256').update(data).digest('hex') })
 }
-async function open(theme, width, { email = 'superadmin@simulado.invalid', liveBulk = false, reducedMotion = 'no-preference' } = {}) {
+async function open(theme, width, { email = 'superadmin@simulado.invalid', liveBulk = false, reducedMotion = 'no-preference', storage = {}, emptyCatalog = false } = {}) {
   const context = await browser.newContext({ reducedMotion, viewport: { width, height: width >= 834 ? 1100 : 844 }, locale: 'es-PE' })
   await context.route('**/*', r => ['localhost', '127.0.0.1'].includes(new URL(r.request().url()).hostname) || /^(blob|data):/.test(r.request().url()) ? r.continue() : r.abort())
   await context.addInitScript(t => localStorage.setItem('ticketera-theme', t), theme)
+  await context.addInitScript(values => { for (const [key, value] of Object.entries(values)) localStorage.setItem(key, value) }, storage)
   const page = await context.newPage(); page.setDefaultTimeout(10000); page.rows = structuredClone(rows); page.bulkCalls = []; page.bulkFail = false; page.bulkDelay = 0; page.errors = []; page.on('pageerror', e => page.errors.push(e.message))
   await installVisualFixtures(page, fixture.url)
-  for (const [path, data] of [['catalog_systems', [system]], ['catalog_subsystems', [subsystem]], ['portfolios', [portfolio]], ['portfolio_initiatives', [initiative]]])
-    await page.route(`${fixture.url}/rest/v1/${path}?**`, r => json(r, data))
+  for (const [path, data] of [['studios',studios], ['catalog_systems', [system, otherSystem]], ['catalog_subsystems', [subsystem]], ['portfolios', [portfolio, otherPortfolio]], ['portfolio_initiatives', [initiative, emptyInitiative]]])
+    await page.route(`${fixture.url}/rest/v1/${path}?**`, r => json(r, emptyCatalog ? [] : data))
   await page.route(`${fixture.url}/rest/v1/projects?**`, r => {
     const status = new URL(r.request().url()).searchParams.get('status')?.replace('eq.', '') ?? 'active'
     return json(r, (liveBulk ? page.rows.filter(p => p.status === status) : page.rows).map(p => ({ ...p, status, project_flows: p.project_flows.map(f => ({ ...f, current_phase: status === 'active' ? 'backlog' : 'done' })) })))
@@ -108,7 +113,7 @@ async function verifyCards(page, status) {
   const cards = page.locator('.project-card')
   assert.equal(await cards.count(), 4)
   assert.equal(await cards.locator('.card-tag-portfolio,.card-number,.card-area,.card-requester,.card-number-row,.card-tag-sep,.card-owner-name,input[type=checkbox],.card-select,button,.assign-toggle,.assign-menu,.card-avatar-empty').count(), 0, 'solo lectura y apertura: sin placeholders, checkbox ni microacciones')
-  assert.ok(!(await cards.allInnerTexts()).join(' ').includes(portfolio.name))
+  assert.ok(!(await cards.allInnerTexts()).join(' ').includes(portfolio.name)); assert.ok(!(await cards.allInnerTexts()).join(' ').includes(subsystem.name)); assert.equal(await cards.locator('.card-tag-subproduct').count(),0)
   for (let i = 0; i < rows.length; i++) {
     const card = cards.nth(i), text = await card.innerText()
     assert.equal(await card.locator('.card-title').getAttribute('title'), rows[i].title)
@@ -120,7 +125,7 @@ async function verifyCards(page, status) {
     assert.ok(!text.includes('Solicitante reservado al detalle') && !text.includes('Área reservada al detalle'))
     if (i < 2) {
       assert.equal(await card.locator('.card-project-line').getAttribute('title'), initiative.name)
-      assert.equal(await card.locator('.card-product-line').getAttribute('title'), i === 0 ? `${system.name} · ${subsystem.name}` : system.name)
+      assert.equal(await card.locator('.card-product-line').getAttribute('title'), i === 1 ? otherSystem.name : system.name)
       assert.equal(await card.getByRole('img', {name:`Responsable: ${STAFF[i === 0 ? 'developer@simulado.invalid' : 'admin@simulado.invalid'].full_name}`,exact:true}).getAttribute('title'), STAFF[i === 0 ? 'developer@simulado.invalid' : 'admin@simulado.invalid'].full_name)
     } else {
       assert.equal(await card.locator('.card-project-line,.card-tag-subproduct').count(), 0, 'no reservar líneas vacías')
@@ -184,9 +189,10 @@ if (STAGE !== 'before') test('Full metadata stays in detail: portfolio, project,
     const dialog=page.getByRole('dialog'); await dialog.waitFor()
     await dialog.getByText(rows[0].project_number,{exact:true}).waitFor()
     const text=await dialog.innerText()
-    for(const value of [portfolio.name,initiative.name,system.name,subsystem.name,rows[0].requests.requester_name,rows[0].requests.requester_area,rows[0].blocked_reason]) assert.ok(text.includes(value),value)
+    for(const value of [portfolio.name,initiative.name,system.name,rows[0].requests.requester_name,rows[0].requests.requester_area,rows[0].blocked_reason]) assert.ok(text.includes(value),value)
     assert.equal(await dialog.locator('#project-portfolio').inputValue(),portfolio.id)
     assert.equal(await dialog.locator('#project-project').inputValue(),initiative.id)
+    await dialog.locator('.ticket-hierarchy').scrollIntoViewIfNeeded()
     await capture(page,'full-ticket-detail',{theme:'light',width:390,view:'full-detail'})
     assert.deepEqual(page.errors,[])
   } finally {await page.context().close()}
@@ -311,6 +317,7 @@ if (STAGE !== 'before') test('Bulk failure keeps selection; busy guard, filter r
     await page.locator('input[type=search]').fill('')
     await page.getByRole('button',{name:'Seleccionar',exact:true}).click();await page.locator('.project-card').first().click()
     await page.getByRole('button',{name:'Tabla',exact:true}).click()
+    await page.locator('.data-view tbody tr').first().waitFor()
     await bar.waitFor({state:'detached'})
     await page.getByRole('button',{name:'Kanban',exact:true}).click()
     await page.getByRole('button',{name:'Seleccionar',exact:true}).waitFor()
@@ -326,6 +333,124 @@ if (STAGE !== 'before') test('Viewer: no selection/bulk actions, normal keyboard
     assert.equal(await page.getByRole('region',{name:'Acciones masivas'}).count(),0)
     await page.locator('.project-card').first().focus();await page.keyboard.press('Enter')
     await page.getByRole('dialog').waitFor()
+    assert.deepEqual(page.errors,[])
+  } finally {await page.context().close()}
+})
+
+if (STAGE !== 'before') for (const theme of ['light', 'dark']) test(`Product and project filters are independent, combine with administrative filters, search and clear (${theme})`, async () => {
+  const page = await open(theme, 390)
+  const filter = name => page.getByLabel(name, { exact: true })
+  const ids = () => page.locator('.project-card').evaluateAll(els => els.map(el => el.dataset.ticketId))
+  try {
+    const labels = await page.locator('.board-filter-group .prio-select-label,.board-filter-group .toolbar-field > span').allTextContents()
+    assert.deepEqual(labels.map(t => t.trim()), ['Prioridad','Estudio','Producto','Proyecto','Portafolio','Responsable'])
+    assert.equal(await page.locator('.board-filter-group select:disabled').count(),0)
+    assert.equal(await filter('Proyecto').locator(`option[value="${emptyInitiative.id}"]`).count(),1,'proyectos provienen del catálogo completo')
+    await filter('Producto').selectOption(system.id); assert.deepEqual(await ids(),[rows[0].id,rows[3].id])
+    await filter('Proyecto').selectOption(initiative.id); assert.deepEqual(await ids(),[rows[0].id])
+    await filter('Producto').selectOption('all'); assert.deepEqual(await ids(),[rows[0].id,rows[1].id],'proyecto compartido por tickets de productos distintos')
+    await filter('Producto').selectOption(otherSystem.id); assert.deepEqual(await ids(),[rows[1].id])
+    await filter('Estudio').selectOption(studios[0].id)
+    await page.getByText('Sin tickets con los filtros aplicados',{exact:true}).waitFor()
+    await page.getByRole('button',{name:'Limpiar filtros',exact:true}).last().click()
+    assert.equal((await ids()).length,4)
+    await filter('Producto').selectOption(system.id); await filter('Proyecto').selectOption(initiative.id)
+    await filter('Estudio').selectOption(studios[0].id); await filter('Portafolio').selectOption(`p:${portfolio.id}`)
+    await filter('Responsable').selectOption(STAFF['developer@simulado.invalid'].id)
+    await page.locator('#board-priority-filter').click(); await page.getByRole('option',{name:'Medio',exact:true}).click()
+    assert.deepEqual(await ids(),[rows[0].id])
+    await page.locator('input[type=search]').fill('  beneficiarios  '); assert.deepEqual(await ids(),[rows[0].id])
+    await page.getByRole('button',{name:'Seleccionar',exact:true}).click(); await page.locator('.project-card').click()
+    await page.getByRole('region',{name:'Acciones masivas'}).waitFor()
+    await page.getByRole('button',{name:'Limpiar filtros',exact:true}).click()
+    for (const label of ['Producto','Proyecto','Estudio','Portafolio','Responsable']) assert.equal(await filter(label).inputValue(),'all')
+    assert.equal(await page.locator('input[type=search]').inputValue(),'')
+    assert.equal(await page.locator('.is-selected,[aria-label="Acciones masivas"]').count(),0)
+    await page.getByRole('button',{name:'Seleccionar',exact:true}).waitFor()
+    await filter('Responsable').selectOption(STAFF['developer@simulado.invalid'].id)
+    await page.locator('input[type=search]').fill(subsystem.name)
+    await page.getByRole('button',{name:'Limpiar filtros',exact:true}).last().click()
+    assert.equal(await filter('Responsable').inputValue(),'all','la limpieza de la vista vacía también limpia responsable')
+    assert.equal((await ids()).length,4)
+    await page.locator('input[type=search]').fill(subsystem.name)
+    assert.equal((await ids()).length,0,'no buscar en la clasificación histórica retirada')
+    assert.deepEqual(page.errors,[])
+  } finally {await page.context().close()}
+})
+
+if (STAGE !== 'before') test('Historical project filter migrates without mixing portfolio; empty catalogs do not add empty controls', async () => {
+  const page = await open('light',834,{storage:{kanban_portfolioFilter:`i:${initiative.id}`}})
+  try {
+    assert.equal(await page.getByLabel('Proyecto',{exact:true}).inputValue(),initiative.id)
+    assert.equal(await page.getByLabel('Portafolio',{exact:true}).inputValue(),'all')
+    assert.equal(await page.locator('.project-card').count(),2)
+    assert.equal(await page.evaluate(()=>localStorage.getItem('kanban_projectFilter')),initiative.id)
+  } finally {await page.context().close()}
+  const empty = await open('dark',320,{emptyCatalog:true})
+  try {
+    for(const name of ['Producto','Proyecto','Portafolio','Estudio']) assert.equal(await empty.getByLabel(name,{exact:true}).count(),0)
+    assert.equal(await empty.locator('.board-filter-group select:disabled').count(),0)
+    assert.equal(await empty.locator('.card-hierarchy').count(),0)
+    assert.deepEqual(empty.errors,[])
+  } finally {await empty.context().close()}
+})
+
+if (STAGE !== 'before') test('Project filter applies to Table, Gantt, Roadmap and completed/archived; detail and CSV have no removed dimension', async () => {
+  const page = await open('light',834)
+  try {
+    await page.getByLabel('Proyecto',{exact:true}).selectOption(initiative.id)
+    await page.getByRole('button',{name:'Tabla',exact:true}).click()
+    await page.locator('.data-view tbody tr').first().waitFor()
+    assert.equal(await page.locator('.data-view tbody tr').count(),2)
+    assert.doesNotMatch(await page.locator('main').innerText(),/Subproducto|Sin subproducto/)
+    const download = page.waitForEvent('download'); await page.getByRole('button',{name:'Exportar CSV',exact:true}).click()
+    const csv=readFileSync(await (await download).path(),'utf8')
+    assert.match(csv,/Producto/); assert.match(csv,/Proyecto/); assert.match(csv,/Portafolio/)
+    assert.ok(csv.includes(system.name)&&csv.includes(otherSystem.name)&&csv.includes(initiative.name))
+    assert.ok(!csv.includes(subsystem.name)); assert.doesNotMatch(csv,/Subproducto|Sin subproducto/)
+    await capture(page,'table-hierarchy',{theme:'light',width:834,view:'table'})
+    for(const view of ['Gantt','Roadmap']) {
+      await page.getByRole('button',{name:view,exact:true}).click()
+      await page.locator(view === 'Gantt' ? '.gantt-ticket' : '.roadmap-quarter').first().waitFor()
+      assert.doesNotMatch(await page.locator('main').innerText(),/Subproducto|Sin subproducto/)
+      assert.ok(!(await page.locator('main').innerText()).includes(subsystem.name))
+    }
+    await page.getByRole('button',{name:'Kanban',exact:true}).click()
+    await page.locator('.project-card').first().click()
+    const detail=page.getByRole('dialog'); await detail.waitFor()
+    await detail.getByText(system.name,{exact:true}).first().waitFor()
+    assert.doesNotMatch(await detail.innerText(),/Subproducto|Sin subproducto/)
+    assert.ok(!(await detail.innerText()).includes(subsystem.name))
+    assert.equal(await detail.locator('.ticket-hierarchy .card-tag-portfolio').count(),0)
+    await detail.getByRole('button',{name:'Editar',exact:true}).click()
+    assert.equal(await detail.locator('[id*=subsystem]').count(),0)
+    await detail.getByRole('button',{name:'Cerrar',exact:true}).first().click()
+    for(const state of ['Completados','Archivados']) {
+      await page.getByRole('button',{name:state,exact:true}).click()
+      await page.locator('.project-list-card').first().waitFor()
+      assert.equal(await page.locator('.project-list-card').count(),2)
+      assert.equal(await page.getByLabel('Proyecto',{exact:true}).inputValue(),initiative.id)
+    }
+    assert.deepEqual(page.errors,[])
+  } finally {await page.context().close()}
+})
+
+if (STAGE !== 'before') test('Internal create form classifies by product and real operational project without a historical selector', async () => {
+  const page=await open('dark',390)
+  try {
+    await page.getByRole('button',{name:'Nuevo ticket',exact:true}).click()
+    const dialog=page.getByRole('dialog',{name:'Nuevo ticket'}); await dialog.waitFor()
+    await dialog.locator('#nt-system').selectOption(system.id)
+    await dialog.locator('#nt-portfolio').selectOption(portfolio.id)
+    await dialog.locator('#nt-project').selectOption(initiative.id)
+    assert.equal(await dialog.locator('#nt-subsystem,[id*=subproduct]').count(),0)
+    assert.doesNotMatch(await dialog.innerText(),/Subproducto|Sin subproducto/)
+    assert.equal(await dialog.locator('#nt-system').inputValue(),system.id)
+    assert.equal(await dialog.locator('#nt-project').inputValue(),initiative.id)
+    await dialog.locator('#nt-system').scrollIntoViewIfNeeded()
+    await capture(page,'create-hierarchy',{theme:'dark',width:390,view:'internal-create'})
+    await dialog.locator('#nt-project').scrollIntoViewIfNeeded()
+    await capture(page,'create-project',{theme:'dark',width:390,view:'internal-create-project'})
     assert.deepEqual(page.errors,[])
   } finally {await page.context().close()}
 })

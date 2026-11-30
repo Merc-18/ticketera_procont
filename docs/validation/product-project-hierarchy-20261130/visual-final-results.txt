@@ -1,0 +1,19 @@
+Browserslist: browsers data (caniuse-lite) is 9 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✔ after refined cards light 320px: active, completed, archived (2031.708283ms)
+✔ after refined cards light 390px: active, completed, archived (1103.838538ms)
+✔ after refined cards light 834px: active, completed, archived (1029.717402ms)
+✔ after refined cards light 1440px: active, completed, archived (1077.462583ms)
+✔ after refined cards dark 320px: active, completed, archived (944.705943ms)
+✔ after refined cards dark 390px: active, completed, archived (987.496961ms)
+✔ after refined cards dark 834px: active, completed, archived (1017.384127ms)
+✔ after refined cards dark 1440px: active, completed, archived (1021.756198ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9590.554597

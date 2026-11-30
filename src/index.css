@@ -968,7 +968,7 @@ html:not([data-input=keyboard]) .dashboard-export-menu { transition: opacity 150
 .ticket-hierarchy .hierarchy-item { display: grid; grid-template-columns: 74px minmax(0, 1fr); align-items: start; gap: 6px; min-width: 0; }
 .ticket-hierarchy dt { color: var(--p-muted); font-size: 12px; line-height: 20px; padding-top: 2px; }
 .ticket-hierarchy dd.card-tag { display: block; white-space: normal; overflow: visible; overflow-wrap: anywhere; font-size: 13px; line-height: 1.5; min-width: 0; max-width: 100%; }
-.card-tag-product, .card-tag-subproduct { color: var(--p-ink-2); background: var(--p-alt); }
+.card-tag-product { color: var(--p-ink-2); background: var(--p-alt); }
 .ticket-age { color: var(--p-muted); font-size: 13px; line-height: 1.5; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .card-progress-caption { flex-shrink: 0; font-size: 12px; }
 .project-card .card-progress-label { flex-shrink: 0; min-width: 32px; justify-content: flex-end; }
@@ -985,7 +985,7 @@ html:not([data-input=keyboard]) .dashboard-export-menu { transition: opacity 150
 .board-filter-group > .toolbar-field { min-width: 0; flex: 1 1 140px; }
 .board-filter-group .toolbar-select { width: 100%; min-width: 0; max-width: 100%; }
 
-/* Tarjeta compacta: Producto · Subproducto / Proyecto. Portafolio permanece en el detalle. */
+/* Tarjeta compacta: Producto / Proyecto. Portafolio permanece en el detalle. */
 .project-card { padding: 10px 12px; gap: 4px; min-height: 0; }
 .project-card.has-owner, :root[data-theme="dark"] .board-column .project-card.has-owner { padding-left: 14px; }
 .project-card .card-title-row { display: flex; align-items: flex-start; gap: 4px; min-width: 0; }
@@ -995,10 +995,9 @@ html:not([data-input=keyboard]) .dashboard-export-menu { transition: opacity 150
 .project-card .card-blocked svg { margin: 0; }
 .card-hierarchy.card-hierarchy-compact { display: grid; gap: 2px; padding: 0; margin: 0; min-width: 0; }
 .card-hierarchy-compact .card-product-line, .card-hierarchy-compact .card-project-line { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; line-height: 18px; color: var(--p-ink-2); }
-.card-hierarchy-compact .card-product-line { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; }
-.card-hierarchy-compact .card-product-line.has-product-pair { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
-.card-hierarchy-compact .card-tag-product, .card-hierarchy-compact .card-tag-subproduct { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-.card-hierarchy-compact .card-tag-product, .card-hierarchy-compact .card-tag-subproduct, .card-hierarchy-compact .card-tag-project { background: none; border: 0; padding: 0; }
+.card-hierarchy-compact .card-product-line { display: block; }
+.card-hierarchy-compact .card-tag-product { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.card-hierarchy-compact .card-tag-product, .card-hierarchy-compact .card-tag-project { background: none; border: 0; padding: 0; }
 .project-card .card-status-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
 .project-card .card-status-row .ticket-age { font-size: 12px; white-space: nowrap; }
 .project-card .card-priority { font-size: 12px; line-height: 20px; padding: 0 5px; flex-shrink: 0; }

@@ -179,10 +179,6 @@ export default function ProjectModal({ project, onClose, onUpdate, updateProject
                 className="text-xl sm:text-2xl font-bold text-gray-900 w-full border-b-2 border-primary outline-none bg-transparent mb-2" />
             ) : (
               <>
-                <p className="detail-hierarchy">{portfolioName
-                  ? <><span className="card-tag card-tag-portfolio"><Icon name="layers" size={12} aria-hidden="true" />{portfolioName}</span>
-                      {initiativeName && <><Icon name="arrow" size={12} className="card-tag-sep" aria-hidden="true" /><span className="card-tag card-tag-project">{initiativeName}</span></>}</>
-                  : <span className="card-tag card-tag-none">Sin portafolio</span>}</p>
                 <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-2 break-words">{project.title}</h2>
               </>
             )}
