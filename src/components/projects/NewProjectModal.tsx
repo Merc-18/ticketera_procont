@@ -1,3 +1,4 @@
+import { productPairError } from '../../lib/ticket-hierarchy'
 import ControlLabel from '../ui/ControlLabel'
 import ModalFocus from '../ui/ModalFocus'
 import { useMemo, useRef, useState } from 'react'
@@ -10,7 +11,7 @@ import { PHASE_LABELS } from '../../lib/constants'
 import { DEVELOPMENT_PHASES } from '../../lib/board'
 import { areasApply } from '../../lib/studio-rules'
 import PortfolioProjectFields from '../boards/PortfolioProjectFields'
-import { EMPTY_CHOICE, choiceIds, usePortfolios, validateChoice, type PortfolioChoice } from '../../lib/portfolios'
+import { EMPTY_CHOICE, choiceIds, usePortfolios, validateProjectChoice as validateChoice, type PortfolioChoice } from '../../lib/portfolios'
 import PrioritySelect from '../ui/PrioritySelect'
 import AttachmentPicker from '../requests/AttachmentPicker'
 import type { PreparationResult } from '../../lib/attachment-prep'
@@ -18,12 +19,12 @@ import { uploadBoardEvidence } from '../../lib/attachments'
 import { toast } from '../../lib/toast'
 
 /**
- * Alta interna de tickets desde TI (M19). El contrato histórico se conserva, sin clasificación intermedia en la UI.
+ * Alta interna de tickets desde TI (M19). El contrato histórico se conserva, clasificación Producto/Subproducto en la UI.
  *  · «Originado por cliente»: datos de la solicitud (estudio, producto, tipo, prioridad
  *    solicitada, solicitante) más la clasificación del validador (código interno y, solo con el código exacto
  *    PROCONT, área/subárea). El servidor la registra, la clasifica y la aprueba en una sola transacción.
  *  · «Interno u operativo»: trabajo del propio equipo, sin datos de cliente.
- * Ambos: prioridad asignada, responsable, fase inicial, Portafolio y adjuntos (seleccionar, arrastrar, pegar).
+ * Ambos: prioridad asignada, responsable, fase inicial, Proyecto y adjuntos (seleccionar, arrastrar, pegar).
  */
 type Mode = InternalTicketInput['mode']
 type Priority = InternalTicketInput['priority']
@@ -41,7 +42,7 @@ export default function NewProjectModal({ onClose, onCreate }: Props) {
   const [mode, setMode] = useState<Mode>('client')
   const [f, setF] = useState({ title: '', description: '', priority: 'medium' as Priority, assigned_dev: '', initial_phase: 'backlog',
     requester_name: '', requester_email: '', studio_id: '', studio_code_id: '',
-    system_id: '', request_type_id: '', requested_priority: 'medium' as Priority, area_id: '', subarea_id: '' })
+    system_id: '', subsystem_id: '', request_type_id: '', requested_priority: 'medium' as Priority, area_id: '', subarea_id: '' })
   const set = (patch: Partial<typeof f>) => setF(prev => ({ ...prev, ...patch }))
   const [portfolioChoice, setPortfolioChoice] = useState<PortfolioChoice>(EMPTY_CHOICE)
   const [prepared, setPrepared] = useState<PreparationResult | null>({ items: [], totalBytes: 0, originalBytes: 0, ok: true, error: null })
@@ -50,6 +51,9 @@ export default function NewProjectModal({ onClose, onCreate }: Props) {
   const [touched, setTouched] = useState(false)
 
   const codes = catalogs.codes.filter(c => c.studio_id === f.studio_id)
+  const system = catalogs.systems.find(s => s.id === f.system_id)
+  const subs = catalogs.subsystems.filter(s => s.system_id === f.system_id)
+  const needsSub = !!system?.requires_subproject && subs.length > 0
   const areaApplies = mode === 'client' && areasApply(f.studio_code_id, catalogs.codes)
   const rootAreas = catalogs.areas.filter(a => a.studio_id === f.studio_id && !a.parent_id)
   const subAreas = catalogs.areas.filter(a => a.parent_id === f.area_id)
@@ -65,12 +69,14 @@ export default function NewProjectModal({ onClose, onCreate }: Props) {
       if (!f.studio_id) m.push('Estudio')
       if (!f.studio_code_id) m.push('Código interno')
       if (!f.system_id) m.push('Producto')
+      if (needsSub && !f.subsystem_id) m.push('Subproducto')
       if (!f.request_type_id) m.push('Tipo de solicitud')
       if (areaRequired && !f.area_id) m.push('Área')
     }
-    if (validateChoice(portfolioChoice, portfolios.initiatives)) m.push('Portafolio (o «Ticket independiente»)')
+    if (validateChoice(portfolioChoice, portfolios.initiatives)) m.push('Proyecto (o «Sin proyecto»)')
+    if (mode === 'client') { const error = productPairError(f.system_id, f.subsystem_id, catalogs); if (error) m.push(error) }
     return m
-  }, [f, mode, areaRequired, portfolioChoice, portfolios.initiatives])
+  }, [f, mode, needsSub, areaRequired, portfolioChoice, portfolios.initiatives, catalogs.subsystems])
 
   const handleSubmit = async () => {
     setTouched(true)
@@ -85,7 +91,7 @@ export default function NewProjectModal({ onClose, onCreate }: Props) {
         initial_phase: f.initial_phase,
         requester_name: f.requester_name || undefined, requester_email: mode === 'client' ? f.requester_email || undefined : undefined,
         portfolio_id: target.portfolio_id, initiative_id: target.initiative_id,
-        ...(mode === 'client' ? { studio_id: f.studio_id, studio_code_id: f.studio_code_id, system_id: f.system_id,
+        ...(mode === 'client' ? { studio_id: f.studio_id, studio_code_id: f.studio_code_id, system_id: f.system_id, subsystem_id: f.subsystem_id || null,
           request_type_id: f.request_type_id, requested_priority: f.requested_priority,
           area_id: areaApplies ? f.area_id || null : null, subarea_id: areaApplies ? f.subarea_id || null : null } : {}),
       }, attempt.current)
@@ -178,11 +184,17 @@ export default function NewProjectModal({ onClose, onCreate }: Props) {
                 </select>
               </label>
               <label className="nt-field" htmlFor="nt-system"><span>Producto{req}</span>
-                <select id="nt-system" className="ui-input" value={f.system_id} onChange={e => set({ system_id: e.target.value })} {...invalid(!f.system_id)}>
+                <select id="nt-system" className="ui-input" value={f.system_id} onChange={e => set({ system_id: e.target.value, subsystem_id: '' })} {...invalid(!f.system_id)}>
                   <option value="">Selecciona…</option>
                   {catalogs.systems.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
                 </select>
               </label>
+              {subs.length > 0 && <label className="nt-field" htmlFor="nt-subsystem"><span>Subproducto{needsSub ? req : <small> (opcional)</small>}</span>
+                <select id="nt-subsystem" className="ui-input" value={f.subsystem_id} onChange={e => set({ subsystem_id: e.target.value })} {...invalid(needsSub && !f.subsystem_id)}>
+                  <option value="">Selecciona…</option>
+                  {subs.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+                </select>
+              </label>}
               {areaApplies ? (<>
                 <label className="nt-field" htmlFor="nt-area"><span>Área{areaRequired ? req : null}</span>
                   <select id="nt-area" className="ui-input" value={f.area_id} onChange={e => set({ area_id: e.target.value, subarea_id: '' })} {...invalid(areaRequired && !f.area_id)}>

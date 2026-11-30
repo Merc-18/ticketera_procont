@@ -53,7 +53,7 @@ async function exportActiveCSV(canonicalProcontCodeId: string | null, products: 
   }
   if (!projects.length) { toast.info('No hay tickets activos para exportar.'); return }
 
-  const headers = ['Ticket', 'Producto', 'Portafolio', 'Proyecto', 'Área', 'Prioridad', 'Tipo', 'Bloqueado', 'Fase Dev', 'Fase Admin (histórico)', 'Antigüedad', 'Creado en tablero (Lima)']
+  const headers = ['Ticket', 'Producto', 'Subproducto', 'Proyecto', 'Área', 'Prioridad', 'Tipo', 'Bloqueado', 'Fase Dev', 'Fase Admin (histórico)', 'Antigüedad', 'Creado en tablero (Lima)']
   const rows = projects.map(p => {
     const flows: any[] = (p as any).project_flows ?? []
     const devFlow  = flows.find((f: any) => f.flow_type === 'development')

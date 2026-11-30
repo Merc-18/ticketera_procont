@@ -72,6 +72,7 @@ export default function RequestTimeline({ requestId, projectId, catalogs, refres
       if (e.action === 'classified') {
         const isProcont = codeOf(d.studio_code_id) === 'PROCONT'
         detail = [codeOf(d.studio_code_id) && `Código ${codeOf(d.studio_code_id)}`,
+          nameOf(catalogs.subsystems, d.subsystem_id) && `Subproducto ${nameOf(catalogs.subsystems, d.subsystem_id)}`,
           isProcont && nameOf(catalogs.areas, d.area_id) && `Área ${nameOf(catalogs.areas, d.area_id)}`,
           isProcont && nameOf(catalogs.areas, d.subarea_id) && `Subárea ${nameOf(catalogs.areas, d.subarea_id)}`].filter(Boolean).join(' · ')
       }

@@ -18,22 +18,23 @@ export function productPairError(systemId: string | null | undefined, subId: str
   if (!subId) return null
   return catalog.subsystems.some(s => s.id === subId && s.system_id === systemId) ? null : 'El subproducto no pertenece al producto seleccionado.'
 }
-/** Visible hierarchy: product → operational project → ticket → checklist. Historical classification is retained on records only. */
+/** Functional hierarchy: product → subproduct → operational project → ticket → checklist. Cards intentionally omit subproduct. */
 export function ticketHierarchyValues(ticket: HierarchyTicket, products: ProductCatalog, portfolios: { portfolios: Portfolio[]; initiatives: Initiative[] }) {
   const request = Array.isArray(ticket.requests) ? ticket.requests[0] : ticket.requests
   const sid = request?.system_id
+  const subId = request?.subsystem_id ?? request?.requested_subsystem_id
   const product = products.systems.find(s => s.id === sid)
-  const portfolio = portfolios.portfolios.find(p => p.id === ticket.portfolio_id)
+  const subproduct = products.subsystems.find(s => s.id === subId && s.system_id === sid)
   const initiative = portfolios.initiatives.find(i => i.id === ticket.initiative_id && i.portfolio_id === ticket.portfolio_id)
   return { product: product?.name.trim() || null,
-    portfolio: portfolio?.name.trim() || null, project: initiative?.name.trim() || null }
+    subproduct: subproduct?.name.trim() || null, project: initiative?.name.trim() || null }
 }
-/** Exports keep empty product/project cells and separate administrative portfolio metadata. */
+/** Exports preserve empty cells; the technical parent relationship is never a visible dimension. */
 export function ticketHierarchy(ticket: HierarchyTicket, products: ProductCatalog, portfolios: { portfolios: Portfolio[]; initiatives: Initiative[] }) {
   const values = ticketHierarchyValues(ticket, products, portfolios)
   return {
     product: values.product ?? '',
-    portfolio: values.portfolio ?? (ticket.portfolio_id ? 'Portafolio no disponible' : 'Sin portafolio'),
+    subproduct: values.subproduct ?? '',
     project: values.project ?? '',
   }
 }

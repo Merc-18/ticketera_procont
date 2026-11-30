@@ -26,7 +26,7 @@ import { avatarClass, useOwnerColors } from '../../lib/card-colors'
 import PortfolioProjectFields from '../boards/PortfolioProjectFields'
 import { checklistProgress, progressLabel, type ChecklistItemLite, type ChecklistProgress } from '../../lib/checklist-progress'
 import PrioritySelect from '../ui/PrioritySelect'
-import { choiceFromProject, choiceIds, setProjectPortfolio, usePortfolios, validateChoice, type PortfolioChoice } from '../../lib/portfolios'
+import { choiceFromProject, choiceIds, setProjectPortfolio, usePortfolios, validateProjectChoice as validateChoice, type PortfolioChoice } from '../../lib/portfolios'
 
 interface Props {
   project: Project & { requests?: { requester_area: string; requester_name: string; request_type: string; system_id?: string | null; subsystem_id?: string | null; requested_subsystem_id?: string | null; studio_code_id?: string | null; area_id?: string | null } | null }
@@ -85,8 +85,7 @@ export default function ProjectModal({ project, onClose, onUpdate, updateProject
   useEffect(() => { setPortfolioDraft(choiceFromProject(project)) }, [currentKey]) // eslint-disable-line react-hooks/exhaustive-deps
   const draftKey = `${portfolioDraft.mode === 'portfolio' ? portfolioDraft.portfolio_id ?? '' : ''}|${portfolioDraft.mode === 'portfolio' ? portfolioDraft.initiative_id ?? '' : ''}`
   const portfolioError = validateChoice(portfolioDraft, portfolioCatalog.initiatives)
-  const portfolioName = portfolioCatalog.portfolios.find(p => p.id === project.portfolio_id)?.name ?? (project.portfolio_id ? 'Portafolio no disponible' : null)
-  const initiativeName = portfolioCatalog.initiatives.find(i => i.id === project.initiative_id)?.name ?? (project.initiative_id ? 'Proyecto no disponible' : null)
+  const initiativeName = portfolioCatalog.initiatives.find(i => i.id === project.initiative_id && i.portfolio_id === project.portfolio_id)?.name ?? (project.initiative_id ? 'Proyecto no disponible' : null)
   const [savingPortfolio, setSavingPortfolio] = useState(false)
   const savePortfolioLink = async () => {
     if (portfolioError) { toast.error(portfolioError); return }
@@ -94,7 +93,7 @@ export default function ProjectModal({ project, onClose, onUpdate, updateProject
     try {
       const target = choiceIds(portfolioDraft)
       await setProjectPortfolio(project.id, target.portfolio_id, target.initiative_id)
-      toast.success('Portafolio actualizado'); onUpdate?.()
+      toast.success('Proyecto actualizado'); onUpdate?.()
     } catch (err) { toast.error(errorMessage(err)) }
     finally { setSavingPortfolio(false) }
   }
@@ -256,16 +255,16 @@ export default function ProjectModal({ project, onClose, onUpdate, updateProject
               </div>
               <TicketHierarchy ticket={project} products={catalogs} className="detail-hierarchy" />
 
-              {/* Portafolio → Proyecto/Iniciativa: selección dependiente; set_project_portfolio la valida y la audita. */}
+              {/* Selección directa de Proyecto; el padre técnico derivado se valida y audita mediante la RPC existente. */}
               <div>
-                <h3 className="font-semibold text-gray-900 mb-2">Portafolio y proyecto</h3>
+                <h3 className="font-semibold text-gray-900 mb-2">Proyecto</h3>
                 {editable && ticket?.project_status !== 'deleted' ? (
                   <div className="detail-portfolio">
                     <PortfolioProjectFields idPrefix="project" value={portfolioDraft} onChange={setPortfolioDraft} />
                     <button type="button" className="ui-button ui-button-secondary" disabled={savingPortfolio || !!portfolioError || draftKey === currentKey}
-                      onClick={() => { void savePortfolioLink() }}>{savingPortfolio ? 'Guardando…' : 'Guardar portafolio'}</button>
+                      onClick={() => { void savePortfolioLink() }}>{savingPortfolio ? 'Guardando…' : 'Guardar proyecto'}</button>
                   </div>
-                ) : <p className="text-gray-700">{portfolioName ? `${portfolioName}${initiativeName ? ` › ${initiativeName}` : ''}` : 'Sin portafolio'}</p>}
+                ) : <p className="text-gray-700">{initiativeName ?? 'Sin proyecto asignado'}</p>}
               </div>
 
               {/* Flujo(s): fase, progreso de fase, progreso de checklist y responsable */}

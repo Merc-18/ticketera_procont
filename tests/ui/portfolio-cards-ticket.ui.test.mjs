@@ -140,21 +140,16 @@ for (const theme of ['light', 'dark']) {
 }
 
 // ─────────────────────────────── PORTAFOLIO ───────────────────────────────
-test('Portafolio: ausente en tarjeta, filtros administrativos, Tabla y búsqueda conservados', async () => {
+test('Proyecto: filtro independiente, sin Portafolio en tarjeta, Tabla ni búsqueda', async () => {
   const page = await open()
   const cards = await page.locator('.project-card').evaluateAll(els => els.map(el => ({ portfolio: el.querySelector('.card-tag-portfolio')?.textContent?.trim() ?? null, project: el.querySelector('.card-tag-project')?.textContent?.trim() ?? null })))
   assert.ok(cards.every(x => x.portfolio === null), 'el portafolio no se renderiza en tarjetas')
   assert.ok(cards.some(x => x.project === 'Beneficiarios finales'))
   assert.ok(cards.some(x => x.project === null), 'sin proyecto no se renderiza una línea de ausencia')
-  const filter = page.locator('.board-toolbar label').filter({ hasText: /^Portafolio/ }).locator('select')
+  assert.equal(await page.getByLabel('Portafolio',{exact:true}).count(),0)
   await page.getByLabel('Proyecto',{exact:true}).selectOption(BENEF)
-  assert.equal(await page.locator('.project-card').count(), 2)
+  assert.equal(await page.locator('.project-card').count(),2)
   await page.getByLabel('Proyecto',{exact:true}).selectOption('all')
-  await filter.selectOption(`p:${OPS}`)
-  assert.equal(await page.locator('.project-card').count(), 1)
-  await filter.selectOption('')
-  assert.equal(await page.locator('.project-card').count(), kanbanProjects.length - 3, 'sin portafolio')
-  await filter.selectOption('all')
   await page.locator('.board-toolbar input[type=search], input[type=search]').first().fill('beneficiarios')
   assert.equal(await page.locator('.project-card').count(), 2, 'la búsqueda encuentra por portafolio')
   await page.locator('input[type=search]').first().fill('')
@@ -165,21 +160,21 @@ test('Portafolio: ausente en tarjeta, filtros administrativos, Tabla y búsqueda
   assert.ok(headers.includes('Ticket y jerarquía'))
   const row = page.locator('.data-view tbody tr').filter({ hasText: kanbanProjects[5].title })
   const cell = row.locator('td').first()
-  assert.equal(await cell.locator('.table-portfolio').textContent(), 'Portafolio: Gestión', 'metadato administrativo separado de la jerarquía')
+  assert.equal(await cell.locator('.table-portfolio,.card-tag-portfolio').count(),0)
   assert.equal(await cell.locator('.card-tag-project').textContent(), 'Beneficiarios finales')
   assert.deepEqual(page.errors, [])
   await page.context().close()
 })
 
-test('Portafolio: el detalle asocia un ticket a una iniciativa con la RPC auditada; el catálogo se gestiona desde «Portafolios»', async () => {
+test('Proyecto: el detalle deriva su padre con la RPC auditada; administración de catálogos conservada', async () => {
   const page = await open()
   await page.locator('.project-card').filter({ hasText: kanbanProjects[0].title }).click()
   const dialog = page.getByRole('dialog')
-  await dialog.locator('#project-portfolio').selectOption(GESTION)
+  assert.equal(await dialog.locator('#project-portfolio').count(),0)
   await dialog.locator('#project-project').selectOption(BENEF)
   await shot(page, `${STAGE}-detalle-portafolio.png`, { theme: 'light', view: 'project-portfolio' }, dialog)
-  await dialog.getByRole('button', { name: 'Guardar portafolio' }).click()
-  await page.getByText('Portafolio actualizado').waitFor()
+  await dialog.getByRole('button', { name: 'Guardar proyecto' }).click()
+  await page.getByText('Proyecto actualizado').waitFor()
   assert.deepEqual(page.rpc.find(r => r.name === 'set_project_portfolio').args, { p_project_id: kanbanProjects[0].id, p_portfolio_id: GESTION, p_initiative_id: BENEF })
   await dialog.getByRole('button', { name: 'Cerrar' }).first().click()
   await page.getByRole('button', { name: /^Equipo/ }).click()
@@ -195,9 +190,9 @@ test('Portafolio: el detalle asocia un ticket a una iniciativa con la RPC audita
   await page.context().close()
 })
 
-test('Portafolio: un developer ve el filtro pero no el botón de gestión del catálogo', async () => {
+test('Proyecto: un developer filtra proyectos sin Portafolio ni gestión de catálogos', async () => {
   const page = await open({ email: 'developer@simulado.invalid' })
-  assert.equal(await page.locator('.board-toolbar label').filter({ hasText: /^Portafolio/ }).count(), 1)
+  assert.equal(await page.locator('.board-toolbar label').filter({ hasText: /^Portafolio/ }).count(), 0)
   await page.getByRole('button', { name: /^Equipo/ }).click()
   assert.equal(await page.getByRole('tab', { name: 'Portafolios y proyectos' }).count(), 1, 'el catálogo se consulta desde Equipo')
   await page.getByRole('tab', { name: 'Portafolios y proyectos' }).click()
@@ -232,11 +227,11 @@ for (const theme of ['light', 'dark']) {
     await dialog.locator('#nt-code').selectOption(PROCONT_CODE)
     await dialog.locator('#nt-area').waitFor()
     await dialog.locator('#nt-system').selectOption({ index: 1 })
+    if(await dialog.locator('#nt-subsystem').count()) await dialog.locator('#nt-subsystem').selectOption({index:1})
     await dialog.locator('#nt-assignee').selectOption(STAFF['developer@simulado.invalid'].id)
     await dialog.locator('#nt-priority').click()
     await page.getByRole('option', { name: 'Alto' }).click()
     await dialog.locator('#nt-phase').selectOption('analysis')
-    await dialog.locator('#nt-portfolio').selectOption(GESTION)
     await dialog.locator('#nt-project').selectOption(BENEF)
     await dialog.getByRole('button', { name: 'Crear ticket' }).click()
     await dialog.getByRole('alert').getByText('Completa: Área.').waitFor()
@@ -246,11 +241,13 @@ for (const theme of ['light', 'dark']) {
     assert.equal(await dialog.locator('#nt-area').count(), 0)
     await dialog.locator('#ticket-attachments').setInputFiles([{ name: 'captura-ficticia.png', mimeType: 'image/png', buffer: Buffer.from('89504e470d0a1a0a', 'hex') }])
     await dialog.locator('.attachment-file').waitFor()
+    const selectedSub = await dialog.locator('#nt-subsystem').count() ? await dialog.locator('#nt-subsystem').inputValue() : null
     await dialog.getByRole('button', { name: 'Crear ticket' }).click()
     await page.getByText('Ticket REQ26-9990 creado con 1 adjunto(s).').waitFor()
     const sent = page.rpc.find(r => r.name === 'create_internal_ticket').args.p_payload
     assert.deepEqual(Object.keys(sent).sort(), ['assigned_dev', 'description', 'initial_phase', 'initiative_id', 'mode', 'portfolio_id', 'priority', 'request_type_id',
-      'requested_priority', 'requester_name', 'studio_code_id', 'studio_id', 'system_id', 'title'].sort())
+      'requested_priority', 'requester_name', 'studio_code_id', 'studio_id', 'system_id', ...(selectedSub ? ['subsystem_id'] : []), 'title'].sort())
+    assert.equal(sent.subsystem_id ?? null, selectedSub)
     assert.equal(sent.mode, 'client'); assert.equal(sent.studio_code_id, ARAPA_CODE); assert.equal(sent.requested_priority, 'urgent'); assert.equal(sent.priority, 'high')
     assert.equal(sent.portfolio_id, GESTION); assert.equal(sent.initiative_id, BENEF); assert.equal(sent.initial_phase, 'analysis')
     assert.equal(page.rpc.filter(r => r.name === 'reserve_board_evidence').length, 1)
@@ -270,7 +267,7 @@ test('Nuevo ticket (interno u operativo): sin datos de cliente; solicitante opci
   await dialog.locator('#nt-title').fill('Actualizar certificados del servidor')
   await dialog.locator('#nt-description').fill('Tarea operativa ficticia.')
   await dialog.locator('#nt-assignee').selectOption(STAFF['admin@simulado.invalid'].id)
-  await dialog.locator('#nt-portfolio').selectOption('independent')
+  await dialog.locator('#nt-project').selectOption('none')
   await dialog.getByRole('button', { name: 'Crear ticket' }).click()
   await page.getByText('Ticket INT26-9990 creado.').waitFor()
   const sent = page.rpc.find(r => r.name === 'create_internal_ticket').args.p_payload
@@ -278,7 +275,7 @@ test('Nuevo ticket (interno u operativo): sin datos de cliente; solicitante opci
   await page.context().close()
 })
 
-test('Responsive: barra con Portafolio y formulario «Nuevo ticket» sin desbordes a 1440, 768, 390 y 320', async () => {
+test('Responsive: barra sin Portafolio y formulario «Nuevo ticket» sin desbordes a 1440, 768, 390 y 320', async () => {
   for (const width of [1440, 768, 390, 320]) {
     const page = await open({ viewport: { width, height: width > 800 ? 900 : 844 } })
     let overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)

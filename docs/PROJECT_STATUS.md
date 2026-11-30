@@ -1,8 +1,14 @@
 # Estado operativo — Ticketera Procont
 
-## Jerarquía y filtros vigentes — 30/11/2026
+## Corrección vigente de PR #10 — 30/11/2026
 
-Base `e60ad2694b205dd478354327f9c95752024ca676`. Decisión definitiva: **Producto → Proyecto → Ticket → Checklist**, sin nivel intermedio en las pantallas internas. Proyecto filtra `initiative_id` usando `portfolio_initiatives`, independiente de Producto; Portafolio queda como filtro/metadato administrativo separado. Filtros ordenados, limpieza completa de filtros y selección, vistas y CSV actualizados; refinamientos compactos preservados. Sin backend, Supabase, RPC, RLS, migraciones ni cambios de datos. Alcance confirmado: portal de clientes y administración de catálogos excluidos. Se conserva la clasificación histórica; algunos contratos pueden rechazar altas/aprobaciones sin su dato requerido, limitación documentada y aceptada para esta intervención frontend. [Informe, pruebas y capturas](validation/product-project-hierarchy-20261130/REPORT.md).
+Base publicada `a7570f0e1158b02ce38786b9322b060eff372a65`. La decisión definitiva es **Producto → Subproducto → Proyecto → Ticket → Checklist**. Sustituye expresamente la retirada de Subproducto de PR #10 sin revertir sus refinamientos visuales. Subproducto se recupera en filtros dependientes de Producto, búsqueda, creación interna, clasificación/confirmación, detalle, Tabla, Gantt/Roadmap y CSV; las tarjetas siguen mostrando solo Producto y Proyecto. Proyecto filtra por `initiative_id`, independiente de la clasificación. Portafolio se retira de todas las superficies internas de tickets y su preferencia antigua se elimina conservando las demás preferencias válidas. El usuario selecciona Proyecto y el frontend deriva el padre técnico real para las RPC existentes.
+
+Se mantienen las reglas obligatorias de Subproducto y pertenencia, las acciones masivas, arrastre, bloqueo, colores personales, auditoría y contratos. Asignaciones históricas con padre técnico sin Proyecto se conservan hasta un cambio explícito; una relación que no puede resolverse con el catálogo se bloquea en lugar de inventar valores. Portal público de clientes y administración de catálogos quedan fuera del cambio. No se modifica backend, Supabase, RPC, RLS, migraciones ni datos. [Informe, pruebas, capturas y evaluación](validation/classification-correction-20261130/REPORT.md).
+
+### Antecedente sustituido de PR #10
+
+PR #10, basada en `e60ad2694b205dd478354327f9c95752024ca676`, interpretó Producto → Proyecto y mantuvo Portafolio como dimensión administrativa visible. Esa interpretación y su limitación por la ausencia del selector obligatorio dejan de regir; la corrección actual recupera el selector. Su [informe histórico](validation/product-project-hierarchy-20261130/REPORT.md) conserva las pruebas y capturas originales, no constituye especificación vigente.
 
 ## Corrección anterior de tarjetas — 30/11/2026
 

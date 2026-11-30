@@ -14,9 +14,10 @@ const ROOT = fileURLToPath(new URL('../..', import.meta.url))
 const STAGE = process.env.CARDS_STAGE ?? 'after'
 const EVIDENCE = process.env.CARDS_EVIDENCE
 const id = n => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
-const system = { id: id(9801), name: 'Quipu · Gestión contable y tributaria para empresas del estudio', is_active: true, sort_order: 1 }
+const system = { id: id(9801), name: 'Quipu · Gestión contable y tributaria para empresas del estudio', requires_subproject: true, is_active: true, sort_order: 1 }
 const otherSystem = { id: id(9810), name: 'QuipuFac · Facturación electrónica', is_active: true, sort_order: 2 }
 const subsystem = { id: id(9802), system_id: system.id, name: 'Escritorio · Reportes consolidados de múltiples establecimientos', is_active: true }
+const secondSubsystem = { id: id(9813), system_id: system.id, name: 'Impuestos · Cierre tributario', is_active: true }
 const portfolio = { id: id(9803), name: 'Gestión corporativa · Portafolio conservado exclusivamente en detalle y administración', is_active: true, sort_order: 1 }
 const initiative = { id: id(9804), portfolio_id: portfolio.id, name: 'Beneficiarios finales · Identificación y verificación de estructuras empresariales', is_active: true, sort_order: 1 }
 const otherPortfolio = { id: id(9811), name: 'Operaciones', is_active: true, sort_order: 2 }
@@ -30,7 +31,7 @@ const rows = kanbanProjects.slice(0, 4).map((p, i) => ({
   portfolio_id: i < 2 ? portfolio.id : null, initiative_id: i < 2 ? initiative.id : null,
   created_at: new Date(Date.now() - [0, 1, 2, 15][i] * 86400000).toISOString(), due_date: '2020-01-01',
   is_blocked: i === 0, blocked_reason: i === 0 ? 'Confirmación pendiente del cliente; motivo largo disponible en el detalle.' : null,
-  requests: { ...p.requests, studio_id: studios[i === 1 ? 1 : 0].id, system_id: i === 2 ? null : i === 1 ? otherSystem.id : system.id, subsystem_id: i === 0 ? subsystem.id : null,
+  requests: { ...p.requests, studio_id: studios[i === 1 ? 1 : 0].id, system_id: i === 2 ? null : i === 1 ? otherSystem.id : system.id, subsystem_id: i === 0 ? subsystem.id : i === 3 ? secondSubsystem.id : null,
     requested_subsystem_id: null, requester_name: 'Solicitante reservado al detalle', requester_area: 'Área reservada al detalle' },
   project_flows: [{ ...p.project_flows[0], current_phase: 'backlog',
     assigned_to: i === 0 ? STAFF['developer@simulado.invalid'].id : i === 2 ? null : STAFF['admin@simulado.invalid'].id,
@@ -65,7 +66,7 @@ after(async () => {
   await browser?.close(); await vite?.close(); await fixture?.close()
   if (EVIDENCE) {
     mkdirSync(EVIDENCE, { recursive: true })
-    writeFileSync(`${EVIDENCE}/${STAGE}-captures.json`, JSON.stringify({ stage: STAGE, source: STAGE === 'before' ? 'main@e60ad2694b205dd478354327f9c95752024ca676' : 'verified product/project hierarchy source', environment: 'React/Chromium with local Auth/REST fixtures; not hosted E2E', captures, measurements }, null, 2) + '\n')
+    writeFileSync(`${EVIDENCE}/${STAGE}-captures.json`, JSON.stringify({ stage: STAGE, source: STAGE === 'before' ? 'main@a7570f0e1158b02ce38786b9322b060eff372a65' : 'verified classification correction source', environment: 'React/Chromium with local Auth/REST fixtures; not hosted E2E', captures, measurements }, null, 2) + '\n')
   }
 })
 async function capture(page, name, meta, target = page) {
@@ -75,14 +76,15 @@ async function capture(page, name, meta, target = page) {
   const data = await target.screenshot({ path: `${EVIDENCE}/screenshots/${file}`, fullPage: target === page, animations: 'disabled' })
   captures.push({ file, ...meta, viewport: page.viewportSize(), sha256: createHash('sha256').update(data).digest('hex') })
 }
-async function open(theme, width, { email = 'superadmin@simulado.invalid', liveBulk = false, reducedMotion = 'no-preference', storage = {}, emptyCatalog = false } = {}) {
+async function open(theme, width, { email = 'superadmin@simulado.invalid', liveBulk = false, reducedMotion = 'no-preference', storage = {}, emptyCatalog = false, legacyOnly = false } = {}) {
   const context = await browser.newContext({ reducedMotion, viewport: { width, height: width >= 834 ? 1100 : 844 }, locale: 'es-PE' })
   await context.route('**/*', r => ['localhost', '127.0.0.1'].includes(new URL(r.request().url()).hostname) || /^(blob|data):/.test(r.request().url()) ? r.continue() : r.abort())
   await context.addInitScript(t => localStorage.setItem('ticketera-theme', t), theme)
   await context.addInitScript(values => { for (const [key, value] of Object.entries(values)) localStorage.setItem(key, value) }, storage)
   const page = await context.newPage(); page.setDefaultTimeout(10000); page.rows = structuredClone(rows); page.bulkCalls = []; page.bulkFail = false; page.bulkDelay = 0; page.errors = []; page.on('pageerror', e => page.errors.push(e.message))
+  if (legacyOnly) page.rows[0].initiative_id = null
   await installVisualFixtures(page, fixture.url)
-  for (const [path, data] of [['studios',studios], ['catalog_systems', [system, otherSystem]], ['catalog_subsystems', [subsystem]], ['portfolios', [portfolio, otherPortfolio]], ['portfolio_initiatives', [initiative, emptyInitiative]]])
+  for (const [path, data] of [['studios',studios], ['catalog_systems', [system, otherSystem]], ['catalog_subsystems', [subsystem, secondSubsystem]], ['portfolios', [portfolio, otherPortfolio]], ['portfolio_initiatives', [initiative, emptyInitiative]]])
     await page.route(`${fixture.url}/rest/v1/${path}?**`, r => json(r, emptyCatalog ? [] : data))
   await page.route(`${fixture.url}/rest/v1/projects?**`, r => {
     const status = new URL(r.request().url()).searchParams.get('status')?.replace('eq.', '') ?? 'active'
@@ -178,19 +180,28 @@ for (const theme of ['light', 'dark']) for (const width of [320, 390, 834, 1440]
       measurements.push({ theme, width, status, heights: await page.locator('.project-card').evaluateAll(els => els.map(e => Math.round(e.getBoundingClientRect().height * 100) / 100)) })
       if (status === 'active' || theme === 'light' && width === 390) await capture(page, `${theme}-${width}-${status}`, { theme, width, status })
       if (theme === 'light' && width === 1440 && status === 'active') await capture(page, 'card-detail', { theme, width, status }, page.locator('.project-card').first())
+      if (status === 'active') {
+        await page.getByLabel('Producto',{exact:true}).selectOption(system.id)
+        if (STAGE !== 'before') {
+          await page.getByLabel('Subproducto',{exact:true}).waitFor()
+          assert.equal(await page.getByLabel('Portafolio',{exact:true}).count(),0)
+        }
+        await capture(page,`${theme}-${width}-classification-filter`,{theme,width,status,view:'dependent-filter'})
+        await page.getByRole('button',{name:'Limpiar filtros',exact:true}).click()
+      }
     }
     assert.deepEqual(page.errors, [])
   } finally { await page.context().close() }
 })
-if (STAGE !== 'before') test('Full metadata stays in detail: portfolio, project, INT/REQ, requester, area and administrative controls', async () => {
+if (STAGE !== 'before') test('Full metadata stays in detail: product, subproduct, project, INT/REQ, requester and area without portfolio', async () => {
   const page = await open('light', 390)
   try {
     await page.locator('.project-card').first().click()
     const dialog=page.getByRole('dialog'); await dialog.waitFor()
     await dialog.getByText(rows[0].project_number,{exact:true}).waitFor()
     const text=await dialog.innerText()
-    for(const value of [portfolio.name,initiative.name,system.name,rows[0].requests.requester_name,rows[0].requests.requester_area,rows[0].blocked_reason]) assert.ok(text.includes(value),value)
-    assert.equal(await dialog.locator('#project-portfolio').inputValue(),portfolio.id)
+    for(const value of [initiative.name,system.name,subsystem.name,rows[0].requests.requester_name,rows[0].requests.requester_area,rows[0].blocked_reason]) assert.ok(text.includes(value),value)
+    assert.equal(await dialog.locator('#project-portfolio').count(),0);assert.ok(!(await dialog.innerText()).includes(portfolio.name))
     assert.equal(await dialog.locator('#project-project').inputValue(),initiative.id)
     await dialog.locator('.ticket-hierarchy').scrollIntoViewIfNeeded()
     await capture(page,'full-ticket-detail',{theme:'light',width:390,view:'full-detail'})
@@ -337,120 +348,196 @@ if (STAGE !== 'before') test('Viewer: no selection/bulk actions, normal keyboard
   } finally {await page.context().close()}
 })
 
-if (STAGE !== 'before') for (const theme of ['light', 'dark']) test(`Product and project filters are independent, combine with administrative filters, search and clear (${theme})`, async () => {
-  const page = await open(theme, 390)
-  const filter = name => page.getByLabel(name, { exact: true })
-  const ids = () => page.locator('.project-card').evaluateAll(els => els.map(el => el.dataset.ticketId))
-  try {
-    const labels = await page.locator('.board-filter-group .prio-select-label,.board-filter-group .toolbar-field > span').allTextContents()
-    assert.deepEqual(labels.map(t => t.trim()), ['Prioridad','Estudio','Producto','Proyecto','Portafolio','Responsable'])
-    assert.equal(await page.locator('.board-filter-group select:disabled').count(),0)
-    assert.equal(await filter('Proyecto').locator(`option[value="${emptyInitiative.id}"]`).count(),1,'proyectos provienen del catálogo completo')
-    await filter('Producto').selectOption(system.id); assert.deepEqual(await ids(),[rows[0].id,rows[3].id])
-    await filter('Proyecto').selectOption(initiative.id); assert.deepEqual(await ids(),[rows[0].id])
-    await filter('Producto').selectOption('all'); assert.deepEqual(await ids(),[rows[0].id,rows[1].id],'proyecto compartido por tickets de productos distintos')
-    await filter('Producto').selectOption(otherSystem.id); assert.deepEqual(await ids(),[rows[1].id])
-    await filter('Estudio').selectOption(studios[0].id)
-    await page.getByText('Sin tickets con los filtros aplicados',{exact:true}).waitFor()
-    await page.getByRole('button',{name:'Limpiar filtros',exact:true}).last().click()
-    assert.equal((await ids()).length,4)
-    await filter('Producto').selectOption(system.id); await filter('Proyecto').selectOption(initiative.id)
-    await filter('Estudio').selectOption(studios[0].id); await filter('Portafolio').selectOption(`p:${portfolio.id}`)
-    await filter('Responsable').selectOption(STAFF['developer@simulado.invalid'].id)
-    await page.locator('#board-priority-filter').click(); await page.getByRole('option',{name:'Medio',exact:true}).click()
-    assert.deepEqual(await ids(),[rows[0].id])
-    await page.locator('input[type=search]').fill('  beneficiarios  '); assert.deepEqual(await ids(),[rows[0].id])
-    await page.getByRole('button',{name:'Seleccionar',exact:true}).click(); await page.locator('.project-card').click()
-    await page.getByRole('region',{name:'Acciones masivas'}).waitFor()
-    await page.getByRole('button',{name:'Limpiar filtros',exact:true}).click()
-    for (const label of ['Producto','Proyecto','Estudio','Portafolio','Responsable']) assert.equal(await filter(label).inputValue(),'all')
-    assert.equal(await page.locator('input[type=search]').inputValue(),'')
-    assert.equal(await page.locator('.is-selected,[aria-label="Acciones masivas"]').count(),0)
-    await page.getByRole('button',{name:'Seleccionar',exact:true}).waitFor()
-    await filter('Responsable').selectOption(STAFF['developer@simulado.invalid'].id)
-    await page.locator('input[type=search]').fill(subsystem.name)
-    await page.getByRole('button',{name:'Limpiar filtros',exact:true}).last().click()
-    assert.equal(await filter('Responsable').inputValue(),'all','la limpieza de la vista vacía también limpia responsable')
-    assert.equal((await ids()).length,4)
-    await page.locator('input[type=search]').fill(subsystem.name)
-    assert.equal((await ids()).length,0,'no buscar en la clasificación histórica retirada')
-    assert.deepEqual(page.errors,[])
-  } finally {await page.context().close()}
+if (STAGE !== 'before') for (const theme of ['light','dark']) test(`Dependent subproduct and independent project combine with all filters, search and clear (${theme})`,async()=>{
+ const page=await open(theme,390), filter=name=>page.getByLabel(name,{exact:true})
+ const ids=()=>page.locator('.project-card').evaluateAll(els=>els.map(el=>el.dataset.ticketId))
+ try {
+  assert.equal(await filter('Portafolio').count(),0)
+  assert.equal(await filter('Subproducto').count(),0,'sin Producto seleccionado no se reserva un selector vacío')
+  await filter('Producto').selectOption(system.id)
+  const labels=await page.locator('.board-filter-group .prio-select-label,.board-filter-group .toolbar-field > span').allTextContents()
+  assert.deepEqual(labels.map(t=>t.trim()),['Prioridad','Estudio','Producto','Subproducto','Proyecto','Responsable'])
+  assert.deepEqual(await filter('Subproducto').locator('option').evaluateAll(els=>els.map(el=>el.value)),['all',subsystem.id,secondSubsystem.id])
+  await filter('Subproducto').selectOption(subsystem.id); assert.deepEqual(await ids(),[rows[0].id])
+  await filter('Proyecto').selectOption(initiative.id); assert.deepEqual(await ids(),[rows[0].id])
+  await filter('Producto').selectOption(otherSystem.id)
+  assert.equal(await filter('Subproducto').count(),0,'producto sin subproductos: no control vacío ni deshabilitado')
+  assert.equal(await page.evaluate(()=>localStorage.getItem('kanban_subproductFilter')),'all')
+  assert.equal(await filter('Proyecto').inputValue(),initiative.id,'Proyecto permanece independiente')
+  assert.deepEqual(await ids(),[rows[1].id])
+  await filter('Producto').selectOption('all'); assert.deepEqual(await ids(),[rows[0].id,rows[1].id],'proyecto compartido')
+  await filter('Producto').selectOption(system.id); assert.equal(await filter('Subproducto').inputValue(),'all')
+  await filter('Subproducto').selectOption(secondSubsystem.id)
+  await page.getByText('Sin tickets con los filtros aplicados',{exact:true}).waitFor()
+  await page.getByRole('button',{name:'Limpiar filtros',exact:true}).last().click()
+  assert.equal((await ids()).length,4)
+  await filter('Producto').selectOption(system.id); await filter('Subproducto').selectOption(subsystem.id)
+  await filter('Proyecto').selectOption(initiative.id); await filter('Estudio').selectOption(studios[0].id)
+  await filter('Responsable').selectOption(STAFF['developer@simulado.invalid'].id)
+  await page.locator('#board-priority-filter').click(); await page.getByRole('option',{name:'Medio',exact:true}).click()
+  await page.locator('input[type=search]').fill('  beneficiarios  '); assert.deepEqual(await ids(),[rows[0].id])
+  await page.getByRole('button',{name:'Seleccionar',exact:true}).click(); await page.locator('.project-card').click()
+  await page.getByRole('region',{name:'Acciones masivas'}).waitFor()
+  await page.getByRole('button',{name:'Limpiar filtros',exact:true}).click()
+  for(const label of ['Producto','Proyecto','Estudio','Responsable']) assert.equal(await filter(label).inputValue(),'all')
+  assert.equal(await filter('Subproducto').count(),0)
+  assert.equal(await page.locator('input[type=search]').inputValue(),'')
+  assert.equal(await page.locator('.is-selected,[aria-label="Acciones masivas"]').count(),0)
+  await page.getByRole('button',{name:'Seleccionar',exact:true}).waitFor()
+  await page.locator('input[type=search]').fill(subsystem.name); assert.deepEqual(await ids(),[rows[0].id],'búsqueda incluye Subproducto')
+  await page.locator('input[type=search]').fill(portfolio.name); assert.equal((await ids()).length,0,'no buscar por Portafolio')
+  await page.getByRole('button',{name:'Limpiar filtros',exact:true}).last().click(); assert.equal((await ids()).length,4)
+  assert.deepEqual(page.errors,[])
+ } finally {await page.context().close()}
 })
 
-if (STAGE !== 'before') test('Historical project filter migrates without mixing portfolio; empty catalogs do not add empty controls', async () => {
-  const page = await open('light',834,{storage:{kanban_portfolioFilter:`i:${initiative.id}`}})
-  try {
-    assert.equal(await page.getByLabel('Proyecto',{exact:true}).inputValue(),initiative.id)
-    assert.equal(await page.getByLabel('Portafolio',{exact:true}).inputValue(),'all')
-    assert.equal(await page.locator('.project-card').count(),2)
-    assert.equal(await page.evaluate(()=>localStorage.getItem('kanban_projectFilter')),initiative.id)
-  } finally {await page.context().close()}
-  const empty = await open('dark',320,{emptyCatalog:true})
-  try {
-    for(const name of ['Producto','Proyecto','Portafolio','Estudio']) assert.equal(await empty.getByLabel(name,{exact:true}).count(),0)
-    assert.equal(await empty.locator('.board-filter-group select:disabled').count(),0)
-    assert.equal(await empty.locator('.card-hierarchy').count(),0)
-    assert.deepEqual(empty.errors,[])
-  } finally {await empty.context().close()}
+if (STAGE !== 'before') test('Obsolete portfolio preference is removed while valid project, classification and owner preferences survive',async()=>{
+ const page=await open('light',834,{storage:{kanban_portfolioFilter:`p:${otherPortfolio.id}`,kanban_projectFilter:initiative.id,kanban_productFilter:system.id,kanban_subproductFilter:subsystem.id,kanban_studioFilter:studios[0].id,kanban_userFilter:STAFF['developer@simulado.invalid'].id}})
+ try {
+  assert.equal(await page.getByLabel('Proyecto',{exact:true}).inputValue(),initiative.id)
+  assert.equal(await page.getByLabel('Producto',{exact:true}).inputValue(),system.id)
+  assert.equal(await page.getByLabel('Subproducto',{exact:true}).inputValue(),subsystem.id)
+  assert.equal(await page.getByLabel('Responsable',{exact:true}).inputValue(),STAFF['developer@simulado.invalid'].id)
+  assert.equal(await page.getByLabel('Portafolio',{exact:true}).count(),0)
+  assert.equal(await page.evaluate(()=>localStorage.getItem('kanban_portfolioFilter')),null)
+  assert.equal(await page.locator('.project-card').count(),1)
+ } finally {await page.context().close()}
+ const empty=await open('dark',320,{emptyCatalog:true})
+ try {
+  for(const name of ['Producto','Subproducto','Proyecto','Portafolio','Estudio']) assert.equal(await empty.getByLabel(name,{exact:true}).count(),0)
+  assert.equal(await empty.locator('.card-hierarchy').count(),0)
+  assert.deepEqual(empty.errors,[])
+ } finally {await empty.context().close()}
 })
 
-if (STAGE !== 'before') test('Project filter applies to Table, Gantt, Roadmap and completed/archived; detail and CSV have no removed dimension', async () => {
-  const page = await open('light',834)
-  try {
-    await page.getByLabel('Proyecto',{exact:true}).selectOption(initiative.id)
-    await page.getByRole('button',{name:'Tabla',exact:true}).click()
-    await page.locator('.data-view tbody tr').first().waitFor()
-    assert.equal(await page.locator('.data-view tbody tr').count(),2)
-    assert.doesNotMatch(await page.locator('main').innerText(),/Subproducto|Sin subproducto/)
-    const download = page.waitForEvent('download'); await page.getByRole('button',{name:'Exportar CSV',exact:true}).click()
-    const csv=readFileSync(await (await download).path(),'utf8')
-    assert.match(csv,/Producto/); assert.match(csv,/Proyecto/); assert.match(csv,/Portafolio/)
-    assert.ok(csv.includes(system.name)&&csv.includes(otherSystem.name)&&csv.includes(initiative.name))
-    assert.ok(!csv.includes(subsystem.name)); assert.doesNotMatch(csv,/Subproducto|Sin subproducto/)
-    await capture(page,'table-hierarchy',{theme:'light',width:834,view:'table'})
-    for(const view of ['Gantt','Roadmap']) {
-      await page.getByRole('button',{name:view,exact:true}).click()
-      await page.locator(view === 'Gantt' ? '.gantt-ticket' : '.roadmap-quarter').first().waitFor()
-      assert.doesNotMatch(await page.locator('main').innerText(),/Subproducto|Sin subproducto/)
-      assert.ok(!(await page.locator('main').innerText()).includes(subsystem.name))
-    }
-    await page.getByRole('button',{name:'Kanban',exact:true}).click()
-    await page.locator('.project-card').first().click()
-    const detail=page.getByRole('dialog'); await detail.waitFor()
-    await detail.getByText(system.name,{exact:true}).first().waitFor()
-    assert.doesNotMatch(await detail.innerText(),/Subproducto|Sin subproducto/)
-    assert.ok(!(await detail.innerText()).includes(subsystem.name))
-    assert.equal(await detail.locator('.ticket-hierarchy .card-tag-portfolio').count(),0)
-    await detail.getByRole('button',{name:'Editar',exact:true}).click()
-    assert.equal(await detail.locator('[id*=subsystem]').count(),0)
-    await detail.getByRole('button',{name:'Cerrar',exact:true}).first().click()
-    for(const state of ['Completados','Archivados']) {
-      await page.getByRole('button',{name:state,exact:true}).click()
-      await page.locator('.project-list-card').first().waitFor()
-      assert.equal(await page.locator('.project-list-card').count(),2)
-      assert.equal(await page.getByLabel('Proyecto',{exact:true}).inputValue(),initiative.id)
-    }
-    assert.deepEqual(page.errors,[])
-  } finally {await page.context().close()}
+if (STAGE !== 'before') test('Detail, Table, Gantt, Roadmap and CSV restore Subproducto but cards and all ticket surfaces omit Portafolio',async()=>{
+ const page=await open('light',834)
+ try {
+  await page.getByLabel('Proyecto',{exact:true}).selectOption(initiative.id)
+  assert.equal(await page.locator('.project-card .card-tag-subproduct,.project-card .card-tag-portfolio').count(),0)
+  await page.getByRole('button',{name:'Tabla',exact:true}).click(); await page.locator('.data-view tbody tr').first().waitFor()
+  assert.equal(await page.locator('.data-view tbody tr').count(),2)
+  assert.ok((await page.locator('main').innerText()).includes(subsystem.name))
+  assert.doesNotMatch(await page.locator('main').innerText(),/Portafolio/)
+  const download=page.waitForEvent('download'); await page.getByRole('button',{name:'Exportar CSV',exact:true}).click()
+  const csv=readFileSync(await (await download).path(),'utf8')
+  assert.match(csv,/Subproducto/);assert.match(csv,/Proyecto/);assert.ok(csv.includes(subsystem.name)&&csv.includes(initiative.name));assert.doesNotMatch(csv,/Portafolio/)
+  await capture(page,'table-hierarchy',{theme:'light',width:834,view:'table'})
+  for(const view of ['Gantt','Roadmap']){
+   await page.getByRole('button',{name:view,exact:true}).click();await page.locator(view==='Gantt'?'.gantt-ticket':'.roadmap-quarter').first().waitFor()
+   assert.ok((await page.locator('main').innerText()).includes(subsystem.name));assert.doesNotMatch(await page.locator('main').innerText(),/Portafolio/)
+  }
+  await page.getByRole('button',{name:'Kanban',exact:true}).click();await page.locator('.project-card').first().click()
+  const detail=page.getByRole('dialog');await detail.getByText(subsystem.name,{exact:true}).waitFor()
+  assert.doesNotMatch(await detail.innerText(),/Portafolio/);assert.equal(await detail.locator('#project-portfolio').count(),0)
+  assert.equal(await detail.locator('#project-project').inputValue(),initiative.id)
+  await detail.getByRole('button',{name:'Cerrar',exact:true}).first().click()
+  for(const state of ['Completados','Archivados']){
+   await page.getByRole('button',{name:state,exact:true}).click();await page.locator('.project-list-card').first().waitFor()
+   assert.equal(await page.locator('.project-list-card').count(),2)
+   assert.equal(await page.locator('.project-list-card .card-tag-subproduct,.project-list-card .card-tag-portfolio').count(),0)
+  }
+  assert.deepEqual(page.errors,[])
+ } finally {await page.context().close()}
 })
 
-if (STAGE !== 'before') test('Internal create form classifies by product and real operational project without a historical selector', async () => {
-  const page=await open('dark',390)
-  try {
-    await page.getByRole('button',{name:'Nuevo ticket',exact:true}).click()
-    const dialog=page.getByRole('dialog',{name:'Nuevo ticket'}); await dialog.waitFor()
-    await dialog.locator('#nt-system').selectOption(system.id)
-    await dialog.locator('#nt-portfolio').selectOption(portfolio.id)
-    await dialog.locator('#nt-project').selectOption(initiative.id)
-    assert.equal(await dialog.locator('#nt-subsystem,[id*=subproduct]').count(),0)
-    assert.doesNotMatch(await dialog.innerText(),/Subproducto|Sin subproducto/)
-    assert.equal(await dialog.locator('#nt-system').inputValue(),system.id)
-    assert.equal(await dialog.locator('#nt-project').inputValue(),initiative.id)
-    await dialog.locator('#nt-system').scrollIntoViewIfNeeded()
-    await capture(page,'create-hierarchy',{theme:'dark',width:390,view:'internal-create'})
-    await dialog.locator('#nt-project').scrollIntoViewIfNeeded()
-    await capture(page,'create-project',{theme:'dark',width:390,view:'internal-create-project'})
-    assert.deepEqual(page.errors,[])
-  } finally {await page.context().close()}
+if (STAGE !== 'before') test('Internal creation enforces valid dependent Subproducto and derives project parent in the unchanged RPC',async()=>{
+ const page=await open('dark',390),calls=[]
+ try {
+  await page.route(`${fixture.url}/rest/v1/rpc/create_internal_ticket`,r=>{
+   const args=r.request().postDataJSON();calls.push(args)
+   return json(r,{project:{...rows[2],portfolio_id:args.p_payload.portfolio_id,initiative_id:args.p_payload.initiative_id},request_number:'REQ26-9990',request_id:rows[2].request_id})
+  })
+  await page.getByRole('button',{name:'Nuevo ticket',exact:true}).click()
+  const dialog=page.getByRole('dialog',{name:'Nuevo ticket'});await dialog.waitFor()
+  assert.equal(await dialog.locator('#nt-portfolio').count(),0);assert.doesNotMatch(await dialog.innerText(),/Portafolio/)
+  await dialog.locator('#nt-system').selectOption(system.id)
+  assert.deepEqual(await dialog.locator('#nt-subsystem option').evaluateAll(els=>els.map(el=>el.value)),['',subsystem.id,secondSubsystem.id])
+  await dialog.locator('#nt-subsystem').selectOption(secondSubsystem.id)
+  await dialog.locator('#nt-system').selectOption(otherSystem.id);assert.equal(await dialog.locator('#nt-subsystem').count(),0)
+  await dialog.locator('#nt-system').selectOption(system.id);assert.equal(await dialog.locator('#nt-subsystem').inputValue(),'')
+  await dialog.locator('#nt-project').selectOption(emptyInitiative.id)
+  await dialog.locator('#nt-title').fill('Creación interna con clasificación correcta')
+  await dialog.locator('#nt-description').fill('Datos ficticios para comprobar validación y relaciones reales del catálogo.')
+  await dialog.locator('#nt-requester').fill('Solicitante ficticio')
+  await dialog.locator('#nt-studio').selectOption(studios[0].id)
+  await dialog.locator('#nt-code').selectOption({label:'ARAPA'})
+  await dialog.locator('#nt-type').selectOption({index:1})
+  await dialog.locator('#nt-assignee').selectOption(STAFF['developer@simulado.invalid'].id)
+  await dialog.getByRole('button',{name:'Crear ticket',exact:true}).click()
+  await dialog.getByRole('alert').getByText(/Subproducto/).waitFor();assert.equal(calls.length,0)
+  await dialog.locator('#nt-subsystem').selectOption(secondSubsystem.id)
+  await dialog.locator('#nt-system').scrollIntoViewIfNeeded();await capture(page,'create-classification',{theme:'dark',width:390,view:'internal-create'})
+  await dialog.locator('#nt-project').scrollIntoViewIfNeeded();await capture(page,'create-project',{theme:'dark',width:390,view:'project-selector'})
+  await dialog.getByRole('button',{name:'Crear ticket',exact:true}).click()
+  await page.getByText('Ticket REQ26-9990 creado.',{exact:true}).waitFor()
+  assert.equal(calls.length,1);const sent=calls[0].p_payload
+  assert.equal(sent.system_id,system.id);assert.equal(sent.subsystem_id,secondSubsystem.id)
+  assert.equal(sent.initiative_id,emptyInitiative.id);assert.equal(sent.portfolio_id,otherPortfolio.id,'padre obtenido del proyecto seleccionado')
+  assert.deepEqual(page.errors,[])
+ } finally {await page.context().close()}
+})
+
+if (STAGE !== 'before') test('Project association edits derive the correct parent, allow explicit removal and preserve historical parent-only records',async()=>{
+ const page=await open('light',390),calls=[]
+ try {
+  const originalFlows=structuredClone(page.rows[0].project_flows)
+  await page.route(`${fixture.url}/rest/v1/rpc/set_project_portfolio`,r=>{
+   const args=r.request().postDataJSON();calls.push(args)
+   const record=page.rows.find(p=>p.id===args.p_project_id);record.portfolio_id=args.p_portfolio_id;record.initiative_id=args.p_initiative_id
+   return json(r,{project_id:record.id,portfolio_id:record.portfolio_id,initiative_id:record.initiative_id})
+  })
+  await page.locator('.project-card').first().click();const dialog=page.getByRole('dialog')
+  await dialog.locator('#project-project').selectOption(emptyInitiative.id)
+  await dialog.getByRole('button',{name:'Guardar proyecto',exact:true}).click();await page.getByText('Proyecto actualizado',{exact:true}).waitFor()
+  assert.deepEqual(calls[0],{p_project_id:rows[0].id,p_portfolio_id:otherPortfolio.id,p_initiative_id:emptyInitiative.id})
+  await page.waitForFunction(()=>[...document.querySelectorAll('button')].some(b=>b.textContent.trim()==='Guardar proyecto'&&b.disabled))
+  await dialog.locator('#project-project').selectOption('none')
+  const removed=page.waitForResponse(r=>r.url().endsWith('/rpc/set_project_portfolio'))
+  await dialog.getByRole('button',{name:'Guardar proyecto',exact:true}).click()
+  await removed
+  await page.waitForFunction(()=>document.querySelector('#project-project')?.value==='none')
+  assert.deepEqual(calls[1],{p_project_id:rows[0].id,p_portfolio_id:null,p_initiative_id:null})
+  assert.deepEqual(page.rows[0].project_flows,originalFlows)
+  assert.deepEqual(page.errors,[])
+ } finally {await page.context().close()}
+ const legacy=await open('dark',390,{legacyOnly:true})
+ try {
+  await legacy.locator('.project-card').first().click();const dialog=legacy.getByRole('dialog')
+  assert.equal(await dialog.locator('#project-project').inputValue(),'preserve')
+  assert.equal(await dialog.getByRole('button',{name:'Guardar proyecto',exact:true}).isDisabled(),true)
+  assert.doesNotMatch(await dialog.innerText(),/Portafolio/)
+  assert.equal(legacy.rows[0].portfolio_id,portfolio.id);assert.equal(legacy.rows[0].initiative_id,null)
+  assert.deepEqual(legacy.errors,[])
+ } finally {await legacy.context().close()}
+})
+
+if (STAGE !== 'before') test('Reopen, archive and server history retain their existing actions and independent audit keys',async()=>{
+ const page=await open('light',834),calls=[],events=[]
+ const snapshot=ticketSnapshot(page.rows[1]);snapshot.project_status='completed';snapshot.general_status='done';snapshot.flows[0].phase='done'
+ try {
+  await page.route(`${fixture.url}/rest/v1/rpc/get_board_ticket`,r=>json(r,snapshot))
+  await page.route(`${fixture.url}/rest/v1/request_events?**`,r=>json(r,events))
+  await page.route(`${fixture.url}/rest/v1/rpc/operate_board_ticket`,r=>{
+   const args=r.request().postDataJSON();calls.push(args)
+   if(args.p_action==='reopen'){snapshot.project_status='active';snapshot.general_status='in_progress';snapshot.flows[0].phase=args.p_payload.to_phase}
+   if(args.p_action==='archive')snapshot.project_status='archived'
+   events.push({id:calls.length,action:args.p_action==='reopen'?'reopened':'archived',details:args.p_payload,actor_id:STAFF['superadmin@simulado.invalid'].id,created_at:new Date().toISOString()})
+   return json(r,snapshot)
+  })
+  await page.locator('.project-card').nth(1).click();const detail=page.getByRole('dialog',{name:'Detalle del ticket'})
+  await detail.getByRole('button',{name:'Reabrir ticket',exact:true}).click()
+  const reopen=page.getByRole('dialog',{name:'Reabrir ticket'})
+  await reopen.locator('#reopen-phase').selectOption('analysis');await reopen.locator('#reopen-reason').fill('Revisión solicitada por el cliente')
+  await reopen.getByRole('button',{name:'Reabrir ticket',exact:true}).click();await page.getByText('Ticket reabierto',{exact:true}).waitFor()
+  assert.equal(calls[0].p_action,'reopen');assert.equal(calls[0].p_project_id,rows[1].id)
+  assert.deepEqual(calls[0].p_payload,{flow_id:rows[1].project_flows[0].id,to_phase:'analysis',reason:'Revisión solicitada por el cliente'})
+  page.once('dialog',d=>d.accept())
+  await detail.getByRole('button',{name:'Archivar',exact:true}).click();await page.getByText('Ticket archivado',{exact:true}).waitFor()
+  assert.equal(calls[1].p_action,'archive');assert.equal(calls[1].p_project_id,rows[1].id)
+  assert.notEqual(calls[0].p_idempotency_key,calls[1].p_idempotency_key)
+  await detail.getByRole('tab',{name:'Historial',exact:true}).click()
+  await detail.getByText('Ticket reabierto',{exact:true}).waitFor();await detail.getByText('Archivado',{exact:true}).last().waitFor()
+  assert.doesNotMatch(await detail.innerText(),/Portafolio/);assert.deepEqual(page.errors,[])
+ } finally {await page.context().close()}
 })

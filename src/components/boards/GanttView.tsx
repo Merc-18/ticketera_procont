@@ -43,7 +43,7 @@ const MONTH_NAMES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Se
 
 function exportGanttCSV(items: Array<{ project: ProjectWithRelations; flow: ProjectFlow }>, procontCodeId: string | null | undefined, names: (p: ProjectWithRelations) => ReturnType<typeof ticketHierarchy>) {
   const PRIORITY_ES: Record<string, string> = { urgent: 'Urgente', high: 'Alta', medium: 'Media', low: 'Baja' }
-  const headers = ['Ticket', 'Producto', 'Portafolio', 'Proyecto', 'Prioridad', 'Área', 'Creado en tablero (Lima)', 'Antigüedad', 'Fase']
+  const headers = ['Ticket', 'Producto', 'Subproducto', 'Proyecto', 'Prioridad', 'Área', 'Creado en tablero (Lima)', 'Antigüedad', 'Fase']
   const rows = items.map(({ project, flow }) => [
     project.title,
     ...Object.values(names(project)),
