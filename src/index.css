@@ -499,7 +499,9 @@ html[data-theme-switching] *, html[data-theme-switching] *::before, html[data-th
 .board-column {
   position: relative; width: 300px; border-radius: var(--r-md); overflow: hidden;
   border: 1px solid var(--line); border: 1px solid color-mix(in srgb, var(--stage) 22%, var(--line));
-  background: var(--p-alt); background: color-mix(in srgb, var(--stage) 6%, var(--p-alt));
+  /* 30/11/2026: cuerpo neutro (#FFFFFF) igual en todas las fases; el color de la fase queda en encabezado, borde y
+     acento superior, y las tarjetas destacan por su color personal. */
+  background: #ffffff;
   box-shadow: inset 0 3px 0 var(--stage);
 }
 .board-column-header {
@@ -524,7 +526,7 @@ html[data-theme-switching] *, html[data-theme-switching] *::before, html[data-th
 .board-column-body.is-over { background: color-mix(in srgb, var(--stage) 10%, transparent); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--stage) 60%, transparent); }
 .stage-empty { padding: 28px 12px; text-align: center; font-size: 14px; color: var(--p-muted);
   border: 1px dashed color-mix(in srgb, var(--stage) 40%, var(--line)); border-radius: var(--r-sm); }
-:root[data-theme="dark"] .board-column { box-shadow: inset 0 3px 0 var(--stage); background: color-mix(in srgb, var(--stage) 5%, var(--p-alt)); }
+:root[data-theme="dark"] .board-column { box-shadow: inset 0 3px 0 var(--stage); background: var(--p-alt); }
 :root[data-theme="dark"] .board-column-header { background: color-mix(in srgb, var(--stage) 8%, var(--p-surface)); }
 
 /* Tarjeta: superficie neutra elevada, borde discreto, profundidad baja; nada de color salvo los indicadores. */

@@ -23,8 +23,9 @@ interface Props {
 }
 
 /**
- * Columna del Kanban. La ETAPA tiene identidad propia (data-stage → fondo teñido sutil, acento superior,
- * icono y contador en su tono); las tarjetas quedan neutras para que prioridad y responsable se lean aparte.
+ * Columna del Kanban. La ETAPA tiene identidad propia en el encabezado (data-stage → tinte del encabezado, acento
+ * superior, borde, icono y contador en su tono); el cuerpo es neutro (30/11/2026) para que las tarjetas destaquen
+ * por su color personal.
  */
 export default function BoardColumn({ phase, projects, onProjectClick, users = [], selectionMode, selectedIds, onSelect, procontCodeId, products }: Props) {
   const blocked = projects.filter(p => p.project.is_blocked).length
