@@ -1,0 +1,26 @@
+Browserslist: browsers data (caniuse-lite) is 9 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✔ after refined cards light 320px: active, completed, archived (2086.252707ms)
+✔ after refined cards light 390px: active, completed, archived (1127.733513ms)
+✔ after refined cards light 834px: active, completed, archived (985.840265ms)
+✔ after refined cards light 1440px: active, completed, archived (1105.429116ms)
+✔ after refined cards dark 320px: active, completed, archived (1008.981652ms)
+✔ after refined cards dark 390px: active, completed, archived (1001.914842ms)
+✔ after refined cards dark 834px: active, completed, archived (982.955432ms)
+✔ after refined cards dark 1440px: active, completed, archived (998.158428ms)
+✔ Full metadata stays in detail: portfolio, project, INT/REQ, requester, area and administrative controls (837.49578ms)
+✔ Assignment is available only inside ticket detail and preserves the existing RPC/flow (1009.399348ms)
+✔ Selection mode: mouse, Enter/Space, Escape, Cancel and normal keyboard drag/open (no-preference) (1371.454243ms)
+✔ Selection mode: mouse, Enter/Space, Escape, Cancel and normal keyboard drag/open (reduce) (1308.733406ms)
+✔ Existing bulk RPC: exact selected IDs, priority and archive, for superadmin/admin/developer (14122.109548ms)
+✔ Bulk failure keeps selection; busy guard, filter reset, view change and mobile action bar (2456.133462ms)
+✔ Viewer: no selection/bulk actions, normal keyboard access to ticket remains (690.018582ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 31489.117922

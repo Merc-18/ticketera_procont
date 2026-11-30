@@ -1,0 +1,394 @@
+{
+  "stage": "before",
+  "source": "main@3d2b4e677a9fba7652ec53f63c5ed35de7cbbcdc",
+  "environment": "React/Chromium with local Auth/REST fixtures; not hosted E2E",
+  "captures": [
+    {
+      "file": "before-light-320-active.png",
+      "theme": "light",
+      "width": 320,
+      "status": "active",
+      "viewport": {
+        "width": 320,
+        "height": 844
+      },
+      "sha256": "9fdc424bdc351bfed16535edb7bc0b6d96638d7ee911cb273b0c27b95c1c42bb"
+    },
+    {
+      "file": "before-light-390-active.png",
+      "theme": "light",
+      "width": 390,
+      "status": "active",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "46e6a49de4979799c511d1c570ba8b7c2f128eb58b7eb63842bf4928574b9cfb"
+    },
+    {
+      "file": "before-light-390-completed.png",
+      "theme": "light",
+      "width": 390,
+      "status": "completed",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "ee00701ff1541b1c820ad516f8dbbc54fc4564de12804958ed1f145c823df211"
+    },
+    {
+      "file": "before-light-390-archived.png",
+      "theme": "light",
+      "width": 390,
+      "status": "archived",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "fb700ce18f85910b10f3de85761ffeafe4bf044409b3af36b859110f0544b88d"
+    },
+    {
+      "file": "before-light-834-active.png",
+      "theme": "light",
+      "width": 834,
+      "status": "active",
+      "viewport": {
+        "width": 834,
+        "height": 1100
+      },
+      "sha256": "375c7f73dfb0021910a9fd8424ee7fb97c15131bb78d50e3ea5fe620f665288c"
+    },
+    {
+      "file": "before-light-1440-active.png",
+      "theme": "light",
+      "width": 1440,
+      "status": "active",
+      "viewport": {
+        "width": 1440,
+        "height": 1100
+      },
+      "sha256": "c01437daf1e43b58a4f8e4d193ec20e5a47a62ba021212b49fbc8be95d0035b7"
+    },
+    {
+      "file": "before-card-detail.png",
+      "theme": "light",
+      "width": 1440,
+      "status": "active",
+      "viewport": {
+        "width": 1440,
+        "height": 1100
+      },
+      "sha256": "a396646654d3274464f99dd93b4537290d302eda790137d228ee33fcef89e42a"
+    },
+    {
+      "file": "before-dark-320-active.png",
+      "theme": "dark",
+      "width": 320,
+      "status": "active",
+      "viewport": {
+        "width": 320,
+        "height": 844
+      },
+      "sha256": "f936032ae8c2986ad7f214f27b27a1c31db2c6fcb760ff2ea29cedb5fd86d8c4"
+    },
+    {
+      "file": "before-dark-390-active.png",
+      "theme": "dark",
+      "width": 390,
+      "status": "active",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "c806f92b711b12976aca2ff35450314b81ee9eb4dfee1d591cabcd4407ffd3a5"
+    },
+    {
+      "file": "before-dark-834-active.png",
+      "theme": "dark",
+      "width": 834,
+      "status": "active",
+      "viewport": {
+        "width": 834,
+        "height": 1100
+      },
+      "sha256": "aeee80e1d53f76d945b3766dcc7fd8e0f1d3e8efcd0555f1fd30ae6b78dbfeef"
+    },
+    {
+      "file": "before-dark-1440-active.png",
+      "theme": "dark",
+      "width": 1440,
+      "status": "active",
+      "viewport": {
+        "width": 1440,
+        "height": 1100
+      },
+      "sha256": "a32200da43355e7d27a4ead53ae45da772aaab5a083089081b5cf88517699b98"
+    }
+  ],
+  "measurements": [
+    {
+      "theme": "light",
+      "width": 320,
+      "status": "active",
+      "heights": [
+        192,
+        171,
+        192,
+        192
+      ]
+    },
+    {
+      "theme": "light",
+      "width": 320,
+      "status": "completed",
+      "heights": [
+        187,
+        166,
+        166,
+        166
+      ]
+    },
+    {
+      "theme": "light",
+      "width": 320,
+      "status": "archived",
+      "heights": [
+        187,
+        166,
+        166,
+        166
+      ]
+    },
+    {
+      "theme": "light",
+      "width": 390,
+      "status": "active",
+      "heights": [
+        192,
+        171,
+        192,
+        192
+      ]
+    },
+    {
+      "theme": "light",
+      "width": 390,
+      "status": "completed",
+      "heights": [
+        187,
+        166,
+        166,
+        166
+      ]
+    },
+    {
+      "theme": "light",
+      "width": 390,
+      "status": "archived",
+      "heights": [
+        187,
+        166,
+        166,
+        166
+      ]
+    },
+    {
+      "theme": "light",
+      "width": 834,
+      "status": "active",
+      "heights": [
+        192,
+        171,
+        192,
+        192
+      ]
+    },
+    {
+      "theme": "light",
+      "width": 834,
+      "status": "completed",
+      "heights": [
+        187,
+        187,
+        166,
+        166
+      ]
+    },
+    {
+      "theme": "light",
+      "width": 834,
+      "status": "archived",
+      "heights": [
+        187,
+        187,
+        166,
+        166
+      ]
+    },
+    {
+      "theme": "light",
+      "width": 1440,
+      "status": "active",
+      "heights": [
+        192,
+        171,
+        192,
+        192
+      ]
+    },
+    {
+      "theme": "light",
+      "width": 1440,
+      "status": "completed",
+      "heights": [
+        187,
+        187,
+        187,
+        187
+      ]
+    },
+    {
+      "theme": "light",
+      "width": 1440,
+      "status": "archived",
+      "heights": [
+        187,
+        187,
+        187,
+        187
+      ]
+    },
+    {
+      "theme": "dark",
+      "width": 320,
+      "status": "active",
+      "heights": [
+        192,
+        171,
+        192,
+        192
+      ]
+    },
+    {
+      "theme": "dark",
+      "width": 320,
+      "status": "completed",
+      "heights": [
+        187,
+        166,
+        166,
+        166
+      ]
+    },
+    {
+      "theme": "dark",
+      "width": 320,
+      "status": "archived",
+      "heights": [
+        187,
+        166,
+        166,
+        166
+      ]
+    },
+    {
+      "theme": "dark",
+      "width": 390,
+      "status": "active",
+      "heights": [
+        192,
+        171,
+        192,
+        192
+      ]
+    },
+    {
+      "theme": "dark",
+      "width": 390,
+      "status": "completed",
+      "heights": [
+        187,
+        166,
+        166,
+        166
+      ]
+    },
+    {
+      "theme": "dark",
+      "width": 390,
+      "status": "archived",
+      "heights": [
+        187,
+        166,
+        166,
+        166
+      ]
+    },
+    {
+      "theme": "dark",
+      "width": 834,
+      "status": "active",
+      "heights": [
+        192,
+        171,
+        192,
+        192
+      ]
+    },
+    {
+      "theme": "dark",
+      "width": 834,
+      "status": "completed",
+      "heights": [
+        187,
+        187,
+        166,
+        166
+      ]
+    },
+    {
+      "theme": "dark",
+      "width": 834,
+      "status": "archived",
+      "heights": [
+        187,
+        187,
+        166,
+        166
+      ]
+    },
+    {
+      "theme": "dark",
+      "width": 1440,
+      "status": "active",
+      "heights": [
+        192,
+        171,
+        192,
+        192
+      ]
+    },
+    {
+      "theme": "dark",
+      "width": 1440,
+      "status": "completed",
+      "heights": [
+        187,
+        187,
+        187,
+        187
+      ]
+    },
+    {
+      "theme": "dark",
+      "width": 1440,
+      "status": "archived",
+      "heights": [
+        187,
+        187,
+        187,
+        187
+      ]
+    }
+  ]
+}

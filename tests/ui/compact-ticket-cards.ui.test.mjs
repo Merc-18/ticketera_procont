@@ -27,10 +27,10 @@ const rows = kanbanProjects.slice(0, 4).map((p, i) => ({
   created_at: new Date(Date.now() - [0, 1, 2, 15][i] * 86400000).toISOString(), due_date: '2020-01-01',
   is_blocked: i === 0, blocked_reason: i === 0 ? 'Confirmación pendiente del cliente; motivo largo disponible en el detalle.' : null,
   requests: { ...p.requests, system_id: i === 2 ? null : system.id, subsystem_id: i === 0 ? subsystem.id : null,
-    requested_subsystem_id: i === 1 ? subsystem.id : null, requester_name: 'Solicitante reservado al detalle', requester_area: 'Área reservada al detalle' },
+    requested_subsystem_id: null, requester_name: 'Solicitante reservado al detalle', requester_area: 'Área reservada al detalle' },
   project_flows: [{ ...p.project_flows[0], current_phase: 'backlog',
     assigned_to: i === 0 ? STAFF['developer@simulado.invalid'].id : i === 2 ? null : STAFF['admin@simulado.invalid'].id,
-    checklist_items: Array.from({ length: i === 0 ? 18 : 3 }, (_, n) => ({ id: id(9900 + i * 20 + n), completed: n < (i === 2 ? 0 : i === 3 ? 1 : 3) })) }],
+    checklist_items: Array.from({ length: [18, 3, 0, 4][i] }, (_, n) => ({ id: id(9900 + i * 20 + n), completed: n < [3, 3, 0, 2][i] })) }],
 }))
 // Two historical flows may share one assignee; show each person only once.
 for (const i of [0, 1]) {
@@ -43,6 +43,11 @@ const json = (route, data) => route.fulfill({ status: 200, contentType: 'applica
   'Access-Control-Allow-Origin': '*', 'Access-Control-Expose-Headers': 'Content-Range',
   'Content-Range': `0-${Math.max(0, (Array.isArray(data) ? data.length : 1) - 1)}/${Array.isArray(data) ? data.length : 1}`,
 }, body: JSON.stringify(data) })
+function ticketSnapshot(p) {
+  const f = p.project_flows[0]
+  return { project_id: p.id, request_id: p.request_id, request_number: p.project_number, workflow_version: 2, project_status: 'active', general_status: p.is_blocked ? 'blocked' : 'in_progress', priority: p.priority, is_blocked: p.is_blocked, blocked_reason: p.blocked_reason,
+    flows: [{ id: f.id, flow_type: 'development', phase: f.current_phase, phase_index: 0, phase_count: 8, phase_progress_percent: 0, assignee_id: f.assigned_to, checklist_total: f.checklist_items.length, checklist_completed: f.checklist_items.filter(x => x.completed).length, checklist_progress_percent: 0 }], pending_items: [], pending_fingerprint: 'QA' }
+}
 before(async () => {
   fixture = await startFixtureServer()
   const env = { VITE_SUPABASE_URL: fixture.url, VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_simulada_solo_pruebas', VITE_CLIENT_LOGIN_ENABLED: '1', VITE_CLIENT_PORTAL_MOCK: '0' }
@@ -56,7 +61,7 @@ after(async () => {
   await browser?.close(); await vite?.close(); await fixture?.close()
   if (EVIDENCE) {
     mkdirSync(EVIDENCE, { recursive: true })
-    writeFileSync(`${EVIDENCE}/${STAGE}-captures.json`, JSON.stringify({ stage: STAGE, source: STAGE === 'before' ? 'main@7cf700390310fd0d6622806451de18034e03944e' : 'verified refined-card source', environment: 'React/Chromium with local Auth/REST fixtures; not hosted E2E', captures, measurements }, null, 2) + '\n')
+    writeFileSync(`${EVIDENCE}/${STAGE}-captures.json`, JSON.stringify({ stage: STAGE, source: STAGE === 'before' ? 'main@3d2b4e677a9fba7652ec53f63c5ed35de7cbbcdc' : 'verified card content/proportions source', environment: 'React/Chromium with local Auth/REST fixtures; not hosted E2E', captures, measurements }, null, 2) + '\n')
   }
 })
 async function capture(page, name, meta, target = page) {
@@ -90,9 +95,7 @@ async function open(theme, width, { email = 'superadmin@simulado.invalid', liveB
   })
   await page.route(`${fixture.url}/rest/v1/rpc/internal_card_colors`, r => json(r, { assignments: OWNER_FIXTURE, colors: [] }))
   await page.route(`${fixture.url}/rest/v1/rpc/get_board_ticket`, r => {
-    const p = rows.find(p => p.id === r.request().postDataJSON().p_project_id), f = p.project_flows[0]
-    return json(r, { project_id: p.id, request_id: p.request_id, request_number: p.project_number, workflow_version: 2, project_status: 'active', general_status: p.is_blocked ? 'blocked' : 'in_progress', priority: p.priority, is_blocked: p.is_blocked, blocked_reason: p.blocked_reason,
-      flows: [{ id: f.id, flow_type: 'development', phase: f.current_phase, phase_index: 0, phase_count: 8, phase_progress_percent: 0, assignee_id: f.assigned_to, checklist_total: f.checklist_items.length, checklist_completed: f.checklist_items.filter(x => x.completed).length, checklist_progress_percent: 0 }], pending_items: [], pending_fingerprint: 'QA' })
+    return json(r, ticketSnapshot(page.rows.find(p => p.id === r.request().postDataJSON().p_project_id)))
   })
   await page.goto(base + '/login'); await page.fill('#email', email); await page.fill('#password', SIMULATED_PASSWORD)
   await page.getByRole('button', { name: 'Iniciar Sesión', exact: true }).click()
@@ -104,22 +107,30 @@ async function open(theme, width, { email = 'superadmin@simulado.invalid', liveB
 async function verifyCards(page, status) {
   const cards = page.locator('.project-card')
   assert.equal(await cards.count(), 4)
-  assert.equal(await cards.locator('.card-tag-portfolio,.card-number,.card-area,.card-requester,.card-number-row,.card-tag-sep,.card-owner-name,input[type=checkbox],.card-select').count(), 0, 'sin filas, etiquetas ni metadatos del portafolio/número/área')
+  assert.equal(await cards.locator('.card-tag-portfolio,.card-number,.card-area,.card-requester,.card-number-row,.card-tag-sep,.card-owner-name,input[type=checkbox],.card-select,button,.assign-toggle,.assign-menu,.card-avatar-empty').count(), 0, 'solo lectura y apertura: sin placeholders, checkbox ni microacciones')
   assert.ok(!(await cards.allInnerTexts()).join(' ').includes(portfolio.name))
   for (let i = 0; i < rows.length; i++) {
     const card = cards.nth(i), text = await card.innerText()
     assert.equal(await card.locator('.card-title').getAttribute('title'), rows[i].title)
-    assert.match(text, i === 0 ? /3\/18/ : i === 1 ? /3\/3/ : i === 2 ? /0\/3/ : /1\/3/)
+    assert.match(text, i === 0 ? /3\/18/ : i === 1 ? /3\/3/ : i === 2 ? /0\/0/ : /2\/4/)
+    assert.doesNotMatch(text, /Sin producto|Sin subproducto|Sin proyecto específico|Producto no disponible|Subproducto no disponible|Proyecto no disponible/)
+    const progress = card.locator('.card-progress-fill')
+    const ratio = await progress.evaluate(el => new DOMMatrix(getComputedStyle(el).transform).a)
+    assert.ok(Math.abs(ratio - [3/18, 1, 0, .5][i]) < .001, 'proporción real del checklist, incluso 0/0')
     assert.ok(!text.includes('Solicitante reservado al detalle') && !text.includes('Área reservada al detalle'))
     if (i < 2) {
       assert.equal(await card.locator('.card-project-line').getAttribute('title'), initiative.name)
-      assert.equal(await card.locator('.card-product-line').getAttribute('title'), `${system.name} · ${subsystem.name}`)
+      assert.equal(await card.locator('.card-product-line').getAttribute('title'), i === 0 ? `${system.name} · ${subsystem.name}` : system.name)
       assert.equal(await card.getByRole('img', {name:`Responsable: ${STAFF[i === 0 ? 'developer@simulado.invalid' : 'admin@simulado.invalid'].full_name}`,exact:true}).getAttribute('title'), STAFF[i === 0 ? 'developer@simulado.invalid' : 'admin@simulado.invalid'].full_name)
     } else {
-      assert.match(text, /Sin subproducto/); assert.match(text, /Sin proyecto específico/)
-      if (i === 2) { assert.match(text, /Sin producto/); assert.equal(await card.getByRole('img',{name:'Sin responsable',exact:true}).count(),1) }
-      else assert.ok(text.includes(system.name))
+      assert.equal(await card.locator('.card-project-line,.card-tag-subproduct').count(), 0, 'no reservar líneas vacías')
+      if (i === 2) assert.equal(await card.locator('.card-hierarchy,.card-owner').count(), 0, 'sin datos: no hay contenedor ni espacio reservado')
+      else {
+        assert.equal(await card.locator('.card-product-line').innerText(), system.name)
+        assert.equal(await card.locator('.card-product-line > span[aria-hidden]').count(), 0, 'sin separador huérfano')
+      }
     }
+    if (i === 1) assert.equal(await card.locator('.card-tag-subproduct,.card-product-line > span[aria-hidden]').count(), 0)
     assert.equal(await card.locator('.ticket-age').innerText(), ['Hoy','1d','2d','15d'][i])
     assert.equal(await card.locator('.ticket-age').getAttribute('aria-label'), `Antigüedad: ${['Hoy','1 día en tablero','2 días en tablero','15 días en tablero'][i]}`)
     assert.equal(await card.locator('.ticket-age').getAttribute('title'), await card.locator('.ticket-age').getAttribute('aria-label'))
@@ -129,20 +140,22 @@ async function verifyCards(page, status) {
   }
   const issues = await cards.evaluateAll(els => els.flatMap(card => {
     const result = [], bounds = card.getBoundingClientRect()
-    if (bounds.height > 195) result.push(`height ${bounds.height}`)
+    if (bounds.height > 170) result.push(`height ${bounds.height}`)
     const sections = [...card.querySelectorAll('.card-title-row,.card-hierarchy,.card-status-row,.project-card-footer')].map(e => e.getBoundingClientRect())
-    const footer = [...card.querySelectorAll('.card-progress,.card-owner,.assign-toggle')].map(e => e.getBoundingClientRect())
+    const footer = [...card.querySelectorAll('.card-progress,.card-owner')].map(e => e.getBoundingClientRect())
     const overlaps = (a, b) => Math.min(a.right,b.right)-Math.max(a.left,b.left)>1 && Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1
     for (let i=0;i<sections.length;i++) for (let j=i+1;j<sections.length;j++) if (overlaps(sections[i],sections[j])) result.push('section overlap')
-    if (overlaps(footer[0],footer[1])) result.push('checklist/owner overlap')
-    const ownerParts = [...card.querySelectorAll('.card-avatar,.card-avatar-empty,.assign-toggle')].map(e => {const r=e.getBoundingClientRect(),pad=e.matches('.card-avatar.owner-ring')?4:0;return {left:r.left-pad,right:r.right+pad,top:r.top-pad,bottom:r.bottom+pad}})
+    if (footer[1] && overlaps(footer[0],footer[1])) result.push('checklist/owner overlap')
+    const ownerParts = [...card.querySelectorAll('.card-avatar')].map(e => {const r=e.getBoundingClientRect(),pad=e.matches('.owner-ring')?4:0;return {left:r.left-pad,right:r.right+pad,top:r.top-pad,bottom:r.bottom+pad}})
     for (let i=0;i<ownerParts.length;i++) for (let j=i+1;j<ownerParts.length;j++) if (overlaps(ownerParts[i],ownerParts[j])) result.push('owner/control overlap')
-    for (const e of card.querySelectorAll('.card-title-row,.card-hierarchy,.card-status-row,.card-progress,.card-owner,.assign-toggle')) {
+    for (const e of card.querySelectorAll('.card-title-row,.card-hierarchy,.card-status-row,.card-progress,.card-owner')) {
       const r=e.getBoundingClientRect(); if (r.left<bounds.left||r.right>bounds.right+1) result.push(`bounds ${e.className}`)
     }
-    for (const e of card.querySelectorAll('.assign-toggle')) {const r=e.getBoundingClientRect(); if(r.width<44||r.height<44)result.push('control <44px')}
+    const progress = card.querySelector('.card-progress').getBoundingClientRect(), owner = card.querySelector('.card-avatars')?.getBoundingClientRect()
+    if (owner && Math.abs((progress.top+progress.bottom-owner.top-owner.bottom)/2)>1) result.push('checklist/avatar misaligned')
     for (const e of card.querySelectorAll('.card-product-line .card-tag-product,.card-product-line .card-tag-subproduct')) if (e.getBoundingClientRect().width < 32) result.push('hidden product/subproduct')
-    if (card.querySelector('.card-product-line > span[aria-hidden]').getBoundingClientRect().width < 1) result.push('hidden separator')
+    const separator = card.querySelector('.card-product-line > span[aria-hidden]')
+    if (separator && separator.getBoundingClientRect().width < 1) result.push('hidden separator')
     if (Math.abs(card.querySelector('.card-progress-track').getBoundingClientRect().width-30)>1) result.push('track not 30px')
     const title=card.querySelector('.card-title-text'); if(title.getBoundingClientRect().height>42.1)result.push('title >2 lines')
     for(const e of card.querySelectorAll('.card-product-line,.card-project-line')) {if(e.getBoundingClientRect().height>20.1||getComputedStyle(e).textOverflow!=='ellipsis') result.push('hierarchy not single-line ellipsis')}
@@ -160,13 +173,6 @@ for (const theme of ['light', 'dark']) for (const width of [320, 390, 834, 1440]
       measurements.push({ theme, width, status, heights: await page.locator('.project-card').evaluateAll(els => els.map(e => Math.round(e.getBoundingClientRect().height * 100) / 100)) })
       if (status === 'active' || theme === 'light' && width === 390) await capture(page, `${theme}-${width}-${status}`, { theme, width, status })
       if (theme === 'light' && width === 1440 && status === 'active') await capture(page, 'card-detail', { theme, width, status }, page.locator('.project-card').first())
-      if (STAGE !== 'before' && status === 'active') {
-        const toggle = page.locator('.project-card').first().getByRole('button', { name: 'Asignar responsable', exact: true })
-        await toggle.click(); const menu = page.locator('.assign-menu'); await menu.waitFor()
-        const b = await menu.boundingBox(); assert.ok(b.x >= 0 && b.x+b.width <= width+1)
-        for (const button of await menu.locator('button').all()) assert.ok((await button.boundingBox()).height >= 43.9)
-        await toggle.click()
-      }
     }
     assert.deepEqual(page.errors, [])
   } finally { await page.context().close() }
@@ -184,6 +190,32 @@ if (STAGE !== 'before') test('Full metadata stays in detail: portfolio, project,
     await capture(page,'full-ticket-detail',{theme:'light',width:390,view:'full-detail'})
     assert.deepEqual(page.errors,[])
   } finally {await page.context().close()}
+})
+
+if (STAGE !== 'before') test('Assignment is available only inside ticket detail and preserves the existing RPC/flow', async () => {
+  const page = await open('light', 390)
+  const calls = []
+  try {
+    await page.route(`${fixture.url}/rest/v1/rpc/operate_board_ticket`, r => {
+      const args = r.request().postDataJSON(); calls.push(args)
+      const p = page.rows.find(p => p.id === args.p_project_id)
+      p.project_flows.find(f => f.id === args.p_payload.flow_id).assigned_to = args.p_payload.assignee_id
+      return json(r, ticketSnapshot(p))
+    })
+    assert.equal(await page.locator('.project-card button,.assign-toggle,.assign-menu').count(), 0)
+    await page.locator('.project-card').first().click()
+    const dialog = page.getByRole('dialog'), select = dialog.getByLabel('Responsable principal', { exact: true })
+    await select.selectOption(STAFF['admin@simulado.invalid'].id)
+    await dialog.getByRole('button', { name: 'Reasignar', exact: true }).click()
+    await page.getByText('Responsable actualizado', { exact: true }).waitFor()
+    assert.equal(calls.length, 1)
+    assert.equal(calls[0].p_project_id, rows[0].id)
+    assert.equal(calls[0].p_action, 'assign')
+    assert.deepEqual(calls[0].p_payload, { flow_id: rows[0].project_flows[0].id, assignee_id: STAFF['admin@simulado.invalid'].id })
+    assert.match(calls[0].p_idempotency_key, /^[0-9a-f-]{36}$/)
+    assert.equal(await select.inputValue(), STAFF['admin@simulado.invalid'].id)
+    assert.deepEqual(page.errors, [])
+  } finally { await page.context().close() }
 })
 
 if (STAGE !== 'before') for (const reducedMotion of ['no-preference','reduce']) test(`Selection mode: mouse, Enter/Space, Escape, Cancel and normal keyboard drag/open (${reducedMotion})`, async () => {

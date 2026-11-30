@@ -16,9 +16,6 @@ interface Props {
   projects: Array<{ project: Project; flow: ProjectFlow }>
   onProjectClick: (item: { project: Project; flow: ProjectFlow }) => void
   users?: User[]
-  onAssign?: (projectId: string, flowId: string, userId: string) => void
-  /** admin/superadmin: pueden reasignar también tickets bloqueados. */
-  canManage?: boolean
   selectionMode?: boolean
   selectedIds?: string[]
   onSelect?: (projectId: string) => void
@@ -29,7 +26,7 @@ interface Props {
  * Columna del Kanban. La ETAPA tiene identidad propia (data-stage → fondo teñido sutil, acento superior,
  * icono y contador en su tono); las tarjetas quedan neutras para que prioridad y responsable se lean aparte.
  */
-export default function BoardColumn({ phase, projects, onProjectClick, users = [], onAssign, canManage, selectionMode, selectedIds, onSelect, procontCodeId, products }: Props) {
+export default function BoardColumn({ phase, projects, onProjectClick, users = [], selectionMode, selectedIds, onSelect, procontCodeId, products }: Props) {
   const blocked = projects.filter(p => p.project.is_blocked).length
   return (
     <section className="board-column flex-shrink-0 w-72" data-stage={stageTone(phase.id)} aria-label={`${phase.title}: ${projects.length} tickets`}>
@@ -75,7 +72,6 @@ export default function BoardColumn({ phase, projects, onProjectClick, users = [
                       flow={item.flow}
                       onClick={() => onProjectClick(item)}
                       users={users}
-                      onAssign={onAssign && (!item.project.is_blocked || canManage) ? (flowId, userId) => onAssign(item.project.id, flowId, userId) : undefined}
                       dragHandleProps={provided.dragHandleProps}
                       selectionMode={selectionMode}
                       selected={selectedIds?.includes(item.project.id)}

@@ -91,7 +91,7 @@ const VIEW_MODES: { value: ViewMode; label: string; icon: IconName }[] = [
 ]
 
 export default function KanbanBoard({ boardType, openProjectId, onOpenHandled }: Props) {
-  const { projects, loading, error, hasMore, loadMore, statusFilter, setStatusFilter, moveFlow, assignFlow, updateProject, createTicket, reload, bulkUpdate } = useProjects()
+  const { projects, loading, error, hasMore, loadMore, statusFilter, setStatusFilter, moveFlow, updateProject, createTicket, reload, bulkUpdate } = useProjects()
   const { users, activeUsers } = useUsers()
   const { user: currentUser } = useAuth()
   const role = currentUser?.role ?? 'viewer'
@@ -550,8 +550,6 @@ export default function KanbanBoard({ boardType, openProjectId, onOpenHandled }:
                 projects={getProjectsByPhase(phase.id)}
                 onProjectClick={setSelectedProject}
                 users={users}
-                onAssign={(projectId, flowId, userId) => { void assignFlow(projectId, flowId, userId).then(() => toast.success('Responsable actualizado')).catch(err => toast.error(errorMessage(err))) }}
-                canManage={canManage}
                 selectionMode={selectionMode && canEdit}
                 selectedIds={canEdit ? selectedIds : []}
                 onSelect={canEdit && selectionMode ? (id => { if (!bulkBusy) setSelectedIds(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]) }) : undefined}

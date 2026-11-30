@@ -198,10 +198,12 @@ test('Tarjetas compactas: proyecto y responsables; metadatos completos conservad
   const active = QA.projects.filter(p => p.status === 'active')
   assert.equal(cards.length, active.length)
   for (const c of cards) {
-    assert.deepEqual(c.order, ['title', 'hierarchy'], `${c.title}: título principal antes de la jerarquía`)
+    assert.equal(c.order[0], 'title', `${c.title}: título principal antes de cualquier jerarquía disponible`)
+    assert.ok(c.order.length <= 2)
+    assert.doesNotMatch(c.text, /Sin producto|Sin subproducto|Sin proyecto específico/)
     const p = active.find(x => x.id === c.id)
     assert.ok(p, `tarjeta conocida ${c.title}`)
-    const ini = QA.portfolio_initiatives.find(x => x.id === p.initiative_id)?.name ?? 'Sin proyecto específico'
+    const ini = QA.portfolio_initiatives.find(x => x.id === p.initiative_id)?.name ?? null
     assert.equal(c.portfolio, null); assert.equal(c.project, ini); assert.equal(c.none, false)
     assert.equal(c.number, undefined)
     assert.equal(await page.locator('.project-card .card-requester').count(), 0, 'no añadir un campo de solicitante a las tarjetas')
@@ -221,7 +223,7 @@ test('Tarjetas compactas: proyecto y responsables; metadatos completos conservad
     const p = active.find(x => x.title === r.title && (x.project_number ?? 'Interno') === r.number)
     const c = cards.find(x => x.id === p.id)
     const pf = QA.portfolios.find(x => x.id === p.portfolio_id)?.name ?? 'Sin portafolio'
-    assert.equal(r.project, c.project, `${r.title}: mismo proyecto en Kanban/Tabla`)
+    assert.equal(r.project, c.project ?? 'Sin proyecto específico', `${r.title}: mismo proyecto; Tabla conserva explicación de ausencia`)
     assert.equal(r.portfolio, pf, 'Tabla conserva portafolio')
     assert.equal(r.number, p.project_number ?? 'Interno', 'Tabla conserva identificador')
   }

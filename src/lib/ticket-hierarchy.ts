@@ -19,7 +19,7 @@ export function productPairError(systemId: string | null | undefined, subId: str
   return catalog.subsystems.some(s => s.id === subId && s.system_id === systemId) ? null : 'El subproducto no pertenece al producto seleccionado.'
 }
 /** Catalog subsystem is a subproduct. An operational project is a portfolio initiative, never a subsystem. */
-export function ticketHierarchy(ticket: HierarchyTicket, products: ProductCatalog, portfolios: { portfolios: Portfolio[]; initiatives: Initiative[] }) {
+export function ticketHierarchyValues(ticket: HierarchyTicket, products: ProductCatalog, portfolios: { portfolios: Portfolio[]; initiatives: Initiative[] }) {
   const request = Array.isArray(ticket.requests) ? ticket.requests[0] : ticket.requests
   const sid = request?.system_id
   const subId = request?.subsystem_id ?? request?.requested_subsystem_id
@@ -27,10 +27,19 @@ export function ticketHierarchy(ticket: HierarchyTicket, products: ProductCatalo
   const sub = products.subsystems.find(s => s.id === subId && s.system_id === sid)
   const portfolio = portfolios.portfolios.find(p => p.id === ticket.portfolio_id)
   const initiative = portfolios.initiatives.find(i => i.id === ticket.initiative_id && i.portfolio_id === ticket.portfolio_id)
+  return { product: product?.name.trim() || null, subproduct: sub?.name.trim() || null,
+    portfolio: portfolio?.name.trim() || null, project: initiative?.name.trim() || null }
+}
+/** Detailed views and exports keep explicit missing-reference explanations. */
+export function ticketHierarchy(ticket: HierarchyTicket, products: ProductCatalog, portfolios: { portfolios: Portfolio[]; initiatives: Initiative[] }) {
+  const values = ticketHierarchyValues(ticket, products, portfolios)
+  const request = Array.isArray(ticket.requests) ? ticket.requests[0] : ticket.requests
+  const sid = request?.system_id
+  const subId = request?.subsystem_id ?? request?.requested_subsystem_id
   return {
-    product: product?.name ?? (sid ? 'Producto no disponible' : 'Sin producto'),
-    subproduct: sub?.name ?? (subId ? 'Subproducto no disponible' : 'Sin subproducto'),
-    portfolio: portfolio?.name ?? (ticket.portfolio_id ? 'Portafolio no disponible' : 'Sin portafolio'),
-    project: initiative?.name ?? (ticket.initiative_id ? 'Proyecto no disponible' : 'Sin proyecto específico'),
+    product: values.product ?? (sid ? 'Producto no disponible' : 'Sin producto'),
+    subproduct: values.subproduct ?? (subId ? 'Subproducto no disponible' : 'Sin subproducto'),
+    portfolio: values.portfolio ?? (ticket.portfolio_id ? 'Portafolio no disponible' : 'Sin portafolio'),
+    project: values.project ?? (ticket.initiative_id ? 'Proyecto no disponible' : 'Sin proyecto específico'),
   }
 }

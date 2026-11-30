@@ -1,5 +1,9 @@
 # Estado operativo — Ticketera Procont
 
+## Corrección final de tarjetas — 30/11/2026
+
+Base main publicado `3d2b4e677a9fba7652ec53f63c5ed35de7cbbcdc`. Producto, subproducto y proyecto solo si existen, sin placeholders ni espacio reservado. Se elimina la asignación rápida de la tarjeta: responsable editable solo en detalle. Pie natural con checklist y avatares alineados; se conserva selección múltiple, bloqueo, antigüedad Lima y accesibilidad. Solo frontend, sin cambios de backend/Supabase/datos. [Informe, pruebas focalizadas, capturas y autocrítica](validation/card-content-proportions-20261130/REPORT.md).
+
 ## Refinamiento visual vigente — 27/11/2026
 
 Base main `7cf700390310fd0d6622806451de18034e03944e`. Solo frontend: avatares sin nombres visibles, nombre completo accesible/tooltip, selección explícita del Kanban sin checkbox, antigüedad Hoy/1d/Nd y barra de checklist de 30 px. Se conservan cálculo Lima, acciones masivas, relaciones y administración. [Informe, pruebas, capturas y autocrítica](validation/card-refinement-20261127/REPORT.md). Sin cambios de Supabase ni datos.

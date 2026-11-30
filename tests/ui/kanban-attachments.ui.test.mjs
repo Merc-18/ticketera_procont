@@ -155,7 +155,7 @@ for (const theme of ['light', 'dark']) {
     assert.equal(await css(devCard.locator('.owner-ring'), 'outline-color'), await page.evaluate(h => { const d = document.createElement('div'); d.style.color = h; document.body.append(d); const c = getComputedStyle(d).color; d.remove(); return c }, owner))
     assert.equal(await page.locator('.project-card.owner-dorado').count(), kanbanProjects.filter(p => OWNER_FIXTURE[p.project_flows[0].assigned_to] === 'dorado').length)
     assert.equal(await page.locator('.project-card:not(.has-owner)').count(), 2, 'sin responsable: sin franja')
-    assert.equal(await page.locator('.project-card:not(.has-owner) .card-avatar-empty').count(), 2)
+    assert.equal(await page.locator('.project-card:not(.has-owner) .card-avatar-empty,.project-card:not(.has-owner) .card-owner').count(), 0)
     // Estado crítico independiente del color personal y de la prioridad.
     const blocked = page.locator('.project-card.is-blocked')
     assert.equal(await blocked.count(), 1)
@@ -163,11 +163,12 @@ for (const theme of ['light', 'dark']) {
     assert.notEqual(await css(blocked, 'background-color'), surfaces[0])
     // Jerarquía compacta; el nombre del solicitante permanece en el detalle.
     const first = page.locator('.project-card[data-priority="urgent"]').first()
-    for (const sel of ['.card-title', '.card-priority', '.card-hierarchy', '.card-progress', '.card-owner', '.assign-toggle']) {
+    for (const sel of ['.card-title', '.card-priority', '.card-progress', '.card-owner']) {
       assert.equal(await first.locator(sel).count(), 1, `conserva ${sel}`)
     }
     assert.equal(await first.locator('.card-number, .card-tag-portfolio, .card-area').count(), 0, 'metadatos reservados al detalle')
     assert.equal(await first.locator('.card-requester').count(), 0, 'el nombre completo no ocupa la tarjeta')
+    assert.equal(await first.locator('.assign-toggle,.assign-menu,button').count(), 0, 'sin microacciones')
     assert.deepEqual(page.errors, [])
     await page.context().close()
   })
@@ -206,8 +207,8 @@ test('Kanban responsive: 1920, 1440, 768, 390, 360 y 320 sin desbordar la págin
     const card = await page.locator('.project-card').first().boundingBox()
     const column = await page.locator('.board-column').first().boundingBox()
     assert.ok(card.x >= column.x && card.x + card.width <= column.x + column.width + 0.5, `${width}: la tarjeta no desborda su columna`)
-    const toggle = await page.locator('.assign-toggle').first().boundingBox()
-    assert.ok(toggle.height >= 44 && toggle.width >= 44, 'acción de asignar ≥ 44 px')
+    assert.equal(await page.locator('.project-card .assign-toggle,.project-card button').count(), 0, 'asignación solo en el detalle')
+    assert.ok(card.height >= 44, 'la tarjeta completa sigue siendo un objetivo táctil accesible')
     await page.context().close()
   }
 })

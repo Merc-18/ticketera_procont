@@ -1,0 +1,64 @@
+Browserslist: browsers data (caniuse-lite) is 9 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✔ [light] Kanban: cada columna real tiene identidad de etapa propia y legible (2365.865958ms)
+✔ [light] Kanban: sin barra azul universal; prioridad en insignia, responsable en franja y anillo, bloqueo aparte (893.981615ms)
+✔ [light] Tabla: misma prioridad, responsable, etapa y bloqueo que el Kanban (944.792873ms)
+✔ [dark] Kanban: cada columna real tiene identidad de etapa propia y legible (1064.136736ms)
+✔ [dark] Kanban: sin barra azul universal; prioridad en insignia, responsable en franja y anillo, bloqueo aparte (912.837877ms)
+✔ [dark] Tabla: misma prioridad, responsable, etapa y bloqueo que el Kanban (907.183663ms)
+✔ Kanban responsive: 1920, 1440, 768, 390, 360 y 320 sin desbordar la página; columnas con su desplazamiento (4791.356916ms)
+Browserslist: browsers data (caniuse-lite) is 9 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✔ [light] Tarjeta: fondo con tinte sutil del color personal, avatar con ese color y semáforo de prioridad legible (2178.268296ms)
+✔ [dark] Tarjeta: fondo con tinte sutil del color personal, avatar con ese color y semáforo de prioridad legible (1081.544934ms)
+✔ Portafolio: ausente en tarjeta, filtros administrativos, Tabla y búsqueda conservados (1098.189107ms)
+Browserslist: browsers data (caniuse-lite) is 9 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✖ Tarjetas compactas: proyecto y responsables; metadatos completos conservados en Tabla (2078.803839ms)
+Browserslist: browsers data (caniuse-lite) is 9 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✔ after light desktop: hierarchy, checklist, ownership and neutral age (2160.304382ms)
+✔ after light tablet: hierarchy, checklist, ownership and neutral age (957.038981ms)
+✔ after light mobile: hierarchy, checklist, ownership and neutral age (912.276074ms)
+✔ after dark desktop: hierarchy, checklist, ownership and neutral age (977.928374ms)
+✔ after dark tablet: hierarchy, checklist, ownership and neutral age (911.929953ms)
+✔ after dark mobile: hierarchy, checklist, ownership and neutral age (891.783986ms)
+✔ Cross-view hierarchy, real creation age and deadline-free export/form (2585.74617ms)
+✔ Completed and archived cards preserve full hierarchy, owner and own checklist (940.944697ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 18
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12265.926933
+
+✖ failing tests:
+
+test at tests/ui/qa-integral.ui.test.mjs:184:1
+✖ Tarjetas compactas: proyecto y responsables; metadatos completos conservados en Tabla (2078.803839ms)
+  AssertionError [ERR_ASSERTION]: QA-FICTICIO TI certificados del servidor: título principal antes de la jerarquía
+  + actual - expected
+
+    [
+      'title',
+  -   'hierarchy'
+    ]
+
+      at TestContext.<anonymous> (file:///tmp/ticketera-card-refinement/tests/ui/qa-integral.ui.test.mjs:201:12)
+      at runNextTicks (node:internal/process/task_queues:65:5)
+      at process.processImmediate (node:internal/timers:541:9)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'title' ],
+    expected: [ 'title', 'hierarchy' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
