@@ -39,3 +39,20 @@ export function validateChoice(c: PortfolioChoice, initiatives: Initiative[]): s
 }
 export const choiceIds = (c: PortfolioChoice) => c.mode === 'portfolio'
   ? { portfolio_id: c.portfolio_id, initiative_id: c.initiative_id } : { portfolio_id: null, initiative_id: null }
+
+/** Ticket UI chooses only an operational project. Its existing parent is derived from the catalog, never invented. */
+export function choiceFromInitiative(id: string, initiatives: Initiative[]): PortfolioChoice {
+  if (id === 'none') return { mode: 'independent', portfolio_id: null, initiative_id: null }
+  const project = initiatives.find(i => i.id === id)
+  return project ? { mode: 'portfolio', portfolio_id: project.portfolio_id, initiative_id: project.id } : EMPTY_CHOICE
+}
+
+/** Existing parent-only assignments remain unchanged until the user explicitly chooses a project or none. */
+export function validateProjectChoice(choice: PortfolioChoice, initiatives: Initiative[]): string | null {
+  if (!choice.mode) return 'Selecciona un proyecto o «Sin proyecto».'
+  if (choice.mode === 'independent') return choice.portfolio_id || choice.initiative_id ? 'La selección de proyecto no es válida.' : null
+  if (!choice.portfolio_id) return 'No se pudo validar la relación del proyecto. Actualiza el catálogo.'
+  if (choice.initiative_id && initiatives.find(i => i.id === choice.initiative_id)?.portfolio_id !== choice.portfolio_id)
+    return 'No se pudo validar la relación del proyecto. Actualiza el catálogo.'
+  return null
+}

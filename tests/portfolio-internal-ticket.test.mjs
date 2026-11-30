@@ -1,7 +1,7 @@
 // Portafolio (modelo puro) y forma del payload de create_internal_ticket (M19). Sin red.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { decodePortfolio, encodePortfolio, portfolioLabel } from '../src/lib/portfolio-model.ts'
+import { decodePortfolio, encodePortfolio, portfolioLabel, choiceFromInitiative, validateProjectChoice, choiceFromProject, choiceIds } from '../src/lib/portfolio-model.ts'
 import { createOperations } from '../src/lib/operations.ts'
 import { createRpcAttempt } from '../src/lib/rpc-attempt.ts'
 import { PRIORITY_BAR, PRIORITY_COLORS } from '../src/lib/constants.ts'
@@ -9,6 +9,21 @@ import { PRIORITY_BAR, PRIORITY_COLORS } from '../src/lib/constants.ts'
 const P = 'aaaaaaaa-0000-4000-8000-000000000001', I = 'bbbbbbbb-0000-4000-8000-000000000001'
 const catalog = { portfolios: [{ id: P, name: 'Gestión', description: null, is_active: true, sort_order: 1 }],
   initiatives: [{ id: I, portfolio_id: P, name: 'Beneficiarios finales', description: null, is_active: true, sort_order: 1 }] }
+
+test('Ticket project selection derives the real parent for creation and M20 without an administrative selector',()=>{
+ const selected=choiceFromInitiative(I,catalog.initiatives);
+ assert.deepEqual(choiceIds(selected),{portfolio_id:P,initiative_id:I});assert.equal(validateProjectChoice(selected,catalog.initiatives),null);
+ const independent=choiceFromInitiative('none',catalog.initiatives);
+ assert.deepEqual(choiceIds(independent),{portfolio_id:null,initiative_id:null});assert.equal(validateProjectChoice(independent,catalog.initiatives),null);
+ assert.ok(validateProjectChoice(choiceFromInitiative('unknown',catalog.initiatives),catalog.initiatives));
+ assert.ok(validateProjectChoice({...selected,portfolio_id:'unknown'},catalog.initiatives));
+ assert.ok(validateProjectChoice({...selected,initiative_id:'unknown'},catalog.initiatives));
+});
+test('Historical parent-only assignments are preserved until an explicit project change',()=>{
+ const original={portfolio_id:P,initiative_id:null};const choice=choiceFromProject(original);
+ assert.deepEqual(choiceIds(choice),original);assert.equal(validateProjectChoice(choice,catalog.initiatives),null);
+ assert.deepEqual(original,{portfolio_id:P,initiative_id:null});
+});
 
 test('Portafolio: etiqueta «Gestión · Beneficiarios finales» y codificación del selector', () => {
   assert.equal(portfolioLabel(catalog, P, I), 'Gestión · Beneficiarios finales')

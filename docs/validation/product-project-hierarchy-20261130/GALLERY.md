@@ -1,5 +1,7 @@
 # Antes/después — jerarquía y filtros
 
+> **Antecedente histórico sustituido.** La decisión de PR #10 de retirar Subproducto fue corregida: Producto → Subproducto → Proyecto → Ticket → Checklist; Portafolio deja de ser dimensión visible interna. Este documento conserva la evidencia del corte anterior, no la regla vigente. Ver [corrección actual](../classification-correction-20261130/REPORT.md).
+
 Codex, 30/11/2026. Antes: main@e60ad269; después: Producto → Proyecto → Ticket → Checklist. React/Chromium reales con Auth/REST ficticios locales y red externa bloqueada. Los mismos cuatro tickets antes/después, dos productos y un proyecto compartido. La matriz final se recapturó después de ajustar la elipsis de Producto.
 
 | Tema / ancho | Antes | Después |

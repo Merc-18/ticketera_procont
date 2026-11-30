@@ -25,19 +25,19 @@ const catalog={systems:[{id:'s',name:'Producto dinámico, sin nombre prefijado'}
 const portfolios={portfolios:[{id:'p',name:'Portafolio elegido'}],initiatives:[{id:'i',portfolio_id:'p',name:'Proyecto operativo compartido'},{id:'x',portfolio_id:'other',name:'Proyecto ajeno'}]};
 test('Hierarchy uses the catalog pair and the operational project pair independently',()=>{
  const p={requests:{system_id:'s',subsystem_id:'sub'},portfolio_id:'p',initiative_id:'i'};
- assert.deepEqual(ticketHierarchy(p,catalog,portfolios),{product:catalog.systems[0].name,portfolio:'Portafolio elegido',project:'Proyecto operativo compartido'});
+ assert.deepEqual(ticketHierarchy(p,catalog,portfolios),{product:catalog.systems[0].name,subproduct:catalog.subsystems[0].name,project:'Proyecto operativo compartido'});
  assert.equal(productPairError('s','foreign',catalog),'El subproducto no pertenece al producto seleccionado.');
  const bad=ticketHierarchy({...p,requests:{system_id:'s',subsystem_id:'foreign'},initiative_id:'x'},catalog,portfolios);
- assert.ok(!Object.hasOwn(bad,'subproduct'));assert.equal(bad.project,'');
+ assert.equal(bad.subproduct,'');assert.equal(bad.project,'');
 });
 test('Missing references remain explicit; requester text never supplies product/project names',()=>{
- const empty=ticketHierarchy({},catalog,portfolios);assert.deepEqual(empty,{product:'',portfolio:'Sin portafolio',project:''});
- const stale=ticketHierarchy({requests:{system_id:'missing'},portfolio_id:'missing'},catalog,portfolios);assert.equal(stale.product,'');assert.equal(stale.portfolio,'Portafolio no disponible');
+ const empty=ticketHierarchy({},catalog,portfolios);assert.deepEqual(empty,{product:'',subproduct:'',project:''});
+ const stale=ticketHierarchy({requests:{system_id:'missing'},portfolio_id:'missing'},catalog,portfolios);assert.equal(stale.product,'');assert.equal(stale.subproduct,'');
 });
 test('Compact hierarchy uses only resolved names; missing, stale and unrelated references are absent',()=>{
  const full={requests:{system_id:'s',subsystem_id:'sub'},portfolio_id:'p',initiative_id:'i'};
- assert.deepEqual(ticketHierarchyValues(full,catalog,portfolios),{product:catalog.systems[0].name,portfolio:'Portafolio elegido',project:'Proyecto operativo compartido'});
- assert.deepEqual(ticketHierarchyValues({},catalog,portfolios),{product:null,portfolio:null,project:null});
+ assert.deepEqual(ticketHierarchyValues(full,catalog,portfolios),{product:catalog.systems[0].name,subproduct:catalog.subsystems[0].name,project:'Proyecto operativo compartido'});
+ assert.deepEqual(ticketHierarchyValues({},catalog,portfolios),{product:null,subproduct:null,project:null});
  assert.equal(ticketHierarchyValues({...full,requests:{system_id:'s'}},catalog,portfolios).product,catalog.systems[0].name);
  assert.equal(ticketHierarchyValues({...full,requests:{system_id:'missing',subsystem_id:'sub'}},catalog,portfolios).product,null);
  assert.equal(ticketHierarchyValues({...full,requests:{system_id:'s',subsystem_id:'foreign'},initiative_id:'x'},catalog,portfolios).product,catalog.systems[0].name);
@@ -45,16 +45,16 @@ test('Compact hierarchy uses only resolved names; missing, stale and unrelated r
  assert.equal(ticketHierarchyValues({...full,initiative_id:null},catalog,portfolios).project,null);
  assert.equal(ticketHierarchyValues({...full,requests:[{system_id:'s',requested_subsystem_id:'sub'}]},catalog,portfolios).product,catalog.systems[0].name);
 });
-test('Historical fields remain unchanged and backend restrictions do not recreate a visual dimension',()=>{
+test('Historical fields remain unchanged and backend classification errors identify the restored Subproducto selector',()=>{
  const record={requests:{system_id:'s',subsystem_id:'sub',requested_subsystem_id:'foreign'},portfolio_id:'p',initiative_id:'i'};
  const before=structuredClone(record);
  const visible=ticketHierarchyValues(record,catalog,portfolios);
  assert.deepEqual(record,before);
- assert.deepEqual(Object.keys(visible),['product','portfolio','project']);
- assert.ok(!Object.values(visible).includes(catalog.subsystems[0].name));
+ assert.deepEqual(Object.keys(visible),['product','subproduct','project']);
+ assert.equal(visible.subproduct,catalog.subsystems[0].name);assert.ok(!Object.hasOwn(visible,'portfolio'));
  for(const message of ['Subproyecto requerido','Subproyecto requerido para aceptar']){
   const result=errorMessage({code:'22023',message});
-  assert.match(result,/configuración histórica/);assert.doesNotMatch(result,/Subproyecto|Subproducto/);
+  assert.match(result,/subproducto/);assert.doesNotMatch(result,/configuración histórica/);
  }
 });
 test('New tickets and approvals omit historical dates even when supplied by an old caller',async()=>{

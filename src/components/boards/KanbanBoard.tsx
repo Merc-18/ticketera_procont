@@ -111,15 +111,12 @@ export default function KanbanBoard({ boardType, openProjectId, onOpenHandled }:
   const [closing, setClosing] = useState(false)
   const [priorityFilter, setPriorityFilter] = useState(() => localStorage.getItem('kanban_priorityFilter') || 'all')
   const [studioFilter, setStudioFilter]     = useState(() => localStorage.getItem('kanban_studioFilter') || 'all')
-  // Administrative portfolio filter and operational project filter are independent.
-  const [portfolioFilter, setPortfolioFilter] = useState(() => {
-    const saved = localStorage.getItem('kanban_portfolioFilter') ?? 'all'
-    return saved.startsWith('i:') ? 'all' : saved
-  })
   const portfolioCatalog = usePortfolios()
   const catalogs = useCatalogs('member')
-  const { studios, codes, systems } = catalogs
-  const [productFilter, setProductFilter] = useState('all')
+  const { studios, codes, systems, subsystems } = catalogs
+  const [productFilter, setProductFilter] = useState(() => localStorage.getItem('kanban_productFilter') || 'all')
+  const [subproductFilter, setSubproductFilter] = useState(() => localStorage.getItem('kanban_subproductFilter') || 'all')
+  const subproducts = subsystems.filter(s => s.system_id === productFilter)
   const [projectFilter, setProjectFilter] = useState(() => {
     const saved = localStorage.getItem('kanban_portfolioFilter') ?? ''
     return localStorage.getItem('kanban_projectFilter') ?? (saved.startsWith('i:') ? saved.slice(2) : 'all')
@@ -138,16 +135,15 @@ export default function KanbanBoard({ boardType, openProjectId, onOpenHandled }:
   // 24/11/2026: Boards ya no filtra por área. Se retira el filtro guardado para que no oculte tarjetas en silencio.
   useEffect(() => { try { localStorage.removeItem('kanban_areaFilter') } catch { /* almacenamiento no disponible */ } }, [])
   useEffect(() => { localStorage.setItem('kanban_studioFilter', studioFilter) },     [studioFilter])
-  useEffect(() => { localStorage.setItem('kanban_portfolioFilter', portfolioFilter) }, [portfolioFilter])
+  useEffect(() => { localStorage.removeItem('kanban_portfolioFilter') }, [])
+  useEffect(() => { localStorage.setItem('kanban_productFilter', productFilter) }, [productFilter])
+  useEffect(() => { localStorage.setItem('kanban_subproductFilter', subproductFilter) }, [subproductFilter])
   useEffect(() => { localStorage.setItem('kanban_projectFilter', projectFilter) }, [projectFilter])
-  // Un filtro guardado que apunta a un portafolio o iniciativa que ya no existe no debe ocultar tarjetas.
   useEffect(() => {
-    // No descartar un filtro válido mientras se revalida el catálogo compartido ni ante un error temporal.
-    if (!portfolioCatalog.loaded || portfolioCatalog.stale || portfolioCatalog.error || portfolioFilter === 'all' || portfolioFilter === '') return
-    const id = portfolioFilter.slice(2)
-    const exists = portfolioCatalog.portfolios.some(p => p.id === id)
-    if (!exists) setPortfolioFilter('all')
-  }, [portfolioCatalog, portfolioFilter])
+    if (catalogs.loading || catalogs.error) return
+    if (productFilter !== 'all' && !systems.some(s => s.id === productFilter)) { setProductFilter('all'); setSubproductFilter('all'); return }
+    if (subproductFilter !== 'all' && !subsystems.some(s => s.id === subproductFilter && s.system_id === productFilter)) setSubproductFilter('all')
+  }, [catalogs.loading, catalogs.error, systems, subsystems, productFilter, subproductFilter])
   useEffect(() => {
     if (!portfolioCatalog.loaded || portfolioCatalog.stale || portfolioCatalog.error || projectFilter === 'all') return
     if (!portfolioCatalog.initiatives.some(i => i.id === projectFilter)) setProjectFilter('all')
@@ -156,7 +152,7 @@ export default function KanbanBoard({ boardType, openProjectId, onOpenHandled }:
   useEffect(() => { localStorage.setItem('kanban_myProjectsOnly', String(myProjectsOnly)) }, [myProjectsOnly])
   useEffect(() => { localStorage.setItem('kanban_viewMode', viewMode) },              [viewMode])
   useEffect(() => { setSelectedIds([]); setSelectionMode(false) }, [statusFilter, viewMode, boardType, canEdit])
-  useEffect(() => { setSelectedIds([]) }, [priorityFilter, studioFilter, portfolioFilter, productFilter, projectFilter, userFilter, myProjectsOnly, searchQuery])
+  useEffect(() => { setSelectedIds([]) }, [priorityFilter, studioFilter, subproductFilter, productFilter, projectFilter, userFilter, myProjectsOnly, searchQuery])
   useEffect(() => {
     if (!selectionMode || bulkBusy) return
     const escape = (event: KeyboardEvent) => {
@@ -192,16 +188,13 @@ export default function KanbanBoard({ boardType, openProjectId, onOpenHandled }:
     const rawRequest = (project as any).requests
     const hierarchyRequest = Array.isArray(rawRequest) ? rawRequest[0] : rawRequest
     if (productFilter !== 'all' && hierarchyRequest?.system_id !== productFilter) return false
+    if (subproductFilter !== 'all' && (hierarchyRequest?.subsystem_id ?? hierarchyRequest?.requested_subsystem_id) !== subproductFilter) return false
     if (projectFilter !== 'all' && project.initiative_id !== projectFilter) return false
     if (priorityFilter !== 'all' && project.priority !== priorityFilter) return false
     const req = hierarchyRequest
     // Solo se presenta/filtra el área de solicitudes clasificadas con el código exacto PROCONT.
     const area = req?.studio_code_id === canonicalProcontCodeId && canonicalProcontCodeId ? req?.requester_area : null
     if (studioFilter !== 'all' && req?.studio_id !== studioFilter) return false
-    if (portfolioFilter !== 'all') {
-      if (portfolioFilter === '' && project.portfolio_id) return false
-      if (portfolioFilter.startsWith('p:') && project.portfolio_id !== portfolioFilter.slice(2)) return false
-    }
 
     // Filtro por responsable / usuario
     if (canManage) {
@@ -225,8 +218,8 @@ export default function KanbanBoard({ boardType, openProjectId, onOpenHandled }:
       const numMatch   = (project as any).project_number?.toLowerCase().includes(q)
       const areaMatch  = area?.toLowerCase().includes(q)
       const names = ticketHierarchyValues(project as any, catalogs, portfolioCatalog)
-      const portfolioMatch = Object.values(names).join(' ').toLowerCase().includes(q)
-      if (!titleMatch && !numMatch && !areaMatch && !portfolioMatch) return false
+      const hierarchyMatch = Object.values(names).join(' ').toLowerCase().includes(q)
+      if (!titleMatch && !numMatch && !areaMatch && !hierarchyMatch) return false
     }
     return true
   })
@@ -279,10 +272,10 @@ export default function KanbanBoard({ boardType, openProjectId, onOpenHandled }:
   }
 
   const clearFilters = () => {
-    setProductFilter('all'); setProjectFilter('all'); setPriorityFilter('all'); setPortfolioFilter('all')
+    setProductFilter('all'); setSubproductFilter('all'); setProjectFilter('all'); setPriorityFilter('all')
     setStudioFilter('all'); setUserFilter('all'); setMyProjectsOnly(false); setSearchQuery(''); cancelSelection()
   }
-  const hasFilters = productFilter !== 'all' || projectFilter !== 'all' || priorityFilter !== 'all' || portfolioFilter !== 'all' || studioFilter !== 'all' || (canManage ? userFilter !== 'all' : myProjectsOnly) || searchQuery.trim() !== ''
+  const hasFilters = productFilter !== 'all' || projectFilter !== 'all' || priorityFilter !== 'all' || subproductFilter !== 'all' || studioFilter !== 'all' || (canManage ? userFilter !== 'all' : myProjectsOnly) || searchQuery.trim() !== ''
   const filteredCount = filteredProjects.length
   const totalCount = projects.length
 
@@ -431,25 +424,20 @@ export default function KanbanBoard({ boardType, openProjectId, onOpenHandled }:
                 </label>
               )}
 
-              {systems.length > 0 && <label className="toolbar-field"><span>Producto</span><select aria-label="Producto" className="ui-input toolbar-select" value={productFilter} onChange={e => setProductFilter(e.target.value)}>
+              {systems.length > 0 && <label className="toolbar-field"><span>Producto</span><select aria-label="Producto" className="ui-input toolbar-select" value={productFilter} onChange={e => { setProductFilter(e.target.value); setSubproductFilter('all') }}>
                 <option value="all">Todos</option>{systems.map(p => <option value={p.id} key={p.id}>{p.name}</option>)}
               </select></label>}
+              {subproducts.length > 0 && <label className="toolbar-field"><span>Subproducto</span>
+                <select aria-label="Subproducto" className="ui-input toolbar-select" value={subproductFilter} onChange={e => setSubproductFilter(e.target.value)}>
+                  <option value="all">Todos</option>{subproducts.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+                </select>
+              </label>}
               {portfolioCatalog.initiatives.length > 0 && <label className="toolbar-field board-filter-project"><span>Proyecto</span>
                 <select aria-label="Proyecto" className="ui-input toolbar-select" value={projectFilter} onChange={e => setProjectFilter(e.target.value)}>
                   <option value="all">Todos</option>
                   {portfolioCatalog.initiatives.map(i => <option key={i.id} value={i.id}>{i.name}{i.is_active ? '' : ' (inactivo)'}</option>)}
                 </select>
               </label>}
-
-              {portfolioCatalog.portfolios.length > 0 && (
-                <label className="toolbar-field board-filter-portfolio">
-                  <span>Portafolio</span>
-                  <select aria-label="Portafolio" value={portfolioFilter} onChange={e => setPortfolioFilter(e.target.value)} className="ui-input toolbar-select">
-                    <option value="all">Todos</option><option value="">Sin portafolio</option>
-                    {portfolioCatalog.portfolios.map(p => <option key={p.id} value={`p:${p.id}`}>{p.name}{p.is_active ? '' : ' (inactivo)'}</option>)}
-                  </select>
-                </label>
-              )}
 
               {canManage ? (
                 <label className="toolbar-field board-filter-owner">

@@ -1,0 +1,127 @@
+Browserslist: browsers data (caniuse-lite) is 9 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✔ [light] Barra de Boards: sin Área, filtros vigentes y dos filas compactas (2927.625646ms)
+✔ [dark] Barra de Boards: sin Área, filtros vigentes y dos filas compactas (1396.145531ms)
+✔ Barra de Boards responsive: 1920, 1440, 768, 390, 360 y 320 sin desbordar y con objetivos de 44 px (5603.881377ms)
+Browserslist: browsers data (caniuse-lite) is 9 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✔ Portafolio: ausente en tarjeta, filtros administrativos, Tabla y búsqueda conservados (2595.042539ms)
+✔ Portafolio: el detalle asocia un ticket a una iniciativa con la RPC auditada; el catálogo se gestiona desde «Portafolios» (1678.966957ms)
+✔ Portafolio: un developer ve el filtro pero no el botón de gestión del catálogo (983.87332ms)
+✖ [light] Nuevo ticket (originado por cliente): campos obligatorios, área solo con código exacto PROCONT, adjunto y payload completo (2199.205409ms)
+✖ [dark] Nuevo ticket (originado por cliente): campos obligatorios, área solo con código exacto PROCONT, adjunto y payload completo (1805.709512ms)
+✔ Nuevo ticket (interno u operativo): sin datos de cliente; solicitante opcional; payload mínimo correcto (1286.367299ms)
+✔ Responsive: barra con Portafolio y formulario «Nuevo ticket» sin desbordes a 1440, 768, 390 y 320 (3857.805452ms)
+Browserslist: browsers data (caniuse-lite) is 9 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✔ shared portfolio catalog refreshes, recovers, preserves filters and cleans up across logout/login (3455.254295ms)
+Browserslist: browsers data (caniuse-lite) is 9 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✔ Tarjetas compactas: proyecto y responsables; metadatos completos conservados en Tabla (2569.067144ms)
+✔ Confirmación: Proyecto directo y clasificación válida, validación y RPC atómica; también ticket independiente (2531.660231ms)
+✔ Nuevo ticket interno: campos agrupados y Proyecto directo y payload con IDs del contrato (1912.523135ms)
+Browserslist: browsers data (caniuse-lite) is 9 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✔ after light desktop: hierarchy, checklist, ownership and neutral age (2506.202009ms)
+✔ after light tablet: hierarchy, checklist, ownership and neutral age (1039.829791ms)
+✔ after light mobile: hierarchy, checklist, ownership and neutral age (994.074269ms)
+✔ after dark desktop: hierarchy, checklist, ownership and neutral age (1011.857512ms)
+✔ after dark tablet: hierarchy, checklist, ownership and neutral age (1011.429857ms)
+✔ after dark mobile: hierarchy, checklist, ownership and neutral age (965.361077ms)
+✔ Cross-view hierarchy, real creation age and deadline-free export/form (2583.47389ms)
+✔ Completed and archived cards preserve full hierarchy, owner and own checklist (898.59741ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 20
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14924.51009
+
+✖ failing tests:
+
+test at tests/ui/portfolio-cards-ticket.ui.test.mjs:213:3
+✖ [light] Nuevo ticket (originado por cliente): campos obligatorios, área solo con código exacto PROCONT, adjunto y payload completo (2199.205409ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    [
+      'assigned_dev',
+      'description',
+      'initial_phase',
+      'initiative_id',
+  ...
+      'studio_id',
+  -   'subsystem_id',
+      'system_id',
+      'title'
+    ]
+  
+      at TestContext.<anonymous> (file:///tmp/ticketera-card-refinement/tests/ui/portfolio-cards-ticket.ui.test.mjs:247:12)
+      at runNextTicks (node:internal/process/task_queues:65:5)
+      at process.processImmediate (node:internal/timers:541:9)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'assigned_dev', 'description', 'initial_phase', 'initiative_id', 'mode', 'portfolio_id', 'priority', 'request_type_id', 'requested_priority', 'requester_name', 'studio_code_id', 'studio_id', 'system_id', 'title' ],
+    expected: [
+      'assigned_dev',       'description',
+      'initial_phase',      'initiative_id',
+      'mode',               'portfolio_id',
+      'priority',           'request_type_id',
+      'requested_priority', 'requester_name',
+      'studio_code_id',     'studio_id',
+      'subsystem_id',       'system_id',
+      'title'
+    ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/ui/portfolio-cards-ticket.ui.test.mjs:213:3
+✖ [dark] Nuevo ticket (originado por cliente): campos obligatorios, área solo con código exacto PROCONT, adjunto y payload completo (1805.709512ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    [
+      'assigned_dev',
+      'description',
+      'initial_phase',
+      'initiative_id',
+  ...
+      'studio_id',
+  -   'subsystem_id',
+      'system_id',
+      'title'
+    ]
+  
+      at TestContext.<anonymous> (file:///tmp/ticketera-card-refinement/tests/ui/portfolio-cards-ticket.ui.test.mjs:247:12)
+      at runNextTicks (node:internal/process/task_queues:65:5)
+      at process.processImmediate (node:internal/timers:541:9)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'assigned_dev', 'description', 'initial_phase', 'initiative_id', 'mode', 'portfolio_id', 'priority', 'request_type_id', 'requested_priority', 'requester_name', 'studio_code_id', 'studio_id', 'system_id', 'title' ],
+    expected: [
+      'assigned_dev',       'description',
+      'initial_phase',      'initiative_id',
+      'mode',               'portfolio_id',
+      'priority',           'request_type_id',
+      'requested_priority', 'requester_name',
+      'studio_code_id',     'studio_id',
+      'subsystem_id',       'system_id',
+      'title'
+    ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

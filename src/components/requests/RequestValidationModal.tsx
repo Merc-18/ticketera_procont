@@ -1,4 +1,5 @@
 import RequestedPriority from './RequestedPriority'
+import { productPairError } from '../../lib/ticket-hierarchy'
 import ModalFocus from '../ui/ModalFocus'
 import { useEffect, useRef, useState } from 'react'
 import type { Request, User } from '../../types/database.types'
@@ -15,7 +16,7 @@ import ControlLabel from '../ui/ControlLabel'
 import { areasApply } from '../../lib/studio-rules'
 import PrioritySelect from '../ui/PrioritySelect'
 import PortfolioProjectFields from '../boards/PortfolioProjectFields'
-import { EMPTY_CHOICE, usePortfolios, validateChoice, type PortfolioChoice } from '../../lib/portfolios'
+import { EMPTY_CHOICE, usePortfolios, validateProjectChoice as validateChoice, type PortfolioChoice } from '../../lib/portfolios'
 import type { PortfolioDecision } from '../../lib/operations'
 
 type Catalogs = ReturnType<typeof useCatalogs>
@@ -45,11 +46,12 @@ export default function RequestValidationModal({ request: r, initialMode, canMan
   const pending = r.status === 'pending'
   const [mode, setMode] = useState<Mode>(pending && canManage ? (initialMode === 'view' ? 'approve' : initialMode) : 'view')
   const [code, setCode] = useState(r.studio_code_id ?? '')
+  const [subsystem, setSubsystem] = useState(r.subsystem_id ?? r.requested_subsystem_id ?? '')
   const [area, setArea] = useState(r.area_id ?? '')
   const [subarea, setSubarea] = useState(r.subarea_id ?? '')
   const [responsible, setResponsible] = useState('')
   const [priority, setPriority] = useState<Priority>(r.urgent_requested ? 'urgent' : 'medium')
-  // Portafolio → Proyecto/Iniciativa: elección explícita (o «Ticket independiente»), guardada al confirmar (M20).
+  // Proyecto: elección explícita (o «Sin proyecto»); padre técnico derivado, guardado al confirmar (M20).
   const [portfolioChoice, setPortfolioChoice] = useState<PortfolioChoice>(EMPTY_CHOICE)
   const portfolioCatalog = usePortfolios()
   const [triedApprove, setTriedApprove] = useState(false)
@@ -72,6 +74,9 @@ export default function RequestValidationModal({ request: r, initialMode, canMan
 
   const name = (list: { id: string; name: string }[], id?: string | null) => (id ? list.find(x => x.id === id)?.name : undefined)
   const classified = !!r.studio_id
+  const system = catalogs.systems.find(s => s.id === r.system_id)
+  const subs = catalogs.subsystems.filter(s => s.system_id === r.system_id)
+  const requiresSub = !!system?.requires_subproject && subs.length > 0
   // El código exacto seleccionado decide si aplican áreas; el estudio por sí solo no alcanza.
   const areaApplies = areasApply(code, catalogs.codes)
   const studioAreas = areaApplies ? catalogs.areas.filter(a => a.studio_id === r.studio_id && !a.parent_id) : []
@@ -85,6 +90,8 @@ export default function RequestValidationModal({ request: r, initialMode, canMan
   const missing = (() => {
     if (classified && !code) return 'Selecciona el código interno del estudio.'
     if (mode === 'approve' && classified && areaApplies && studioAreas.length > 0 && !area) return 'Selecciona el área (obligatoria para el código PROCONT).'
+    if (mode === 'approve' && classified && requiresSub && !subsystem) return 'Selecciona el subproducto.'
+    if (mode === 'approve') { const error = productPairError(r.system_id, subsystem, catalogs); if (error) return error }
     if (mode === 'approve' && !responsible) return 'Selecciona el responsable.'
     if (mode === 'approve') { const e = validateChoice(portfolioChoice, portfolioCatalog.initiatives); if (e) return e }
     if (mode === 'reject' && !reason.trim()) return 'Indica el motivo del rechazo para el solicitante.'
@@ -97,7 +104,7 @@ export default function RequestValidationModal({ request: r, initialMode, canMan
     setBusy(true)
     try {
       if (classified) {
-        await operations.classifyRequest(r.id, { studio_code_id: code, ...(r.subsystem_id ? { subsystem_id: r.subsystem_id } : {}),
+        await operations.classifyRequest(r.id, { studio_code_id: code, subsystem_id: subsystem || null,
           area_id: areaApplies ? area || null : null, subarea_id: areaApplies ? subarea || null : null })
       }
       if (mode === 'approve') {
@@ -172,6 +179,7 @@ export default function RequestValidationModal({ request: r, initialMode, canMan
               {decided || !canManage ? (
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-gray-50 border rounded-lg p-3">
                   <div><p className="text-xs text-gray-500">Código interno</p><p className="text-sm font-mono font-medium">{catalogs.codes.find(c => c.id === r.studio_code_id)?.code ?? '—'}</p></div>
+                  {info('Subproducto', name(catalogs.subsystems, r.subsystem_id ?? r.requested_subsystem_id))}
                   {areasApply(r.studio_code_id, catalogs.codes) && info('Área', name(catalogs.areas, r.area_id))}
                   {areasApply(r.studio_code_id, catalogs.codes) && info('Subárea', name(catalogs.areas, r.subarea_id))}
                 </div>
@@ -184,6 +192,13 @@ export default function RequestValidationModal({ request: r, initialMode, canMan
                       {codes.map(c => <option key={c.id} value={c.id}>{c.code}</option>)}
                     </select>
                   </div>
+                  {subs.length > 0 && <div>
+                    <label htmlFor="validation-subsystem" className="block text-sm font-medium text-gray-700 mb-1">Subproducto {requiresSub && mode === 'approve' ? '*' : ''}</label>
+                    <select id="validation-subsystem" value={subsystem} onChange={e => setSubsystem(e.target.value)} className={input}>
+                      <option value="">{requiresSub ? 'Selecciona…' : 'Sin subproducto'}</option>
+                      {subs.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+                    </select>
+                  </div>}
                   {studioAreas.length > 0 ? (
                     <>
                       <div>
@@ -250,9 +265,9 @@ export default function RequestValidationModal({ request: r, initialMode, canMan
                     <p className="px-3 py-2 min-h-[44px] text-sm text-gray-700 bg-gray-50 border border-gray-300 rounded-lg flex items-center"><ControlLabel icon="code">Development · inicia en Backlog</ControlLabel></p>
                   </div>
                   <div className="sm:col-span-3 validation-portfolio">
-                    <p className="block text-sm font-medium text-gray-700 mb-1">Portafolio y proyecto *</p>
+                    <p className="block text-sm font-medium text-gray-700 mb-1">Proyecto *</p>
                     <PortfolioProjectFields idPrefix="validation" value={portfolioChoice} onChange={setPortfolioChoice} invalid={triedApprove} />
-                    <p className="text-sm text-gray-600 mt-1">Se guarda al confirmar, en la misma operación. Elige «Ticket independiente» si no pertenece a un proyecto.</p>
+                    <p className="text-sm text-gray-600 mt-1">Se guarda al confirmar, en la misma operación. Elige «Sin proyecto» si no pertenece a un proyecto.</p>
                   </div>
                   <div className="sm:col-span-3 bg-gray-50 border border-dashed rounded-lg px-3 py-2 text-xs text-gray-600">
                     <strong>SLA interno:</strong> Pendiente de configuración. Los plazos de Procont aún no están definidos; no se asigna fecha.

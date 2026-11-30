@@ -105,7 +105,7 @@ const days = (seconds: number | null) => seconds == null ? '' : (Number(seconds)
 const limaDate = (iso: string | null) => iso ? new Date(iso).toLocaleDateString('en-CA', { timeZone: 'America/Lima' }) : ''
 
 export const COMPLETED_HEADERS = ['Número', 'Ticket', 'Área', 'Prioridad', 'Tipo', 'Inicio de trabajo', 'Finalización',
-  'Cycle Time (d)', 'Lead Time (d)', 'Estado de la métrica', 'Producto', 'Portafolio', 'Proyecto', 'Antigüedad']
+  'Cycle Time (d)', 'Lead Time (d)', 'Estado de la métrica', 'Producto', 'Subproducto', 'Proyecto', 'Antigüedad']
 
 /** Filas del CSV: valores desconocidos quedan vacíos y su motivo en «Estado de la métrica». */
 export function completedRows(done: TicketPerformance[], projects: Map<string, ProjectInfo>, hierarchy: ExportHierarchy = EMPTY_HIERARCHY) {

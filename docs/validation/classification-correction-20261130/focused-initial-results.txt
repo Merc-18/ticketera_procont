@@ -1,0 +1,32 @@
+Browserslist: browsers data (caniuse-lite) is 9 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✔ after refined cards light 320px: active, completed, archived (2308.317064ms)
+✔ after refined cards light 390px: active, completed, archived (1300.156939ms)
+✔ after refined cards light 834px: active, completed, archived (1179.345013ms)
+✔ after refined cards light 1440px: active, completed, archived (1271.351708ms)
+✔ after refined cards dark 320px: active, completed, archived (1166.882054ms)
+✔ after refined cards dark 390px: active, completed, archived (1126.845981ms)
+✔ after refined cards dark 834px: active, completed, archived (1143.596862ms)
+✔ after refined cards dark 1440px: active, completed, archived (1154.11045ms)
+✔ Full metadata stays in detail: product, subproduct, project, INT/REQ, requester and area without portfolio (1083.668418ms)
+✔ Assignment is available only inside ticket detail and preserves the existing RPC/flow (998.409527ms)
+✔ Selection mode: mouse, Enter/Space, Escape, Cancel and normal keyboard drag/open (no-preference) (1338.336203ms)
+✔ Selection mode: mouse, Enter/Space, Escape, Cancel and normal keyboard drag/open (reduce) (1350.081717ms)
+✔ Existing bulk RPC: exact selected IDs, priority and archive, for superadmin/admin/developer (14083.821872ms)
+✔ Bulk failure keeps selection; busy guard, filter reset, view change and mobile action bar (2424.371022ms)
+✔ Viewer: no selection/bulk actions, normal keyboard access to ticket remains (662.099087ms)
+✔ Dependent subproduct and independent project combine with all filters, search and clear (light) (1298.070834ms)
+✔ Dependent subproduct and independent project combine with all filters, search and clear (dark) (1266.128323ms)
+✔ Obsolete portfolio preference is removed while valid project, classification and owner preferences survive (1270.00671ms)
+✔ Detail, Table, Gantt, Roadmap and CSV restore Subproducto but cards and all ticket surfaces omit Portafolio (1506.07595ms)
+✔ Internal creation enforces valid dependent Subproducto and derives project parent in the unchanged RPC (1229.542096ms)
+✔ Project association edits derive the correct parent, allow explicit removal and preserve historical parent-only records (1884.09013ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 41448.516611

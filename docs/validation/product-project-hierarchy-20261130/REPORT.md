@@ -1,5 +1,7 @@
 # Producto → Proyecto → Ticket → Checklist — 30/11/2026
 
+> **Antecedente histórico sustituido.** La decisión de PR #10 de retirar Subproducto fue corregida: Producto → Subproducto → Proyecto → Ticket → Checklist; Portafolio deja de ser dimensión visible interna. Este documento conserva la evidencia del corte anterior, no la regla vigente. Ver [corrección actual](../classification-correction-20261130/REPORT.md).
+
 Base exacta: último main publicado `e60ad2694b205dd478354327f9c95752024ca676`, versión `202611300958`. Ejecutor: Codex, sin Claude. Copia independiente escribible; checkout original y cambios previos conservados.
 
 ## Decisión, alcance y resultado

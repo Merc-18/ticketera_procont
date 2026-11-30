@@ -4,6 +4,8 @@ Revisión: **20/11/2026** · Código de referencia: **`c857a727c8e7640bbce8daada
 
 Fuente oficial de requisitos: [PRODUCT_REQUIREMENTS.md](PRODUCT_REQUIREMENTS.md).
 
+Corrección vigente de PR #10 (30/11/2026): Producto (`catalog_systems`) → Subproducto (`catalog_subsystems`) → Proyecto (`portfolio_initiatives`) → Ticket (`public.projects`) → Checklist. El frontend conserva los contratos: selecciona Proyecto y deriva su `portfolio_id` real; no presenta Portafolio como dimensión interna de tickets. Subproducto se restaura fuera de las tarjetas y depende de Producto. Sin cambios de backend, estructuras o datos.
+
 ## Límites del sistema y dependencias
 
 Ticketera es una SPA estática. React 18 y React Router 6 renderizan rutas; TypeScript comprueba contratos y Vite 5 compila assets. Tailwind 3 y `src/theme/brand.ts` centralizan estilo; `@hello-pangea/dnd` soporta Kanban, Recharts gráficos, `xlsx` el importador Planner y date-fns fechas de interfaz. Las versiones exactas instalables están en `package-lock.json`; no actualizar dependencias como efecto secundario de una edición documental.

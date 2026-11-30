@@ -222,9 +222,9 @@ test('Tarjetas compactas: proyecto y responsables; metadatos completos conservad
   for (const r of rows) {
     const p = active.find(x => x.title === r.title && (x.project_number ?? 'Interno') === r.number)
     const c = cards.find(x => x.id === p.id)
-    const pf = QA.portfolios.find(x => x.id === p.portfolio_id)?.name ?? null
+    const pf = null
     assert.equal(r.project, c.project, `${r.title}: mismo proyecto; Tabla conserva explicación de ausencia`)
-    assert.equal(r.portfolio, pf, 'Tabla conserva portafolio')
+    assert.equal(r.portfolio, pf, 'Tabla no expone Portafolio')
     assert.equal(r.number, p.project_number ?? 'Interno', 'Tabla conserva identificador')
   }
   assert.deepEqual(page.errors, [])
@@ -264,27 +264,28 @@ test('Progreso: casos de checklist del contrato; sugerencias no cuentan y la fas
   await page.context().close()
 })
 
-test('Confirmación: Portafolio → Proyecto dependiente, validación y RPC atómica; también ticket independiente', async () => {
+test('Confirmación: Proyecto directo y clasificación válida, validación y RPC atómica; también ticket independiente', async () => {
   const page = await open()
   await nav(page, 'Requests').click()
   const pending = page.locator('.request-card').filter({ hasText: PENDING_FIRST.title })
   await pending.getByRole('button', { name: /Aprobar/ }).click()
   const dialog = page.getByRole('dialog')
   await dialog.locator('#validation-code').waitFor()
-  assert.equal(await dialog.locator('#validation-subsystem').count(),0,'sin selector de clasificación histórica')
-  assert.doesNotMatch(await dialog.innerText(),/Subproducto|Sin subproducto/)
+  assert.equal(await dialog.locator('#validation-subsystem').inputValue(),PENDING_FIRST.subsystem_id)
+  assert.doesNotMatch(await dialog.innerText(),/Portafolio/)
   await dialog.locator('#validation-code').selectOption({ label: 'ARAPA' })
   await dialog.locator('#validation-responsible').selectOption(DEVELOPER)
   const confirm = dialog.getByRole('button', { name: 'Aceptar y crear trabajo' })
   // Sin elección explícita no se confirma; el proyecto exige portafolio.
   assert.equal(await confirm.isDisabled(), true)
-  assert.equal(await dialog.locator('#validation-project').isDisabled(), true, 'proyecto deshabilitado sin portafolio')
-  await dialog.getByText(/Portafolio/).first().waitFor()
-  await dialog.locator('#validation-portfolio').selectOption(GESTION)
+  assert.equal(await dialog.locator('#validation-project').isDisabled(), false, 'selección directa de proyecto')
+  assert.equal(await dialog.locator('#validation-portfolio').count(),0)
   const projects = await dialog.locator('#validation-project option').evaluateAll(o => o.map(x => x.value).filter(Boolean))
-  assert.deepEqual(projects, [BENEF], 'solo proyectos de Gestión')
-  assert.ok(!projects.includes(CIERRE))
+  assert.ok(projects.includes(BENEF)&&projects.includes(CIERRE)&&projects.includes('none'))
   await dialog.locator('#validation-project').selectOption(BENEF)
+  await dialog.locator('#validation-subsystem').selectOption('')
+  assert.equal(await confirm.isDisabled(),true,'Subproducto obligatorio antes de confirmar')
+  await dialog.locator('#validation-subsystem').selectOption(PENDING_FIRST.subsystem_id)
   assert.equal(await confirm.isDisabled(), false)
   await confirm.click()
   await page.waitForTimeout(400)
@@ -304,8 +305,8 @@ test('Confirmación: Portafolio → Proyecto dependiente, validación y RPC ató
   await dialog.locator('#validation-code').selectOption({ index: 1 })
   if (await dialog.locator('#validation-area').count()) await dialog.locator('#validation-area').selectOption({ index: 1 })
   await dialog.locator('#validation-responsible').selectOption(DEVELOPER)
-  await dialog.locator('#validation-portfolio').selectOption('independent')
-  assert.equal(await dialog.locator('#validation-project').isDisabled(), true)
+  await dialog.locator('#validation-project').selectOption('none')
+  assert.equal(await dialog.locator('#validation-project').isDisabled(), false)
   await dialog.getByRole('button', { name: 'Aceptar y crear trabajo' }).click()
   await page.waitForTimeout(400)
   const second = page.qa.log.filter(l => l.name === 'approve_request_with_portfolio')[1]
@@ -314,7 +315,7 @@ test('Confirmación: Portafolio → Proyecto dependiente, validación y RPC ató
   await page.context().close()
 })
 
-test('Nuevo ticket interno: campos agrupados, Portafolio → Proyecto dependiente y payload con IDs del contrato', async () => {
+test('Nuevo ticket interno: campos agrupados y Proyecto directo y payload con IDs del contrato', async () => {
   const page = await open()
   await toBoards(page)
   await page.getByRole('button', { name: /Nuevo ticket/ }).click()
@@ -324,8 +325,8 @@ test('Nuevo ticket interno: campos agrupados, Portafolio → Proyecto dependient
   await dialog.locator('#nt-title').fill('QA-FICTICIO Alta interna de prueba')
   await dialog.locator('#nt-description').fill('QA-FICTICIO: verificación local de la jerarquía.')
   await dialog.locator('#nt-assignee').selectOption(DEVELOPER)
-  await dialog.locator('#nt-portfolio').selectOption(OPERACIONES)
-  assert.deepEqual(await dialog.locator('#nt-project option').evaluateAll(o => o.map(x => x.value).filter(Boolean)), [CIERRE])
+  assert.equal(await dialog.locator('#nt-portfolio').count(),0)
+  assert.ok((await dialog.locator('#nt-project option').evaluateAll(o=>o.map(x=>x.value))).includes(CIERRE))
   await dialog.locator('#nt-project').selectOption(CIERRE)
   await dialog.getByRole('button', { name: 'Crear ticket' }).click()
   await page.waitForTimeout(500)

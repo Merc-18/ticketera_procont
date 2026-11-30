@@ -1,0 +1,35 @@
+✔ Ticket project selection derives the real parent for creation and M20 without an administrative selector (1.022956ms)
+✔ Historical parent-only assignments are preserved until an explicit project change (0.114549ms)
+✔ Portafolio: etiqueta «Gestión · Beneficiarios finales» y codificación del selector (0.186677ms)
+✔ Alta interna (modo interno): no envía datos de cliente ni fase Backlog; recorta textos; una sola llamada idempotente (3.051314ms)
+✔ Alta interna (modo cliente): envía estudio, código, producto, tipo, prioridad solicitada, área y fase inicial (0.245287ms)
+✔ Alta interna: sin responsable válido no llama al servidor (0.392911ms)
+✔ Prioridad en semáforo: las cuatro prioridades usan clases propias (Bajo verde, Medio ámbar, Alto naranja, Urgente rojo) (0.150614ms)
+✔ Lima midnight, not UTC midnight, changes the calendar day (18.584974ms)
+✔ Board creation age ignores the request date, phase, assignee and last update (0.284475ms)
+✔ Unknown dates are explicit and future data never produce negative ages (0.428436ms)
+✔ Hierarchy uses the catalog pair and the operational project pair independently (0.605551ms)
+✔ Missing references remain explicit; requester text never supplies product/project names (0.143645ms)
+✔ Compact hierarchy uses only resolved names; missing, stale and unrelated references are absent (0.154934ms)
+✔ Historical fields remain unchanged and backend restrictions do not recreate a visual dimension (0.31879ms)
+✔ New tickets and approvals omit historical dates even when supplied by an old caller (2.640952ms)
+✔ A. cero terminados → null (la interfaz informa «No hay tickets terminados») (3.125001ms)
+✔ B. algunos terminados → exportación exacta con sus columnas (17.255505ms)
+✔ C/D. más de 1.000 registros y terminados fuera de la primera página: ninguno se omite (1.328269ms)
+✔ E. varias páginas de terminados (2.500): sin duplicados ni pérdidas (5.01249ms)
+✔ E bis. si el servidor recorta la página por debajo de lo pedido, se sigue pidiendo hasta el total (3.074581ms)
+✔ F. error en la segunda página → ExportError, sin filas parciales (1.656063ms)
+✔ F bis. el total cambia entre páginas → error explícito, nunca CSV mezclado (0.893389ms)
+✔ G. null en Cycle/Lead y fechas desconocidas permanecen vacíos con su motivo (0.605241ms)
+✔ H. orden estable y determinista: request_id ascendente en cada página y offsets contiguos (3.875565ms)
+✔ H bis. sin ORDER BY la paginación por offset duplicaría o perdería filas (control del simulador) (3.838386ms)
+✔ proyectos por lotes acotados: nunca una consulta sujeta al límite de filas (5.859981ms)
+✔ integración: 3.201 terminados y proyectos completos, cuatro páginas y 33 lotes (426.499817ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 589.207452
