@@ -1,0 +1,15 @@
+Browserslist: browsers data (caniuse-lite) is 9 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✔ Full metadata stays in detail: portfolio, project, INT/REQ, requester, area and administrative controls (1943.311452ms)
+✔ Bulk failure keeps selection; busy guard, filter reset, view change and mobile action bar (2467.645885ms)
+✔ Project filter applies to Table, Gantt, Roadmap and completed/archived; detail and CSV have no removed dimension (1575.796047ms)
+✔ Internal create form classifies by product and real operational project without a historical selector (833.409234ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7187.581752

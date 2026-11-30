@@ -1,0 +1,41 @@
+Browserslist: browsers data (caniuse-lite) is 9 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✔ [light] Barra de Boards: sin Área, filtros vigentes y dos filas compactas (2549.550488ms)
+✔ [dark] Barra de Boards: sin Área, filtros vigentes y dos filas compactas (1363.181063ms)
+✔ Barra de Boards responsive: 1920, 1440, 768, 390, 360 y 320 sin desbordar y con objetivos de 44 px (5384.826221ms)
+Browserslist: browsers data (caniuse-lite) is 9 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✔ Portafolio: ausente en tarjeta, filtros administrativos, Tabla y búsqueda conservados (2406.594267ms)
+✔ Portafolio: el detalle asocia un ticket a una iniciativa con la RPC auditada; el catálogo se gestiona desde «Portafolios» (1686.022579ms)
+✔ Portafolio: un developer ve el filtro pero no el botón de gestión del catálogo (907.601967ms)
+✔ [light] Nuevo ticket (originado por cliente): campos obligatorios, área solo con código exacto PROCONT, adjunto y payload completo (1854.517764ms)
+✔ [dark] Nuevo ticket (originado por cliente): campos obligatorios, área solo con código exacto PROCONT, adjunto y payload completo (1761.141416ms)
+✔ Nuevo ticket (interno u operativo): sin datos de cliente; solicitante opcional; payload mínimo correcto (1312.974945ms)
+✔ Responsive: barra con Portafolio y formulario «Nuevo ticket» sin desbordes a 1440, 768, 390 y 320 (3744.089553ms)
+Browserslist: browsers data (caniuse-lite) is 9 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✔ Tarjetas compactas: proyecto y responsables; metadatos completos conservados en Tabla (2251.469107ms)
+✔ Confirmación: Portafolio → Proyecto dependiente, validación y RPC atómica; también ticket independiente (2516.424106ms)
+✔ Nuevo ticket interno: campos agrupados, Portafolio → Proyecto dependiente y payload con IDs del contrato (1849.301127ms)
+Browserslist: browsers data (caniuse-lite) is 9 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✔ after light desktop: hierarchy, checklist, ownership and neutral age (2152.96247ms)
+✔ after light tablet: hierarchy, checklist, ownership and neutral age (1062.916109ms)
+✔ after light mobile: hierarchy, checklist, ownership and neutral age (988.155894ms)
+✔ after dark desktop: hierarchy, checklist, ownership and neutral age (966.00096ms)
+✔ after dark tablet: hierarchy, checklist, ownership and neutral age (974.091624ms)
+✔ after dark mobile: hierarchy, checklist, ownership and neutral age (908.420174ms)
+✔ Cross-view hierarchy, real creation age and deadline-free export/form (2438.525721ms)
+✔ Completed and archived cards preserve full hierarchy, owner and own checklist (900.839917ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14099.658464

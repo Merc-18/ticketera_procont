@@ -1,0 +1,41 @@
+{
+  "stage": "after-forms",
+  "source": "verified product/project hierarchy source",
+  "environment": "React/Chromium with local Auth/REST fixtures; not hosted E2E",
+  "captures": [
+    {
+      "file": "after-forms-full-ticket-detail.png",
+      "theme": "light",
+      "width": 390,
+      "view": "full-detail",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "98920e04560e483f6ebe98e92675ebfeca73697b70f5909f52cbf4714d9b7323"
+    },
+    {
+      "file": "after-forms-create-hierarchy.png",
+      "theme": "dark",
+      "width": 390,
+      "view": "internal-create",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "4f1549d61f6a28e0547c3ae0dcb12756691ae6eb7b0ebbb59b53477ce1d95177"
+    },
+    {
+      "file": "after-forms-create-project.png",
+      "theme": "dark",
+      "width": 390,
+      "view": "internal-create-project",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "7e96e4abb2545c2c5d44b147258d5bac150b5f53d55ddf63203fcd73da658532"
+    }
+  ],
+  "measurements": []
+}

@@ -1,8 +1,12 @@
 # Estado operativo — Ticketera Procont
 
-## Corrección final de tarjetas — 30/11/2026
+## Jerarquía y filtros vigentes — 30/11/2026
 
-Base main publicado `3d2b4e677a9fba7652ec53f63c5ed35de7cbbcdc`. Producto, subproducto y proyecto solo si existen, sin placeholders ni espacio reservado. Se elimina la asignación rápida de la tarjeta: responsable editable solo en detalle. Pie natural con checklist y avatares alineados; se conserva selección múltiple, bloqueo, antigüedad Lima y accesibilidad. Solo frontend, sin cambios de backend/Supabase/datos. [Informe, pruebas focalizadas, capturas y autocrítica](validation/card-content-proportions-20261130/REPORT.md).
+Base `e60ad2694b205dd478354327f9c95752024ca676`. Decisión definitiva: **Producto → Proyecto → Ticket → Checklist**, sin nivel intermedio en las pantallas internas. Proyecto filtra `initiative_id` usando `portfolio_initiatives`, independiente de Producto; Portafolio queda como filtro/metadato administrativo separado. Filtros ordenados, limpieza completa de filtros y selección, vistas y CSV actualizados; refinamientos compactos preservados. Sin backend, Supabase, RPC, RLS, migraciones ni cambios de datos. Alcance confirmado: portal de clientes y administración de catálogos excluidos. Se conserva la clasificación histórica; algunos contratos pueden rechazar altas/aprobaciones sin su dato requerido, limitación documentada y aceptada para esta intervención frontend. [Informe, pruebas y capturas](validation/product-project-hierarchy-20261130/REPORT.md).
+
+## Corrección anterior de tarjetas — 30/11/2026
+
+Base main publicado `3d2b4e677a9fba7652ec53f63c5ed35de7cbbcdc`. Datos opcionales sin placeholders ni espacio reservado. Se elimina la asignación rápida de la tarjeta: responsable editable solo en detalle. Pie natural con checklist y avatares alineados; se conserva selección múltiple, bloqueo, antigüedad Lima y accesibilidad. Solo frontend, sin cambios de backend/Supabase/datos. [Informe histórico, pruebas y capturas](validation/card-content-proportions-20261130/REPORT.md).
 
 ## Refinamiento visual vigente — 27/11/2026
 

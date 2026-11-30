@@ -1,0 +1,52 @@
+{
+  "stage": "after-extra",
+  "source": "verified product/project hierarchy source",
+  "environment": "React/Chromium with local Auth/REST fixtures; not hosted E2E",
+  "captures": [
+    {
+      "file": "after-extra-full-ticket-detail.png",
+      "theme": "light",
+      "width": 390,
+      "view": "full-detail",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "d979e020a857da3c30a40bf9dc172f7a0e2a25ad4f2a59fae263ca9a8ba1b4b1"
+    },
+    {
+      "file": "after-extra-selection-320.png",
+      "theme": "light",
+      "width": 320,
+      "view": "selection",
+      "viewport": {
+        "width": 320,
+        "height": 844
+      },
+      "sha256": "7dfcdf4e4e6c496049e677a93e328aec5ff922a8d9c1781182a93664313841fe"
+    },
+    {
+      "file": "after-extra-table-hierarchy.png",
+      "theme": "light",
+      "width": 834,
+      "view": "table",
+      "viewport": {
+        "width": 834,
+        "height": 1100
+      },
+      "sha256": "91dfc69f14b9abc5aaddc0f062aee58f4ed56e4004a2c983dbefc4006a0dae24"
+    },
+    {
+      "file": "after-extra-create-hierarchy.png",
+      "theme": "dark",
+      "width": 390,
+      "view": "internal-create",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "6fa2ac188f5c3dd9aada0d2ed921153b2350d159a82951856931066584dbc5ad"
+    }
+  ],
+  "measurements": []
+}

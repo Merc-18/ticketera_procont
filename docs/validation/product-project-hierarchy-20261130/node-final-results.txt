@@ -1,0 +1,28 @@
+✔ Lima midnight, not UTC midnight, changes the calendar day (10.382633ms)
+✔ Board creation age ignores the request date, phase, assignee and last update (0.265483ms)
+✔ Unknown dates are explicit and future data never produce negative ages (0.561121ms)
+✔ Hierarchy uses the catalog pair and the operational project pair independently (0.855865ms)
+✔ Missing references remain explicit; requester text never supplies product/project names (0.18222ms)
+✔ Compact hierarchy uses only resolved names; missing, stale and unrelated references are absent (0.252132ms)
+✔ Historical fields remain unchanged and backend restrictions do not recreate a visual dimension (0.538457ms)
+✔ New tickets and approvals omit historical dates even when supplied by an old caller (3.463816ms)
+✔ A. cero terminados → null (la interfaz informa «No hay tickets terminados») (3.375417ms)
+✔ B. algunos terminados → exportación exacta con sus columnas (10.569311ms)
+✔ C/D. más de 1.000 registros y terminados fuera de la primera página: ninguno se omite (2.206876ms)
+✔ E. varias páginas de terminados (2.500): sin duplicados ni pérdidas (7.892366ms)
+✔ E bis. si el servidor recorta la página por debajo de lo pedido, se sigue pidiendo hasta el total (4.167661ms)
+✔ F. error en la segunda página → ExportError, sin filas parciales (1.910611ms)
+✔ F bis. el total cambia entre páginas → error explícito, nunca CSV mezclado (0.965207ms)
+✔ G. null en Cycle/Lead y fechas desconocidas permanecen vacíos con su motivo (0.497733ms)
+✔ H. orden estable y determinista: request_id ascendente en cada página y offsets contiguos (4.149798ms)
+✔ H bis. sin ORDER BY la paginación por offset duplicaría o perdería filas (control del simulador) (5.883251ms)
+✔ proyectos por lotes acotados: nunca una consulta sujeta al límite de filas (8.832466ms)
+✔ integración: 3.201 terminados y proyectos completos, cuatro páginas y 33 lotes (512.816191ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 691.941419

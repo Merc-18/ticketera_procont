@@ -38,10 +38,10 @@ const PRIORITY_ORDER: Record<string, number> = { urgent: 0, high: 1, medium: 2, 
 
 function exportTableCSV(sorted: Array<{ project: ProjectWithRelations; flow: ProjectFlow }>, procontCodeId: string | null | undefined, names: (p: ProjectWithRelations) => ReturnType<typeof ticketHierarchy>) {
   const PRIORITY_ES: Record<string, string> = { urgent: 'Urgente', high: 'Alta', medium: 'Media', low: 'Baja' }
-  const headers = ['Ticket', 'Producto', 'Subproducto', 'Portafolio', 'Proyecto', 'Prioridad', 'Área', 'Fase', 'Posición de fase', 'Checklist', 'Bloqueado', 'Antigüedad', 'Creado en tablero (Lima)']
+  const headers = ['Ticket', 'Producto', 'Portafolio', 'Proyecto', 'Prioridad', 'Área', 'Fase', 'Posición de fase', 'Checklist', 'Bloqueado', 'Antigüedad', 'Creado en tablero (Lima)']
   const rows = sorted.map(({ project, flow }) => [
     project.title,
-    names(project).product, names(project).subproduct, names(project).portfolio, names(project).project,
+    names(project).product, names(project).portfolio, names(project).project,
     PRIORITY_ES[project.priority] ?? project.priority,
     project.requests?.studio_code_id === procontCodeId && procontCodeId ? project.requests?.requester_area ?? '' : '',
     PHASE_LABELS[flow.current_phase] ?? flow.current_phase,
@@ -174,7 +174,7 @@ export default function TableView({ projects, boardType, onProjectClick, loading
                   className="hover:bg-brand-50 cursor-pointer transition-colors"
                 >
                   {/* Título (franja del color personal del responsable, si lo eligió) */}
-                  {/* Misma jerarquía que la tarjeta Kanban: Portafolio → Proyecto → Título, y el número como metadato. */}
+                  {/* Product/project hierarchy; portfolio remains separate administrative metadata. */}
                   <td className={`table-title-cell px-4 py-3 ${owner ? `has-owner ${owner}` : ''}`}>
                     <TicketHierarchy ticket={project} products={products} className="table-hierarchy" />
                     <div className="flex items-start gap-2 mt-1">
@@ -182,6 +182,7 @@ export default function TableView({ projects, boardType, onProjectClick, loading
                       <span className="font-medium text-gray-900 break-words" title={project.title}>{project.title}</span>
                     </div>
                     <span className="card-number table-number">{project.project_number ?? 'Interno'}</span>
+                    {project.portfolio_id && <p className="text-xs text-gray-600 table-portfolio">Portafolio: {ticketHierarchy(project, products, portfolios).portfolio}</p>}
                   </td>
 
                   {/* Prioridad */}

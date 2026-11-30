@@ -74,7 +74,7 @@ test('B. algunos terminados → exportación exacta con sus columnas', async () 
   assert.deepEqual(result.headers, COMPLETED_HEADERS)
   assert.equal(result.rows.length, 3)
   const first = result.rows.find(r => r[0] === 'REQ26-0100')
-  assert.deepEqual(first, ['REQ26-0100', 'Proyecto simulado', 'Área', 'Alta', 'Desarrollo', '2026-11-03', '2026-11-06', '3.0', '5.0', 'Completa', 'Sin producto', 'Sin subproducto', 'Sin portafolio', 'Sin proyecto específico', 'Antigüedad no disponible'])
+  assert.deepEqual(first, ['REQ26-0100', 'Proyecto simulado', 'Área', 'Alta', 'Desarrollo', '2026-11-03', '2026-11-06', '3.0', '5.0', 'Completa', '', 'Sin portafolio', '', 'Antigüedad no disponible'])
 })
 
 test('C/D. más de 1.000 registros y terminados fuera de la primera página: ninguno se omite', async () => {
