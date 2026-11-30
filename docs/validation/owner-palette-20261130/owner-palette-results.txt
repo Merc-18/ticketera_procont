@@ -1,0 +1,13 @@
+Browserslist: browsers data (caniuse-lite) is 9 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✔ [after light] Selector, Kanban real y banco de diez tarjetas (2036.454726ms)
+✔ [after dark] Selector, Kanban real y banco de diez tarjetas (1098.464175ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3493.698393

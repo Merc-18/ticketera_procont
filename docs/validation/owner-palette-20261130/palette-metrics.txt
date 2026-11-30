@@ -1,0 +1,75 @@
+== ACTUAL (10 ofrecidos)
+ claro: ΔE00 color min 8.3 (ambar/ambar-bronce), 3 menores: 8.3 ambar/ambar-bronce, 9.8 dorado/dorado-claro, 11.9 celeste-oscuro/pizarra-acero, 12.3 azul/grafito
+   tinte min 0.83 (grafito/pizarra-acero)  pares tinte<1.5: 6
+   azul           #1e3a8a hue/chroma (293, 52) franja vs sup 10.36  tinta #ffffff 10.36
+   celeste        #60a5fa hue/chroma (274, 49) franja vs sup 2.54  tinta #0f172a 7.02
+   dorado         #eebb31 hue/chroma (85, 71) franja vs sup 1.78  tinta #0f172a 10.02
+   ambar          #a16207 hue/chroma (70, 57) franja vs sup 4.92  tinta #ffffff 4.92
+   grafito        #374151 hue/chroma (271, 11) franja vs sup 10.31  tinta #ffffff 10.31
+   pizarra        #94a3b8 hue/chroma (267, 13) franja vs sup 2.56  tinta #0f172a 6.96
+   dorado-claro   #e2c77f hue/chroma (90, 39) franja vs sup 1.65  tinta #0f172a 10.80
+   ambar-bronce   #8e6a3a hue/chroma (75, 33) franja vs sup 4.91  tinta #ffffff 4.91
+   celeste-oscuro #28628f hue/chroma (264, 30) franja vs sup 6.49  tinta #ffffff 6.49
+   pizarra-acero  #63778b hue/chroma (260, 14) franja vs sup 4.62  tinta #ffffff 4.62
+ oscuro: ΔE00 color min 8.1 (azul/celeste-oscuro), 3 menores: 8.1 azul/celeste-oscuro, 11.0 celeste-oscuro/pizarra-acero, 11.6 ambar/ambar-bronce, 11.9 celeste/pizarra-acero
+   tinte min 1.10 (grafito/pizarra-acero)  pares tinte<1.5: 4
+   azul           #3b82f6 hue/chroma (285, 67) franja vs sup 4.34  tinta #0f172a 4.85
+   celeste        #93c5fd hue/chroma (266, 33) franja vs sup 8.85  tinta #0f172a 9.90
+   dorado         #eebb31 hue/chroma (85, 71) franja vs sup 8.96  tinta #0f172a 10.02
+   ambar          #ca8a04 hue/chroma (77, 69) franja vs sup 5.43  tinta #0f172a 6.08
+   grafito        #cbd5e1 hue/chroma (262, 7) franja vs sup 10.75  tinta #0f172a 12.02
+   pizarra        #64748b hue/chroma (269, 15) franja vs sup 3.35  tinta #ffffff 4.76
+   dorado-claro   #eed896 hue/chroma (93, 35) franja vs sup 11.33  tinta #0f172a 12.67
+   ambar-bronce   #bd9867 hue/chroma (77, 32) franja vs sup 5.97  tinta #0f172a 6.67
+   celeste-oscuro #5895c5 hue/chroma (259, 31) franja vs sup 4.96  tinta #0f172a 5.54
+   pizarra-acero  #91a6bb hue/chroma (259, 13) franja vs sup 6.37  tinta #0f172a 7.12
+== PROPUESTA BASE
+ claro: ΔE00 color min 6.5 (Índigo/Violeta), 3 menores: 6.5 Índigo/Violeta, 12.2 Violeta/Púrpura, 12.2 Petróleo/Grafito, 12.4 Azul Procont/Grafito
+   tinte min 1.19 (Celeste/Cian)  pares tinte<1.5: 2
+   Azul Procont   #1e3a8a hue/chroma (293, 52) franja vs sup 10.36  tinta #ffffff 10.36
+   Celeste        #38bdf8 hue/chroma (248, 42) franja vs sup 2.14  tinta #0f172a 8.33
+   Cian           #0891b2 hue/chroma (233, 33) franja vs sup 3.68  tinta #ffffff 3.68
+   Petróleo       #155e75 hue/chroma (236, 23) franja vs sup 7.27  tinta #ffffff 7.27
+   Índigo         #4f46e5 hue/chroma (303, 94) franja vs sup 6.29  tinta #ffffff 6.29
+   Violeta        #7c3aed hue/chroma (309, 102) franja vs sup 5.70  tinta #ffffff 5.70
+   Púrpura        #a21caf hue/chroma (325, 83) franja vs sup 6.32  tinta #ffffff 6.32
+   Fucsia         #db2777 hue/chroma (0, 71) franja vs sup 4.60  tinta #ffffff 4.60
+   Grafito        #475569 hue/chroma (269, 13) franja vs sup 7.58  tinta #ffffff 7.58
+   Pizarra        #94a3b8 hue/chroma (267, 13) franja vs sup 2.56  tinta #0f172a 6.96
+ oscuro: ΔE00 color min 7.9 (Índigo/Violeta), 3 menores: 7.9 Índigo/Violeta, 9.1 Celeste/Cian, 9.8 Azul Procont/Índigo, 15.0 Azul Procont/Pizarra
+   tinte min 1.35 (Índigo/Violeta)  pares tinte<1.5: 1
+   Azul Procont   #3b82f6 hue/chroma (285, 67) franja vs sup 4.34  tinta #0f172a 4.85
+   Celeste        #7dd3fc hue/chroma (242, 32) franja vs sup 9.58  tinta #0f172a 10.71
+   Cian           #22d3ee hue/chroma (218, 41) franja vs sup 8.83  tinta #0f172a 9.88
+   Petróleo       #2a8ba8 hue/chroma (233, 29) franja vs sup 4.07  tinta #0f172a 4.55
+   Índigo         #818cf8 hue/chroma (294, 60) franja vs sup 5.35  tinta #0f172a 5.98
+   Violeta        #a78bfa hue/chroma (304, 62) franja vs sup 5.87  tinta #0f172a 6.56
+   Púrpura        #d946ef hue/chroma (324, 96) franja vs sup 4.62  tinta #0f172a 5.16
+   Fucsia         #f472b6 hue/chroma (348, 58) franja vs sup 6.03  tinta #0f172a 6.74
+   Grafito        #cbd5e1 hue/chroma (262, 7) franja vs sup 10.75  tinta #0f172a 12.02
+   Pizarra        #64748b hue/chroma (269, 15) franja vs sup 3.35  tinta #ffffff 4.76
+== FINAL (publicada)
+ claro: ΔE00 color min 12.2 (Azul petróleo/Grafito), 3 menores: 12.2 Azul petróleo/Grafito, 12.4 Azul Procont/Grafito, 14.7 Azul Procont/Índigo, 15.1 Celeste/Cian
+   tinte min 1.19 (Celeste/Cian)  pares tinte<1.5: 3
+   Azul Procont   #1e3a8a hue/chroma (293, 52) franja vs sup 10.36  tinta #ffffff 10.36
+   Celeste        #38bdf8 hue/chroma (248, 42) franja vs sup 2.14  tinta #0f172a 8.33
+   Cian           #0891b2 hue/chroma (233, 33) franja vs sup 3.68  tinta #0f172a 4.85
+   Azul petróleo  #155e75 hue/chroma (236, 23) franja vs sup 7.27  tinta #ffffff 7.27
+   Índigo         #4f46e5 hue/chroma (303, 94) franja vs sup 6.29  tinta #ffffff 6.29
+   Violeta        #9b6bf2 hue/chroma (308, 78) franja vs sup 3.63  tinta #0f172a 4.91
+   Púrpura        #a21caf hue/chroma (325, 83) franja vs sup 6.32  tinta #ffffff 6.32
+   Fucsia         #db2777 hue/chroma (0, 71) franja vs sup 4.60  tinta #ffffff 4.60
+   Grafito        #475569 hue/chroma (269, 13) franja vs sup 7.58  tinta #ffffff 7.58
+   Pizarra        #94a3b8 hue/chroma (267, 13) franja vs sup 2.56  tinta #0f172a 6.96
+ oscuro: ΔE00 color min 13.1 (Violeta/Púrpura), 3 menores: 13.1 Violeta/Púrpura, 13.1 Púrpura/Fucsia, 14.1 Azul Procont/Celeste, 14.1 Índigo/Pizarra
+   tinte min 1.85 (Púrpura/Fucsia)  pares tinte<1.5: 0
+   Azul Procont   #4f8df7 hue/chroma (283, 61) franja vs sup 4.93  tinta #0f172a 5.51
+   Celeste        #74bdf9 hue/chroma (260, 37) franja vs sup 7.90  tinta #0f172a 8.83
+   Cian           #22d3ee hue/chroma (218, 41) franja vs sup 8.83  tinta #0f172a 9.88
+   Azul petróleo  #2a8ba8 hue/chroma (233, 29) franja vs sup 4.07  tinta #0f172a 4.55
+   Índigo         #6b5cf0 hue/chroma (302, 86) franja vs sup 3.36  tinta #ffffff 4.76
+   Violeta        #b69cfb hue/chroma (304, 53) franja vs sup 6.95  tinta #0f172a 7.77
+   Púrpura        #e879f9 hue/chroma (323, 76) franja vs sup 6.49  tinta #0f172a 7.25
+   Fucsia         #f472b6 hue/chroma (348, 58) franja vs sup 6.03  tinta #0f172a 6.74
+   Grafito        #cbd5e1 hue/chroma (262, 7) franja vs sup 10.75  tinta #0f172a 12.02
+   Pizarra        #64748b hue/chroma (269, 15) franja vs sup 3.35  tinta #ffffff 4.76

@@ -136,12 +136,12 @@ for (const theme of ['light', 'dark']) {
     await page.getByRole('button', { name: 'Mi color de tarjeta' }).click()
     const panel = page.getByRole('dialog', { name: 'Mi color de tarjeta' })
     const originalPalette = theme === 'light'
-      ? { azul: 'rgb(30, 58, 138)', celeste: 'rgb(96, 165, 250)', dorado: 'rgb(238, 187, 49)', ambar: 'rgb(161, 98, 7)', grafito: 'rgb(55, 65, 81)', pizarra: 'rgb(148, 163, 184)' }
-      : { azul: 'rgb(59, 130, 246)', celeste: 'rgb(147, 197, 253)', dorado: 'rgb(238, 187, 49)', ambar: 'rgb(202, 138, 4)', grafito: 'rgb(203, 213, 225)', pizarra: 'rgb(100, 116, 139)' }
+      ? { azul: 'rgb(30, 58, 138)', celeste: 'rgb(56, 189, 248)', dorado: 'rgb(79, 70, 229)', ambar: 'rgb(162, 28, 175)', grafito: 'rgb(71, 85, 105)', pizarra: 'rgb(148, 163, 184)' }
+      : { azul: 'rgb(79, 141, 247)', celeste: 'rgb(116, 189, 249)', dorado: 'rgb(107, 92, 240)', ambar: 'rgb(232, 121, 249)', grafito: 'rgb(203, 213, 225)', pizarra: 'rgb(100, 116, 139)' }
     for (const [id, color] of Object.entries(originalPalette)) {
-      assert.equal(await panel.locator(`.owner-swatch.owner-${id}`).first().evaluate(el => getComputedStyle(el).backgroundColor), color, `${theme}: color aprobado original ${id}`)
+      assert.equal(await panel.locator(`.owner-swatch.owner-${id}`).first().evaluate(el => getComputedStyle(el).backgroundColor), color, `${theme}: color de la paleta 30/11 para el identificador ${id}`)
     }
-    await panel.getByRole('radio', { name: 'Ámbar', exact: true }).click()
+    await panel.getByRole('radio', { name: 'Púrpura', exact: true }).click()
     await new Promise(resolve => setTimeout(resolve, 500))
     assert.equal(await panel.locator('.owner-preview.owner-ambar').count(), 1, 'vista previa')
     const card = page.locator('.project-card.has-owner').first()
@@ -165,7 +165,7 @@ for (const theme of ['light', 'dark']) {
     await picker.click()
     const dialog = otherPage.getByRole('dialog', { name: 'Mi color de tarjeta' })
     await dialog.waitFor()
-    const assigned = dialog.getByRole('radio', { name: /^Ámbar \(asignado/ })
+    const assigned = dialog.getByRole('radio', { name: /^Púrpura \(asignado/ })
     assert.equal(await assigned.isDisabled(), true, 'el resto del equipo ve el color compartido como no disponible')
     await otherPage.context().close()
     await page.context().close()

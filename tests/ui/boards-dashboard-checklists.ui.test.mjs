@@ -85,10 +85,10 @@ for (const theme of ['light', 'dark']) {
     // Espera a que llegue la asignación compartida (internal_card_colors) antes de comprobarla.
     await page.waitForFunction(() => [...document.querySelectorAll('#owner-color-panel input[type=radio]')].some(r => r.checked))
     assert.equal(await panel.getByRole('radio', { name: 'Azul Procont', exact: true }).isChecked(), true, 'conserva su color (azul)')
-    assert.equal(await panel.getByRole('radio', { name: /^Dorado \(asignado/ }).isDisabled(), true, 'el de otro miembro no se ofrece')
+    assert.equal(await panel.getByRole('radio', { name: /^Índigo \(asignado/ }).isDisabled(), true, 'el de otro miembro no se ofrece')
     for (const retired of ['Azul claro', 'Grafito humo', 'Pizarra oscuro']) assert.equal(await panel.getByRole('radio', { name: retired, exact: true }).count(), 0, `${retired} retirado`)
     await shot(page, `${STAGE}-mi-color-10-${theme}.png`, { theme, view: 'owner-picker' })
-    await panel.getByRole('radio', { name: 'Ámbar bronce', exact: true }).click()
+    await panel.getByRole('radio', { name: 'Fucsia', exact: true }).click()
     await page.locator('.project-card.owner-ambar-bronce').first().waitFor()
     const ring = await css(page.locator('.project-card.owner-ambar-bronce .owner-ring').first(), 'outline-color')
     await page.keyboard.press('Escape')

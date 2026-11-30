@@ -417,17 +417,17 @@ html[data-theme-switching] *, html[data-theme-switching] *::before, html[data-th
 
 /* Color personal del responsable: paleta oficial y derivados (sin violeta, rojo ni verde). */
 .owner-azul { --owner: #1e3a8a; } .owner-azul-claro { --owner: #3e6992; } .owner-azul-oscuro { --owner: #0e2b49; } .owner-azul-acero { --owner: #52718f; }
-.owner-celeste { --owner: #60a5fa; } .owner-celeste-claro { --owner: #83b7df; } .owner-celeste-oscuro { --owner: #28628f; } .owner-celeste-acero { --owner: #5c829f; }
-.owner-dorado { --owner: #eebb31; } .owner-dorado-claro { --owner: #e2c77f; } .owner-dorado-oscuro { --owner: #a47b24; } .owner-dorado-ocre { --owner: #b69a5b; }
-.owner-ambar { --owner: #a16207; } .owner-ambar-claro { --owner: #c48937; } .owner-ambar-oscuro { --owner: #70430a; } .owner-ambar-bronce { --owner: #8e6a3a; }
-.owner-grafito { --owner: #374151; } .owner-grafito-claro { --owner: #667080; } .owner-grafito-oscuro { --owner: #202833; } .owner-grafito-humo { --owner: #59616c; }
-.owner-pizarra { --owner: #94a3b8; } .owner-pizarra-claro { --owner: #aab8c8; } .owner-pizarra-oscuro { --owner: #4b6077; } .owner-pizarra-acero { --owner: #63778b; }
-:root[data-theme="dark"] .owner-azul { --owner: #3b82f6; } :root[data-theme="dark"] .owner-azul-claro { --owner: #85b2d7; } :root[data-theme="dark"] .owner-azul-oscuro { --owner: #47749c; } :root[data-theme="dark"] .owner-azul-acero { --owner: #7899b6; }
-:root[data-theme="dark"] .owner-celeste { --owner: #93c5fd; } :root[data-theme="dark"] .owner-celeste-claro { --owner: #a7d0ee; } :root[data-theme="dark"] .owner-celeste-oscuro { --owner: #5895c5; } :root[data-theme="dark"] .owner-celeste-acero { --owner: #83a9c4; }
-:root[data-theme="dark"] .owner-dorado { --owner: #eebb31; } :root[data-theme="dark"] .owner-dorado-claro { --owner: #eed896; } :root[data-theme="dark"] .owner-dorado-oscuro { --owner: #c59b43; } :root[data-theme="dark"] .owner-dorado-ocre { --owner: #cbb275; }
-:root[data-theme="dark"] .owner-ambar { --owner: #ca8a04; } :root[data-theme="dark"] .owner-ambar-claro { --owner: #d6a65f; } :root[data-theme="dark"] .owner-ambar-oscuro { --owner: #a87939; } :root[data-theme="dark"] .owner-ambar-bronce { --owner: #bd9867; }
+.owner-celeste { --owner: #38bdf8; } .owner-celeste-claro { --owner: #83b7df; } .owner-celeste-oscuro { --owner: #0891b2; } .owner-celeste-acero { --owner: #5c829f; }
+.owner-dorado { --owner: #4f46e5; } .owner-dorado-claro { --owner: #9b6bf2; } .owner-dorado-oscuro { --owner: #a47b24; } .owner-dorado-ocre { --owner: #b69a5b; }
+.owner-ambar { --owner: #a21caf; } .owner-ambar-claro { --owner: #c48937; } .owner-ambar-oscuro { --owner: #70430a; } .owner-ambar-bronce { --owner: #db2777; }
+.owner-grafito { --owner: #475569; } .owner-grafito-claro { --owner: #667080; } .owner-grafito-oscuro { --owner: #202833; } .owner-grafito-humo { --owner: #59616c; }
+.owner-pizarra { --owner: #94a3b8; } .owner-pizarra-claro { --owner: #aab8c8; } .owner-pizarra-oscuro { --owner: #4b6077; } .owner-pizarra-acero { --owner: #155e75; }
+:root[data-theme="dark"] .owner-azul { --owner: #4f8df7; } :root[data-theme="dark"] .owner-azul-claro { --owner: #85b2d7; } :root[data-theme="dark"] .owner-azul-oscuro { --owner: #47749c; } :root[data-theme="dark"] .owner-azul-acero { --owner: #7899b6; }
+:root[data-theme="dark"] .owner-celeste { --owner: #74bdf9; } :root[data-theme="dark"] .owner-celeste-claro { --owner: #a7d0ee; } :root[data-theme="dark"] .owner-celeste-oscuro { --owner: #22d3ee; } :root[data-theme="dark"] .owner-celeste-acero { --owner: #83a9c4; }
+:root[data-theme="dark"] .owner-dorado { --owner: #6b5cf0; } :root[data-theme="dark"] .owner-dorado-claro { --owner: #b69cfb; } :root[data-theme="dark"] .owner-dorado-oscuro { --owner: #c59b43; } :root[data-theme="dark"] .owner-dorado-ocre { --owner: #cbb275; }
+:root[data-theme="dark"] .owner-ambar { --owner: #e879f9; } :root[data-theme="dark"] .owner-ambar-claro { --owner: #d6a65f; } :root[data-theme="dark"] .owner-ambar-oscuro { --owner: #a87939; } :root[data-theme="dark"] .owner-ambar-bronce { --owner: #f472b6; }
 :root[data-theme="dark"] .owner-grafito { --owner: #cbd5e1; } :root[data-theme="dark"] .owner-grafito-claro { --owner: #c1cad4; } :root[data-theme="dark"] .owner-grafito-oscuro { --owner: #7e8b9b; } :root[data-theme="dark"] .owner-grafito-humo { --owner: #adb7c3; }
-:root[data-theme="dark"] .owner-pizarra { --owner: #64748b; } :root[data-theme="dark"] .owner-pizarra-claro { --owner: #b8c8da; } :root[data-theme="dark"] .owner-pizarra-oscuro { --owner: #7188a2; } :root[data-theme="dark"] .owner-pizarra-acero { --owner: #91a6bb; }
+:root[data-theme="dark"] .owner-pizarra { --owner: #64748b; } :root[data-theme="dark"] .owner-pizarra-claro { --owner: #b8c8da; } :root[data-theme="dark"] .owner-pizarra-oscuro { --owner: #7188a2; } :root[data-theme="dark"] .owner-pizarra-acero { --owner: #2a8ba8; }
 .project-card.has-owner { box-shadow: inset 4px 0 0 var(--owner), inset 5px 0 0 var(--p-ink); padding-left: 20px; }
 :root[data-theme="dark"] .board-column .project-card.has-owner { box-shadow: inset 4px 0 0 var(--owner), inset 5px 0 0 var(--p-ink), inset 0 1px 0 rgb(255 255 255 / .05); }
 .owner-ring { outline: 2px solid var(--owner); outline-offset: 2px; box-shadow: 0 0 0 1px var(--p-surface), 0 0 0 2px var(--p-ink); }
@@ -715,9 +715,9 @@ main p.attachment-error, .attachment-error { font-size: 14px; color: var(--dange
 .owner-azul-acero { --owner-ink: #ffffff; }
 .owner-celeste { --owner-ink: #0f172a; }
 .owner-celeste-claro { --owner-ink: #0f172a; }
-.owner-celeste-oscuro { --owner-ink: #ffffff; }
+.owner-celeste-oscuro { --owner-ink: #0f172a; }
 .owner-celeste-acero { --owner-ink: #0f172a; }
-.owner-dorado { --owner-ink: #0f172a; }
+.owner-dorado { --owner-ink: #ffffff; }
 .owner-dorado-claro { --owner-ink: #0f172a; }
 .owner-dorado-oscuro { --owner-ink: #0f172a; }
 .owner-dorado-ocre { --owner-ink: #0f172a; }
@@ -741,7 +741,7 @@ main p.attachment-error, .attachment-error { font-size: 14px; color: var(--dange
 :root[data-theme="dark"] .owner-celeste-claro { --owner-ink: #0f172a; }
 :root[data-theme="dark"] .owner-celeste-oscuro { --owner-ink: #0f172a; }
 :root[data-theme="dark"] .owner-celeste-acero { --owner-ink: #0f172a; }
-:root[data-theme="dark"] .owner-dorado { --owner-ink: #0f172a; }
+:root[data-theme="dark"] .owner-dorado { --owner-ink: #ffffff; }
 :root[data-theme="dark"] .owner-dorado-claro { --owner-ink: #0f172a; }
 :root[data-theme="dark"] .owner-dorado-oscuro { --owner-ink: #0f172a; }
 :root[data-theme="dark"] .owner-dorado-ocre { --owner-ink: #0f172a; }
