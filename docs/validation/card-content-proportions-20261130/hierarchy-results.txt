@@ -1,0 +1,15 @@
+✔ Lima midnight, not UTC midnight, changes the calendar day (10.769843ms)
+✔ Board creation age ignores the request date, phase, assignee and last update (0.286704ms)
+✔ Unknown dates are explicit and future data never produce negative ages (0.437748ms)
+✔ Hierarchy uses the catalog pair and the operational project pair independently (0.763388ms)
+✔ Missing references remain explicit; requester text never supplies product/project names (0.158283ms)
+✔ Compact hierarchy uses only resolved names; missing, stale and unrelated references are absent (0.2342ms)
+✔ New tickets and approvals omit historical dates even when supplied by an old caller (3.193334ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 95.918564

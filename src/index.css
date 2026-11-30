@@ -567,15 +567,12 @@ html[data-theme-switching] *, html[data-theme-switching] *::before, html[data-th
 .card-owner-name { font-size: 13px; color: var(--p-ink-2); max-width: 88px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .card-unassigned { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--p-muted); }
 .card-avatar-empty { width: 24px; height: 24px; border-radius: 50%; border: 1px dashed var(--field-line); }
-.project-card .assign-toggle { width: 44px; height: 44px; min-height: 44px; margin: -6px -8px -6px 0; display: grid; place-items: center; border-radius: 50%; color: var(--p-muted); background: transparent; }
-.project-card .assign-menu { bottom: 52px; min-width: 220px; transform-origin: bottom right; }
 .is-dragging .project-card { box-shadow: 0 12px 28px rgb(15 23 42 / .18), 0 2px 6px rgb(15 23 42 / .08); border-color: var(--field-line); }
 :root[data-theme="dark"] .is-dragging .project-card { box-shadow: 0 12px 28px rgb(0 0 0 / .55); }
 @media (hover: hover) and (pointer: fine) {
   .project-card:not(.owner-preview):hover { transform: translateY(-1px); border-color: color-mix(in srgb, var(--field-line) 55%, var(--line)); transition-duration: 150ms;
     --card-shadow: 0 4px 12px rgb(15 23 42 / .08), 0 1px 2px rgb(15 23 42 / .06); }
   :root[data-theme="dark"] .project-card:not(.owner-preview):hover { --card-shadow: inset 0 1px 0 rgb(255 255 255 / .06), 0 6px 16px rgb(0 0 0 / .45); border-color: #3b465c; }
-  .project-card .assign-toggle:hover { background: var(--p-tint-weak); color: var(--p-action); }
 }
 @media (prefers-reduced-motion: reduce) { .project-card:not(.owner-preview):hover { transform: none; } }
 @media (max-width: 767px) { .board-column { width: min(300px, calc(100vw - 64px)); } }
@@ -978,9 +975,6 @@ html:not([data-input=keyboard]) .dashboard-export-menu { transition: opacity 150
 .project-card .card-owner { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; justify-content: normal; }
 .project-card .card-avatars { display: grid; gap: 6px; min-width: 0; }
 .card-assignee { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.project-card .assign-toggle { margin: 0; }
-.project-card .assign-menu { min-width: min(220px, 65vw); max-width: min(240px, 70vw); }
-.project-card .assign-menu button { white-space: normal; overflow-wrap: anywhere; }
 .table-title-cell { min-width: 300px; max-width: 380px; }
 .detail-hierarchy { max-width: 100%; }
 .detail-hierarchy .hierarchy-item { grid-template-columns: 90px minmax(0, 1fr); }
@@ -992,7 +986,7 @@ html:not([data-input=keyboard]) .dashboard-export-menu { transition: opacity 150
 .board-filter-group .toolbar-select { width: 100%; min-width: 0; max-width: 100%; }
 
 /* Tarjeta compacta: Producto · Subproducto / Proyecto. Portafolio permanece en el detalle. */
-.project-card { padding: 10px 12px; gap: 5px; min-height: 0; }
+.project-card { padding: 10px 12px; gap: 4px; min-height: 0; }
 .project-card.has-owner, :root[data-theme="dark"] .board-column .project-card.has-owner { padding-left: 14px; }
 .project-card .card-title-row { display: flex; align-items: flex-start; gap: 4px; min-width: 0; }
 .project-card .card-title { display: flex; align-items: flex-start; gap: 5px; flex: 1; min-width: 0; font-size: 15px; line-height: 21px; font-weight: 650; }
@@ -1000,26 +994,28 @@ html:not([data-input=keyboard]) .dashboard-export-menu { transition: opacity 150
 .project-card .card-blocked { display: inline-flex; flex-shrink: 0; padding: 2px 0; margin: 0; background: none; }
 .project-card .card-blocked svg { margin: 0; }
 .card-hierarchy.card-hierarchy-compact { display: grid; gap: 2px; padding: 0; margin: 0; min-width: 0; }
-.card-hierarchy-compact .card-product-line, .card-hierarchy-compact .card-project-line { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; line-height: 20px; color: var(--p-ink-2); }
-.card-hierarchy-compact .card-product-line { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 3px; }
+.card-hierarchy-compact .card-product-line, .card-hierarchy-compact .card-project-line { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; line-height: 18px; color: var(--p-ink-2); }
+.card-hierarchy-compact .card-product-line { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; }
+.card-hierarchy-compact .card-product-line.has-product-pair { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
 .card-hierarchy-compact .card-tag-product, .card-hierarchy-compact .card-tag-subproduct { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .card-hierarchy-compact .card-tag-product, .card-hierarchy-compact .card-tag-subproduct, .card-hierarchy-compact .card-tag-project { background: none; border: 0; padding: 0; }
 .project-card .card-status-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
 .project-card .card-status-row .ticket-age { font-size: 12px; white-space: nowrap; }
 .project-card .card-priority { font-size: 12px; line-height: 20px; padding: 0 5px; flex-shrink: 0; }
-.project-card .project-card-footer { display: flex; flex-wrap: nowrap; align-items: center; gap: 4px 8px; min-height: 44px; margin: 0; padding-top: 4px; }
+.project-card .project-card-footer { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; min-height: 0; margin: 0; padding-top: 5px; }
 .project-card .card-progress { display: grid; grid-template-columns: 30px auto; align-items: center; flex: 0 0 auto; gap: 5px; width: auto; min-width: 0; }
 .project-card .card-progress-track { width: 30px; min-width: 0; height: 4px; }
 .project-card .card-progress-label { min-width: 0; font-size: 12px; }
-.project-card .card-owner { display: flex; flex: 1 1 auto; justify-content: flex-end; gap: 6px; }
+.project-card .card-owner { display: flex; margin-left: auto; justify-content: flex-end; gap: 6px; }
 .project-card .card-assignee { gap: 5px; }
 .project-card .card-owner-name { max-width: none; min-width: 0; font-size: 13px; line-height: 20px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .project-card .card-avatars { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.project-card .card-avatar { width: 24px; height: 24px; }
 .project-card .card-unassigned { min-width: 0; gap: 5px; }
 .project-card .card-unassigned > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .project-card .card-avatar-empty { flex-shrink: 0; }
-.project-card .assign-toggle { flex-shrink: 0; width: 44px; height: 44px; min-height: 44px; margin: 0; color: var(--p-meta); }
 .project-card:focus-visible { outline: 2px solid var(--p-action); outline-offset: 2px; }
+.project-list-card { align-self: start; }
 
 /* Bulk controls stay usable above the fixed action bar, including the last priority option. */
 .bulk-action-bar .prio-select-list { max-height: min(280px, 55vh); overflow-y: auto; }

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {limaDate,ticketAgeDays,ticketAgeLabel,averageTicketAge} from '../src/lib/ticket-age.ts'
-import {ticketHierarchy,productPairError} from '../src/lib/ticket-hierarchy.ts'
+import {ticketHierarchy,ticketHierarchyValues,productPairError} from '../src/lib/ticket-hierarchy.ts'
 import {createOperations} from '../src/lib/operations.ts'
 import {createRpcAttempt} from '../src/lib/rpc-attempt.ts'
 
@@ -32,6 +32,17 @@ test('Hierarchy uses the catalog pair and the operational project pair independe
 test('Missing references remain explicit; requester text never supplies product/project names',()=>{
  const empty=ticketHierarchy({},catalog,portfolios);assert.deepEqual(empty,{product:'Sin producto',subproduct:'Sin subproducto',portfolio:'Sin portafolio',project:'Sin proyecto específico'});
  const stale=ticketHierarchy({requests:{system_id:'missing'},portfolio_id:'missing'},catalog,portfolios);assert.equal(stale.product,'Producto no disponible');assert.equal(stale.portfolio,'Portafolio no disponible');
+});
+test('Compact hierarchy uses only resolved names; missing, stale and unrelated references are absent',()=>{
+ const full={requests:{system_id:'s',subsystem_id:'sub'},portfolio_id:'p',initiative_id:'i'};
+ assert.deepEqual(ticketHierarchyValues(full,catalog,portfolios),{product:catalog.systems[0].name,subproduct:catalog.subsystems[0].name,portfolio:'Portafolio elegido',project:'Proyecto operativo compartido'});
+ assert.deepEqual(ticketHierarchyValues({},catalog,portfolios),{product:null,subproduct:null,portfolio:null,project:null});
+ assert.equal(ticketHierarchyValues({...full,requests:{system_id:'s'}},catalog,portfolios).subproduct,null);
+ assert.equal(ticketHierarchyValues({...full,requests:{system_id:'missing',subsystem_id:'sub'}},catalog,portfolios).product,null);
+ assert.equal(ticketHierarchyValues({...full,requests:{system_id:'s',subsystem_id:'foreign'},initiative_id:'x'},catalog,portfolios).subproduct,null);
+ assert.equal(ticketHierarchyValues({...full,initiative_id:'x'},catalog,portfolios).project,null);
+ assert.equal(ticketHierarchyValues({...full,initiative_id:null},catalog,portfolios).project,null);
+ assert.equal(ticketHierarchyValues({...full,requests:[{system_id:'s',requested_subsystem_id:'sub'}]},catalog,portfolios).subproduct,catalog.subsystems[0].name);
 });
 test('New tickets and approvals omit historical dates even when supplied by an old caller',async()=>{
  const id='10000000-0000-4000-8000-000000000001',calls=[];

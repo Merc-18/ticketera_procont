@@ -145,7 +145,7 @@ test('Portafolio: ausente en tarjeta, filtros administrativos, Tabla y búsqueda
   const cards = await page.locator('.project-card').evaluateAll(els => els.map(el => ({ portfolio: el.querySelector('.card-tag-portfolio')?.textContent?.trim() ?? null, project: el.querySelector('.card-tag-project')?.textContent?.trim() ?? null })))
   assert.ok(cards.every(x => x.portfolio === null), 'el portafolio no se renderiza en tarjetas')
   assert.ok(cards.some(x => x.project === 'Beneficiarios finales'))
-  assert.ok(cards.some(x => x.project === 'Sin proyecto específico'))
+  assert.ok(cards.some(x => x.project === null), 'sin proyecto no se renderiza una línea de ausencia')
   const filter = page.locator('.board-toolbar label').filter({ hasText: /^Portafolio/ }).locator('select')
   await filter.selectOption(`i:${BENEF}`)
   assert.equal(await page.locator('.project-card').count(), 2)

@@ -38,7 +38,7 @@ const p=await open(theme,{width,height});const cards=p.locator('.project-card');
 if(STAGE!=='before'){
  const first=cards.nth(0),second=cards.nth(1),empty=cards.nth(2);
  for(const card of [first,second])for(const n of [system.name,subsystem.name,initiative.name])assert.ok((await card.innerText()).includes(n));
- assert.match(await first.innerText(),/3\/18/);assert.match(await second.innerText(),/3\/3/);assert.match(await empty.innerText(),/0\/0/);assert.match(await empty.innerText(),/Sin checklist/);assert.equal(await empty.getByRole('img',{name:'Sin responsable'}).count(),1);assert.match(await empty.innerText(),/Sin proyecto específico/);assert.equal(await first.locator('.card-tag-portfolio,.card-number,.card-area').count(),0);
+ assert.match(await first.innerText(),/3\/18/);assert.match(await second.innerText(),/3\/3/);assert.match(await empty.innerText(),/0\/0/);assert.match(await empty.innerText(),/Sin checklist/);assert.equal(await empty.locator('.card-owner,.card-avatar-empty,.card-project-line').count(),0);assert.equal(await first.locator('.card-tag-portfolio,.card-number,.card-area').count(),0);
  assert.match(await first.innerText(),/Bloqueado/);assert.match(await first.innerText(),/58d/);assert.match(await empty.innerText(),/Hoy/);
  assert.equal(await first.getByRole('img',{name:`Responsable: ${STAFF['developer@simulado.invalid'].full_name}`}).count(),1);assert.equal(await second.getByRole('img',{name:`Responsable: ${STAFF['admin@simulado.invalid'].full_name}`}).count(),1);
  assert.doesNotMatch(await p.locator('main').innerText(),/Vencido|Vence hoy|Vence en|Fecha objetivo|Fecha límite/);
