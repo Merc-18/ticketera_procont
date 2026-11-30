@@ -129,25 +129,22 @@ test('Catálogo QA de subproyectos conserva IDs y relación con cada producto', 
   await page.context().close()
 })
 
-test('Equipo › Portafolios: Gestión → Beneficiarios finales, tickets sin proyecto e independientes consultables', async () => {
+test('Equipo › Proyectos: lista plana sin portafolios, tickets asociados y «Tickets sin proyecto» consultables', async () => {
   const page = await open()
   await nav(page, 'Equipo').click()
-  await page.getByRole('tab', { name: 'Portafolios y proyectos' }).click()
-  await page.getByRole('button', { name: /Beneficiarios finales/ }).click()
+  await page.getByRole('tab', { name: 'Proyectos', exact: true }).click()
+  await page.getByRole('button', { name: /^Beneficiarios finales/ }).click()
   const benef = page.getByRole('list', { name: 'Tickets de Beneficiarios finales' })
   const expected = QA.projects.filter(p => p.initiative_id === BENEF && p.status !== 'deleted').length
   assert.equal(await benef.locator('li').count(), expected)
   await benef.getByText('QA-FICTICIO Quipu consulta de beneficiarios').waitFor()
-  const directCount = QA.projects.filter(p => p.portfolio_id === GESTION && !p.initiative_id && p.status !== 'deleted').length
-  if (directCount) {
-    await page.getByRole('list', { name: 'Proyectos de Gestión' }).getByRole('button', { name: /Sin proyecto específico/ }).click()
-    assert.equal(await page.getByRole('list', { name: /sin proyecto específico/ }).locator('li').count(), directCount)
-  }
-  const independent = QA.projects.filter(p => !p.portfolio_id && p.status !== 'deleted').length
-  await page.getByRole('button', { name: /Tickets independientes/ }).click()
-  assert.equal(await page.getByRole('list', { name: 'Tickets independientes' }).locator('li').count(), independent)
-  // Gestión: Editar/Desactivar y alta de proyecto solo para administradores.
-  await page.getByRole('button', { name: 'Nuevo proyecto en Gestión' }).waitFor()
+  // Sin proyecto = initiative_id nulo, con o sin portafolio técnico; ya no se agrupan por portafolio.
+  const withoutProject = QA.projects.filter(p => !p.initiative_id && p.status !== 'deleted').length
+  await page.getByRole('button', { name: /^Tickets sin proyecto/ }).click()
+  assert.equal(await page.getByRole('list', { name: 'Tickets sin proyecto' }).locator('li').count(), withoutProject)
+  assert.doesNotMatch(await page.locator('.projects-panel').innerText(), /portafolio|Gestión/i)
+  await page.getByRole('button', { name: 'Nuevo proyecto', exact: true }).waitFor()
+  assert.equal(await page.getByRole('button', { name: /Nuevo portafolio|Nuevo proyecto en/ }).count(), 0)
   assert.deepEqual(page.errors, [])
   await page.context().close()
 })
@@ -157,14 +154,14 @@ test('Permisos: developer y viewer consultan Equipo; viewer no ve pestañas ni a
   await nav(viewer, 'Dashboard').waitFor()
   assert.equal(await viewer.getByText('Lima GMT-5').count(), 0, 'viewer no longer sees the admin clock')
   await nav(viewer, 'Equipo').click()
-  await viewer.getByText('Carga de trabajo y portafolios del equipo', { exact: true }).waitFor()
-  assert.equal(await viewer.getByText('Gestión de usuarios y carga de trabajo del equipo', { exact: true }).count(), 0,
+  await viewer.getByText('Carga de trabajo y proyectos del equipo', { exact: true }).waitFor()
+  assert.equal(await viewer.getByText('Usuarios, carga de trabajo y proyectos del equipo', { exact: true }).count(), 0,
     'viewer sees the read-only Equipo description')
   const viewerTabs = (await viewer.getByRole('tab').allInnerTexts()).map(t => t.trim())
-  assert.deepEqual(viewerTabs, ['Carga de trabajo', 'Portafolios y proyectos'], `viewer: solo secciones de lectura (${viewerTabs})`)
-  await viewer.getByRole('tab', { name: 'Portafolios y proyectos' }).click()
+  assert.deepEqual(viewerTabs, ['Carga de trabajo', 'Proyectos'], `viewer: solo secciones de lectura (${viewerTabs})`)
+  await viewer.getByRole('tab', { name: 'Proyectos', exact: true }).click()
   await viewer.getByText('Solo lectura para tu rol.').waitFor()
-  assert.equal(await viewer.getByRole('button', { name: /Nuevo portafolio|Editar|Desactivar|Nuevo proyecto/ }).count(), 0, 'viewer: sin gestión')
+  assert.equal(await viewer.getByRole('button', { name: /Nuevo portafolio|Editar|Desactivar|Activar|Nuevo proyecto/ }).count(), 0, 'viewer: sin gestión')
   assert.deepEqual(viewer.errors, [])
   await viewer.context().close()
   for (const role of ['developer']) {
@@ -172,10 +169,10 @@ test('Permisos: developer y viewer consultan Equipo; viewer no ve pestañas ni a
     await nav(page, 'Equipo').click()
     const tabs = (await page.getByRole('tab').allInnerTexts()).map(t => t.trim())
     assert.ok(!tabs.includes('Usuarios'), `${role}: sin Usuarios (${tabs})`)
-    assert.ok(tabs.includes('Carga de trabajo') && tabs.includes('Portafolios y proyectos'), `${role}: ${tabs}`)
-    await page.getByRole('tab', { name: 'Portafolios y proyectos' }).click()
+    assert.ok(tabs.includes('Carga de trabajo') && tabs.includes('Proyectos'), `${role}: ${tabs}`)
+    await page.getByRole('tab', { name: 'Proyectos', exact: true }).click()
     await page.getByText('Solo lectura para tu rol.').waitFor()
-    assert.equal(await page.getByRole('button', { name: /Nuevo portafolio|Editar|Desactivar|Nuevo proyecto/ }).count(), 0, `${role}: sin gestión`)
+    assert.equal(await page.getByRole('button', { name: /Nuevo portafolio|Editar|Desactivar|Activar|Nuevo proyecto/ }).count(), 0, `${role}: sin gestión`)
     assert.deepEqual(page.errors, [])
     await page.context().close()
   }
@@ -348,7 +345,7 @@ for (const theme of ['light', 'dark']) {
       await page.locator('.stat-card').first().waitFor()
       await noOverflow(page, `dashboard ${w}`)
       await nav(page, 'Equipo').click()
-      for (const tab of ['Usuarios', 'Carga de trabajo', 'Portafolios y proyectos']) {
+      for (const tab of ['Usuarios', 'Carga de trabajo', 'Proyectos']) {
         await page.getByRole('tab', { name: tab }).click(); await page.waitForTimeout(250)
         await noOverflow(page, `equipo ${tab} ${w}`)
       }

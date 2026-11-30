@@ -24,7 +24,7 @@ const preloadBoards = () => { for (const load of [loadKanbanBoard, loadBoardSele
 const RequestInbox = lazy(() => import('./components/requests/RequestInbox'))
 const UserManagementPanel = lazy(() => import('./components/admin/UserManagementPanel'))
 const WorkloadView = lazy(() => import('./components/admin/WorkloadView'))
-const PortfolioPanel = lazy(() => import('./components/admin/PortfolioPanel'))
+const ProjectsPanel = lazy(() => import('./components/admin/ProjectsPanel'))
 const PapeleraView = lazy(() => import('./components/admin/PapeleraView'))
 const CatalogsPanel = lazy(() => import('./components/admin/CatalogsPanel'))
 // Rutas públicas secundarias y espacio del cliente: fuera del JavaScript inicial del portal (Taste perf.md).
@@ -60,7 +60,7 @@ function Dashboard() {
   const { user, signOut } = useAuth()
   const [currentBoard, setCurrentBoard] = useState<'development' | 'administrative'>('development')
   const [currentTab, setCurrentTab]   = useState<'dashboard' | 'boards' | 'requests' | 'equipo'>('dashboard')
-  const [adminSubTab, setAdminSubTab] = useState<'usuarios' | 'carga' | 'portafolios' | 'papelera' | 'areas'>(() => 'carga')
+  const [adminSubTab, setAdminSubTab] = useState<'usuarios' | 'carga' | 'proyectos' | 'papelera' | 'areas'>(() => 'carga')
   const [openProjectId, setOpenProjectId] = useState<string | null>(null)
   const isAdminOrSuperAdmin = user?.role === 'admin' || user?.role === 'superadmin'
   const isSuperAdmin = user?.role === 'superadmin'
@@ -182,18 +182,18 @@ function Dashboard() {
             <div className="mb-6">
               <h1 className="view-title"><ControlLabel icon="team">Equipo</ControlLabel></h1>
               <p className="text-gray-600 text-sm mt-1">
-                {user?.role === 'viewer'
-                  ? 'Carga de trabajo y portafolios del equipo'
-                  : 'Gestión de usuarios y carga de trabajo del equipo'}
+                {isAdminOrSuperAdmin
+                  ? 'Usuarios, carga de trabajo y proyectos del equipo'
+                  : 'Carga de trabajo y proyectos del equipo'}
               </p>
             </div>
 
-            {/* Equipo (24/11/2026): usuarios internos, carga de trabajo y Portafolios y proyectos en un solo lugar. */}
+            {/* Equipo (30/11/2026): usuarios internos, carga de trabajo y Proyectos (sin administración visible de portafolios). */}
             <div role="tablist" aria-label="Secciones de Equipo" className="team-tabs segmented mb-6">
               {([
                 ...(isAdminOrSuperAdmin ? [['usuarios', 'Usuarios', 'key']] : []),
                 ['carga', 'Carga de trabajo', 'chart'],
-                ['portafolios', 'Portafolios y proyectos', 'layers'],
+                ['proyectos', 'Proyectos', 'layers'],
                 ...(isAdminOrSuperAdmin ? [['papelera', 'Papelera', 'trash']] : []),
                 ...(isSuperAdmin ? [['areas', 'Catálogos', 'tickets']] : []),
               ] as [typeof adminSubTab, string, IconName][]).map(([tab, label, icon]) => (
@@ -207,7 +207,7 @@ function Dashboard() {
             <Suspense fallback={viewLoading}>
             {adminSubTab === 'carga'    && <WorkloadView />}
             {adminSubTab === 'usuarios' && isAdminOrSuperAdmin && <UserManagementPanel />}
-            {adminSubTab === 'portafolios' && <PortfolioPanel canManage={isAdminOrSuperAdmin} />}
+            {adminSubTab === 'proyectos' && <ProjectsPanel canManage={isAdminOrSuperAdmin} />}
 
             {adminSubTab === 'papelera' && <PapeleraView />}
             {adminSubTab === 'areas' && isSuperAdmin && <CatalogsPanel />}

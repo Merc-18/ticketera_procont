@@ -114,7 +114,7 @@ for (const theme of ['light', 'dark']) {
           await page.getByRole('tab', { name: 'Usuarios' }).click(); await page.waitForTimeout(500)
           await shot(page, `${STAGE}-equipo-usuarios-${theme}.png`, { theme, view: 'team-users' }, { fullPage: true })
         }
-        for (const t of ['Carga de trabajo', 'Portafolios y proyectos']) {
+        for (const t of ['Carga de trabajo', 'Proyectos']) {
           if (!tabs.some(x => x.includes(t))) continue
           await page.getByRole('tab', { name: t }).click(); await page.waitForTimeout(600)
           await shot(page, `${STAGE}-equipo-${t.includes('Carga') ? 'carga' : 'portafolios'}-${theme}.png`, { theme, view: 'team' }, { fullPage: true })

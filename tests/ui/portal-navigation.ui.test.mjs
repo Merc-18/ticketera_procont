@@ -201,8 +201,8 @@ const TABS = {
   admin: ['Dashboard', 'Boards', 'Requests', 'Equipo'],
   superadmin: ['Dashboard', 'Boards', 'Requests', 'Equipo'],
 }
-const EQUIPO = { viewer: ['Carga de trabajo', 'Portafolios y proyectos'], developer: ['Carga de trabajo', 'Portafolios y proyectos'], admin: ['Usuarios', 'Carga de trabajo', 'Portafolios y proyectos', 'Papelera'],
-  superadmin: ['Usuarios', 'Carga de trabajo', 'Portafolios y proyectos', 'Papelera', 'Catálogos'] }
+const EQUIPO = { viewer: ['Carga de trabajo', 'Proyectos'], developer: ['Carga de trabajo', 'Proyectos'], admin: ['Usuarios', 'Carga de trabajo', 'Proyectos', 'Papelera'],
+  superadmin: ['Usuarios', 'Carga de trabajo', 'Proyectos', 'Papelera', 'Catálogos'] }
 async function staffLogin(page, role) {
   await page.getByRole('button', { name: /Acceso del equipo de TI/ }).click()
   await page.fill('input[type=email]', Object.keys(STAFF).find(e => STAFF[e].role === role))
@@ -247,7 +247,7 @@ test('13. Exportaciones sin métricas SLA ficticias; datos por ticket del servid
   }
   const completed = await csvOf(/Completados CSV/)
   assert.deepEqual(completed[0], ['Número', 'Ticket', 'Área', 'Prioridad', 'Tipo', 'Inicio de trabajo', 'Finalización',
-    'Cycle Time (d)', 'Lead Time (d)', 'Estado de la métrica', 'Producto', 'Subproducto', 'Portafolio', 'Proyecto', 'Antigüedad'])
+    'Cycle Time (d)', 'Lead Time (d)', 'Estado de la métrica', 'Producto', 'Subproducto', 'Proyecto', 'Antigüedad'])
   assert.equal(completed.length, 3, 'solo los tickets terminados (no el que está en proceso)')
   const byReq = Object.fromEntries(completed.slice(1).map(r => [r[0], r]))
   assert.deepEqual(byReq['REQ26-9201'].slice(5, 10), ['2026-11-03', '2026-11-06', '3.0', '5.0', 'Completa'])

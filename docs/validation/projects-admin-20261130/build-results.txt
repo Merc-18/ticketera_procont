@@ -1,0 +1,65 @@
+
+> ticketera-controlling@1.0.0 build
+> tsc && vite build
+
+vite v5.4.21 building for production...
+transforming...
+Browserslist: browsers data (caniuse-lite) is 9 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✓ 257 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                   2.05 kB │ gzip:   0.92 kB
+dist/assets/index-C4RED0Lv.css                  125.03 kB │ gzip:  22.54 kB
+dist/assets/client-request-data-DPr4ph1Q.js       0.08 kB │ gzip:   0.10 kB
+dist/assets/studio-rules-B3EGhEHS.js              0.29 kB │ gzip:   0.19 kB
+dist/assets/TicketAge-CxmbC-uf.js                 0.34 kB │ gzip:   0.28 kB
+dist/assets/MetricState-CEuP_8U6.js               0.46 kB │ gzip:   0.30 kB
+dist/assets/rpc-attempt-B1DJ_B50.js               0.55 kB │ gzip:   0.38 kB
+dist/assets/RequestedPriority-CxU9MZLf.js         0.62 kB │ gzip:   0.36 kB
+dist/assets/BoardSelector-BRUuvz_I.js             0.73 kB │ gzip:   0.38 kB
+dist/assets/ticket-hierarchy-B58dcKsn.js          0.81 kB │ gzip:   0.37 kB
+dist/assets/constants-BTGRJiUj.js                 0.93 kB │ gzip:   0.51 kB
+dist/assets/request-status-BPv8RpKo.js            0.93 kB │ gzip:   0.48 kB
+dist/assets/ticket-security-client-BJIQH8qw.js    0.97 kB │ gzip:   0.56 kB
+dist/assets/verified-pagination-Coc9-9RD.js       1.15 kB │ gzip:   0.58 kB
+dist/assets/useLimaDay-DoJ7XTJw.js                1.39 kB │ gzip:   0.78 kB
+dist/assets/ProjectListView-BtlQB1-G.js           1.61 kB │ gzip:   0.82 kB
+dist/assets/useCatalogs-BEzplN-o.js               1.72 kB │ gzip:   0.79 kB
+dist/assets/portfolios-DrAn9pPt.js                1.89 kB │ gzip:   0.86 kB
+dist/assets/TrackingOutcome-BffCO9vR.js           1.91 kB │ gzip:   0.96 kB
+dist/assets/portfolio-model-5oWpuixD.js           2.05 kB │ gzip:   0.82 kB
+dist/assets/LoginForm-DsxlAKBr.js                 2.36 kB │ gzip:   1.02 kB
+dist/assets/PortfolioProjectFields-C-SJSAXX.js    2.87 kB │ gzip:   1.42 kB
+dist/assets/PrioritySelect-D9egeEmn.js            2.90 kB │ gzip:   1.19 kB
+dist/assets/card-colors-Z-YhQmj-.js               3.17 kB │ gzip:   1.31 kB
+dist/assets/ClientLaunch-Ct6jhLWE.js              3.21 kB │ gzip:   1.35 kB
+dist/assets/ClientHome-DkQrxlf5.js                3.36 kB │ gzip:   1.46 kB
+dist/assets/useUsers-Bfm-0sfX.js                  3.49 kB │ gzip:   1.69 kB
+dist/assets/ClientWorkspace-DKVzXhWy.js           4.25 kB │ gzip:   1.84 kB
+dist/assets/ClientTicketDetail-DgxeKZ7k.js        4.65 kB │ gzip:   1.80 kB
+dist/assets/PapeleraView-q3B7I1OD.js              4.91 kB │ gzip:   1.77 kB
+dist/assets/attachment-intake-Byuq_IOy.js         5.42 kB │ gzip:   2.48 kB
+dist/assets/RoadmapView-BxHQ_m81.js               5.86 kB │ gzip:   2.12 kB
+dist/assets/MyTickets-BffJXJzS.js                 7.29 kB │ gzip:   2.84 kB
+dist/assets/GanttView-CLn6sZPM.js                 7.51 kB │ gzip:   2.96 kB
+dist/assets/RequestTimeline-DJPB_30v.js           7.74 kB │ gzip:   3.12 kB
+dist/assets/AttachmentPicker-DO5E29wF.js          8.09 kB │ gzip:   3.29 kB
+dist/assets/TableView-BY2Zshpd.js                 8.19 kB │ gzip:   3.08 kB
+dist/assets/ProjectsPanel-Yvh91ZfY.js             9.03 kB │ gzip:   2.96 kB
+dist/assets/WorkloadView-1_NgOidx.js             10.55 kB │ gzip:   3.13 kB
+dist/assets/NewProjectModal-DVdj8Gic.js          12.34 kB │ gzip:   3.70 kB
+dist/assets/client-session-store-KnbOhBWN.js     12.70 kB │ gzip:   4.55 kB
+dist/assets/RequestInbox-Cj1uw1mx.js             13.28 kB │ gzip:   3.94 kB
+dist/assets/api-v7tpk6Hw.js                      13.36 kB │ gzip:   4.89 kB
+dist/assets/CatalogsPanel-D-TaqlEv.js            13.69 kB │ gzip:   4.19 kB
+dist/assets/ClientNewTicket-2TSHQAv4.js          15.29 kB │ gzip:   5.19 kB
+dist/assets/RequestValidationModal-D6JRN8vr.js   15.66 kB │ gzip:   4.84 kB
+dist/assets/UserManagementPanel-DckTA-Gr.js      16.42 kB │ gzip:   4.74 kB
+dist/assets/DashboardView-v6Z3Xhkk.js            24.36 kB │ gzip:   8.41 kB
+dist/assets/ProjectModal-Q_4n4b9g.js             37.78 kB │ gzip:  11.78 kB
+dist/assets/KanbanBoard-DpDo6-F8.js             142.65 kB │ gzip:  43.72 kB
+dist/assets/PlannerImportModal-B7FsgC18.js      342.58 kB │ gzip: 117.26 kB
+dist/assets/index-CbDkOmsS.js                   382.86 kB │ gzip: 114.72 kB
+✓ built in 2.12s

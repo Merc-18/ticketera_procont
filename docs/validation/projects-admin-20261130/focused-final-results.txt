@@ -1,0 +1,59 @@
+Browserslist: browsers data (caniuse-lite) is 9 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✔ [light] Tarjeta: fondo con tinte sutil del color personal, avatar con ese color y semáforo de prioridad legible (2135.000055ms)
+✔ [dark] Tarjeta: fondo con tinte sutil del color personal, avatar con ese color y semáforo de prioridad legible (913.971699ms)
+✔ Proyecto: filtro independiente, sin Portafolio en tarjeta, Tabla ni búsqueda (991.010486ms)
+✔ Proyecto: el detalle deriva su padre con la RPC auditada; administración de catálogos conservada (1740.283047ms)
+✔ Proyecto: un developer filtra proyectos sin Portafolio ni gestión de catálogos (883.766522ms)
+✔ [light] Nuevo ticket (originado por cliente): campos obligatorios, área solo con código exacto PROCONT, adjunto y payload completo (1742.68672ms)
+✔ [dark] Nuevo ticket (originado por cliente): campos obligatorios, área solo con código exacto PROCONT, adjunto y payload completo (1780.096111ms)
+✔ Nuevo ticket (interno u operativo): sin datos de cliente; solicitante opcional; payload mínimo correcto (1315.98991ms)
+✔ Responsive: barra sin Portafolio y formulario «Nuevo ticket» sin desbordes a 1440, 768, 390 y 320 (3956.668707ms)
+Browserslist: browsers data (caniuse-lite) is 9 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✔ [after light 320px] Equipo › Proyectos: captura y geometría (2126.34178ms)
+✔ [after light 390px] Equipo › Proyectos: captura y geometría (998.394941ms)
+✔ [after light 834px] Equipo › Proyectos: captura y geometría (983.19094ms)
+✔ [after light 1440px] Equipo › Proyectos: captura y geometría (998.910405ms)
+✔ [after dark 320px] Equipo › Proyectos: captura y geometría (952.081607ms)
+✔ [after dark 390px] Equipo › Proyectos: captura y geometría (984.965513ms)
+✔ [after dark 834px] Equipo › Proyectos: captura y geometría (1012.313028ms)
+✔ [after dark 1440px] Equipo › Proyectos: captura y geometría (970.744543ms)
+✔ La pestaña Proyectos no presenta ninguna administración ni nombre de portafolio (720.872408ms)
+✔ Tickets asociados y «Tickets sin proyecto» (con y sin portafolio histórico) consultables (824.867504ms)
+✔ Búsqueda de proyectos por nombre y descripción, sin resultados y restablecer (731.991332ms)
+✔ superadmin: crea un proyecto bajo Gestión sin mostrar ni pedir el contenedor (1030.343071ms)
+✔ admin: crea un proyecto bajo Gestión sin mostrar ni pedir el contenedor (989.809956ms)
+✔ Editar un proyecto de Gestión y uno histórico conserva su portfolio_id original (1695.112509ms)
+✔ Activar y desactivar proyectos de distintos portafolios conservando su padre (794.252295ms)
+✔ Nombre duplicado: se bloquea en cliente aunque exista en otro portafolio y el error del servidor no menciona portafolios (702.225057ms)
+✔ Gestión ausente: bloquea la creación con un error claro y no crea portafolios (759.101837ms)
+✔ Gestión inactivo: bloquea la creación con un error claro y no crea portafolios (767.41922ms)
+✔ Gestión duplicado: bloquea la creación con un error claro y no crea portafolios (732.408133ms)
+✔ Error de catálogo: muestra el error y no permite crear (683.079834ms)
+✔ developer: consulta proyectos y tickets en solo lectura (710.904344ms)
+✔ viewer: consulta proyectos y tickets en solo lectura (652.353073ms)
+Browserslist: browsers data (caniuse-lite) is 9 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✔ Dashboard: sin filtros de Estudio/Área, Tickets por estudio global, Equipo y Exportar secundario (1939.821133ms)
+✔ Equipo: carga por responsable con los 5 responsables del contrato y conteos reales (720.046101ms)
+✔ Catálogo QA de subproyectos conserva IDs y relación con cada producto (655.387944ms)
+✔ Equipo › Proyectos: lista plana sin portafolios, tickets asociados y «Tickets sin proyecto» consultables (792.027304ms)
+✔ Permisos: developer y viewer consultan Equipo; viewer no ve pestañas ni acciones de escritura (1486.698329ms)
+✔ Tarjetas compactas: proyecto y responsables; metadatos completos conservados en Tabla (1089.204161ms)
+✔ Progreso: casos de checklist del contrato; sugerencias no cuentan y la fase es posición (1744.933546ms)
+✔ Confirmación: Proyecto directo y clasificación válida, validación y RPC atómica; también ticket independiente (2483.865832ms)
+✔ Nuevo ticket interno: campos agrupados y Proyecto directo y payload con IDs del contrato (1715.951318ms)
+✔ [light] Responsive 1920/1440/768/390/360/320: Dashboard, Equipo, Boards, Tabla y Requests sin desborde (12279.794386ms)
+✔ [dark] Responsive 1920/1440/768/390/360/320: Dashboard, Equipo, Boards, Tabla y Requests sin desborde (11920.797477ms)
+ℹ tests 42
+ℹ suites 0
+ℹ pass 42
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 37240.942532

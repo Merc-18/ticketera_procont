@@ -51,7 +51,7 @@ await step('dashboard', () => shot('dashboard'))
 await step('dashboard-export', async () => { await page.getByRole('button', { name: /Exportar/ }).click(); await shot('dashboard-exportar', page, false); await page.keyboard.press('Escape') })
 await step('equipo', async () => {
   await page.locator('.dashboard-team-entry').click(); await page.waitForTimeout(800); await shot('equipo-entrada')
-  for (const t of ['Usuarios', 'Carga de trabajo', 'Portafolios y proyectos']) {
+  for (const t of ['Usuarios', 'Carga de trabajo', 'Proyectos']) {
     await page.getByRole('tab', { name: t }).click(); await page.waitForTimeout(800); await shot(`equipo-${t.split(' ')[0].toLowerCase()}`)
   }
   await page.getByRole('button', { name: /expand|Ver tickets|Beneficiarios finales/ }).first().click().catch(() => {})

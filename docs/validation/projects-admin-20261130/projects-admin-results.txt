@@ -1,0 +1,33 @@
+Browserslist: browsers data (caniuse-lite) is 9 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✔ [after light 320px] Equipo › Proyectos: captura y geometría (1881.961651ms)
+✔ [after light 390px] Equipo › Proyectos: captura y geometría (997.37647ms)
+✔ [after light 834px] Equipo › Proyectos: captura y geometría (1003.497885ms)
+✔ [after light 1440px] Equipo › Proyectos: captura y geometría (1005.192697ms)
+✔ [after dark 320px] Equipo › Proyectos: captura y geometría (975.797848ms)
+✔ [after dark 390px] Equipo › Proyectos: captura y geometría (997.905153ms)
+✔ [after dark 834px] Equipo › Proyectos: captura y geometría (1002.631918ms)
+✔ [after dark 1440px] Equipo › Proyectos: captura y geometría (1023.932648ms)
+✔ La pestaña Proyectos no presenta ninguna administración ni nombre de portafolio (681.794021ms)
+✔ Tickets asociados y «Tickets sin proyecto» (con y sin portafolio histórico) consultables (829.054662ms)
+✔ Búsqueda de proyectos por nombre y descripción, sin resultados y restablecer (679.198922ms)
+✔ superadmin: crea un proyecto bajo Gestión sin mostrar ni pedir el contenedor (862.991376ms)
+✔ admin: crea un proyecto bajo Gestión sin mostrar ni pedir el contenedor (818.879198ms)
+✔ Editar un proyecto de Gestión y uno histórico conserva su portfolio_id original (1535.881403ms)
+✔ Activar y desactivar proyectos de distintos portafolios conservando su padre (760.246695ms)
+✔ Nombre duplicado: se bloquea en cliente aunque exista en otro portafolio y el error del servidor no menciona portafolios (683.698565ms)
+✔ Gestión ausente: bloquea la creación con un error claro y no crea portafolios (728.993928ms)
+✔ Gestión inactivo: bloquea la creación con un error claro y no crea portafolios (736.761334ms)
+✔ Gestión duplicado: bloquea la creación con un error claro y no crea portafolios (815.994981ms)
+✔ Error de catálogo: muestra el error y no permite crear (631.474179ms)
+✔ developer: consulta proyectos y tickets en solo lectura (679.486806ms)
+✔ viewer: consulta proyectos y tickets en solo lectura (648.86794ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20360.532955
