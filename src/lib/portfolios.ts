@@ -65,9 +65,8 @@ async function rpc<T>(name: string, args: Record<string, unknown>): Promise<T> {
   if (error) throw new Error(errorMessage(error))
   return data as T
 }
-export const savePortfolio = async (payload: { id?: string; name: string; description?: string | null; is_active?: boolean }) => {
-  const row = await rpc<Portfolio>('save_portfolio', { p_payload: payload }); await refreshPortfolios(); return row
-}
+// 30/11/2026: la interfaz no crea, edita ni desactiva portafolios (sin cliente de save_portfolio). Los proyectos se
+// guardan con save_portfolio_initiative: alta en el contenedor «Gestión» (resolveProjectContainer) y edición con su padre original.
 export const saveInitiative = async (payload: { id?: string; portfolio_id: string; name: string; description?: string | null; is_active?: boolean }) => {
   const row = await rpc<Initiative>('save_portfolio_initiative', { p_payload: payload }); await refreshPortfolios(); return row
 }

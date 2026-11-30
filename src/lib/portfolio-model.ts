@@ -56,3 +56,34 @@ export function validateProjectChoice(choice: PortfolioChoice, initiatives: Init
     return 'No se pudo validar la relación del proyecto. Actualiza el catálogo.'
   return null
 }
+
+/**
+ * Equipo › Proyectos (30/11/2026). El usuario autorizó usar el portafolio existente «Gestión» como contenedor
+ * técnico interno de los proyectos nuevos. Se resuelve por nombre en el catálogo (nunca un UUID fijo) y debe ser
+ * exactamente un registro activo; ausencia o duplicidad bloquean la creación sin crear portafolios. El nombre no se
+ * muestra en la interfaz. Los proyectos existentes conservan su portfolio_id original al editarlos.
+ */
+export const PROJECT_CONTAINER_NAME = 'Gestión'
+export type ProjectContainer = { ok: true; portfolio_id: string } | { ok: false; reason: 'missing' | 'ambiguous'; message: string }
+const sameName = (a: string, b: string) => a.normalize('NFC').trim() === b.normalize('NFC').trim()
+export function resolveProjectContainer(portfolios: Portfolio[]): ProjectContainer {
+  const matches = portfolios.filter(p => p.is_active && sameName(p.name, PROJECT_CONTAINER_NAME))
+  if (matches.length === 1) return { ok: true, portfolio_id: matches[0].id }
+  return matches.length === 0
+    ? { ok: false, reason: 'missing', message: 'No se puede crear el proyecto: no hay un contenedor interno disponible. Contacta al superadministrador.' }
+    : { ok: false, reason: 'ambiguous', message: 'No se puede crear el proyecto: hay más de un contenedor interno configurado. Contacta al superadministrador.' }
+}
+
+/** Nombre ya usado por otro proyecto, sin importar su contenedor técnico (la lista es plana y se elige por nombre). */
+const nameKey = (s: string) => s.normalize('NFC').trim().toLocaleLowerCase('es')
+export const projectNameTaken = (initiatives: Initiative[], name: string, exceptId?: string) =>
+  !!nameKey(name) && initiatives.some(i => i.id !== exceptId && nameKey(i.name) === nameKey(name))
+
+/** Mensajes de las RPC existentes sin mencionar portafolios ni iniciativas. */
+export function projectErrorMessage(message: string): string {
+  if (/ya existe/i.test(message)) return 'Ya existe un proyecto con ese nombre.'
+  if (/portafolio activo requerido/i.test(message)) return 'No se puede crear el proyecto: el contenedor interno no está disponible. Contacta al superadministrador.'
+  if (/no encontrada/i.test(message)) return 'No se encontró el proyecto. Actualiza la página e inténtalo de nuevo.'
+  if (/nombre de la iniciativa/i.test(message)) return 'El nombre del proyecto es obligatorio.'
+  return /portafolio|iniciativa/i.test(message) ? 'No se pudo guardar el proyecto.' : message
+}
