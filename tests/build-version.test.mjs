@@ -16,7 +16,7 @@ test('cambio de día y medianoche según Lima, no UTC ni la zona del equipo', ()
 
 test('la versión se fija en vite.config.ts al compilar y el pie muestra solo «Versión» + 12 dígitos', () => {
   const config = readFileSync(new URL('../vite.config.ts', import.meta.url), 'utf8')
-  assert.match(config, /const BUILD_VERSION = formatBuildVersion\(new Date\(\)\)/)
+  assert.match(config, /const BUILD_VERSION = (?:override \|\| )?formatBuildVersion\(new Date\(\)\)/)
   assert.match(config, /__BUILD_VERSION__: JSON\.stringify\(BUILD_VERSION\)/)
   const component = readFileSync(new URL('../src/components/ui/BuildVersion.tsx', import.meta.url), 'utf8')
   assert.match(component, />\s*Versión \{__BUILD_VERSION__\}\s*</)

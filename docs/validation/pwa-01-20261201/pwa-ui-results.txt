@@ -1,0 +1,25 @@
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✔ Instalable: manifest válido, iconos oficiales, Service Worker con control y sin errores de instalabilidad (Chromium) (4487.972667ms)
+✔ Cache Storage: solo estáticos públicos y ningún dato; aislamiento entre dos usuarios en el mismo dispositivo (1406.175853ms)
+✔ Desconexión: aviso visible, recarga sin red con el shell en caché y aviso de conexión recuperada (4608.864029ms)
+✔ Actualización con pestaña abierta: avisa, espera a la persona, se bloquea con una operación pendiente y limpia la caché anterior (2018.343408ms)
+✔ Actualización en carga nueva: el código ya es el nuevo, se activa en silencio y sin aviso (2016.828584ms)
+✔ Instalación discreta: botón nativo (Windows/Android), instrucciones en iOS y oculto en modo standalone (873.778984ms)
+✔ [light 320px] Avisos PWA e instalación sin desbordes ni solapes con controles (227.069689ms)
+✔ [light 390px] Avisos PWA e instalación sin desbordes ni solapes con controles (216.697508ms)
+✔ [light 834px] Avisos PWA e instalación sin desbordes ni solapes con controles (208.439248ms)
+✔ [light 1440px] Avisos PWA e instalación sin desbordes ni solapes con controles (221.99421ms)
+✔ [dark 320px] Avisos PWA e instalación sin desbordes ni solapes con controles (204.102021ms)
+✔ [dark 390px] Avisos PWA e instalación sin desbordes ni solapes con controles (200.641524ms)
+✔ [dark 834px] Avisos PWA e instalación sin desbordes ni solapes con controles (222.165563ms)
+✔ [dark 1440px] Avisos PWA e instalación sin desbordes ni solapes con controles (223.719654ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 17515.5264

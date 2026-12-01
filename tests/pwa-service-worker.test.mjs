@@ -1,0 +1,38 @@
+// Política de Cache Storage del Service Worker (PWA-01): solo estáticos públicos del propio origen.
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import vm from 'node:vm'
+
+const source = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8')
+const self = { location: { href: 'https://ticketera-procont.vercel.app/sw.js', origin: 'https://ticketera-procont.vercel.app' }, addEventListener() {} }
+vm.runInNewContext(source, { self, URL, caches: {}, fetch() {}, Request: class {}, Response: {} })
+const cacheable = (url, method = 'GET') => self.__ticketeraCacheable({ url, method }, self.location.origin)
+const O = self.location.origin
+
+test('Se guardan solo estáticos públicos del propio origen', () => {
+  for (const path of ['/assets/index-BqRJ1hlx.js', '/assets/index-DNAEymcZ.css', '/assets/motion/motion.css', '/fonts/host-grotesk.woff2',
+    '/brand/procont-logo.png', '/icons/icon-192.png', '/manifest.webmanifest']) assert.equal(cacheable(O + path), true, path)
+})
+
+test('Nunca se guardan datos, credenciales, documentos ni rutas sensibles', () => {
+  const denied = [
+    'https://xsxdpaiivklqeudgqoqf.supabase.co/rest/v1/projects?select=*',
+    'https://xsxdpaiivklqeudgqoqf.supabase.co/auth/v1/token?grant_type=password',
+    'https://xsxdpaiivklqeudgqoqf.supabase.co/storage/v1/object/sign/request-attachments/x.pdf',
+    'https://xsxdpaiivklqeudgqoqf.supabase.co/realtime/v1/websocket',
+    'https://fonts.gstatic.com/s/x.woff2',
+    O + '/', O + '/index.html', O + '/cliente/acceso/token-secreto', O + '/portal', O + '/sw.js',
+    O + '/assets/index-BqRJ1hlx.js?token=abc', O + '/rest/v1/projects', O + '/assets/../rest/v1',
+  ]
+  for (const url of denied) assert.equal(cacheable(url), false, url)
+  assert.equal(cacheable(O + '/assets/index-BqRJ1hlx.js', 'POST'), false, 'solo GET')
+})
+
+test('La caché se nombra por versión y el HTML se guarda solo como shell público', () => {
+  assert.match(source, /const VERSION = '__SW_VERSION__'/, 'el build sella la versión dentro del archivo')
+  assert.match(source, /const CACHE = PREFIX \+ VERSION/)
+  assert.match(source, /request\.mode === 'navigate'[\s\S]*caches\.match\(SHELL/)
+  assert.doesNotMatch(source, /cache\.put\(request[\s\S]{0,40}navigate/)
+  assert.doesNotMatch(source, /skipWaiting\(\)[\s\S]{0,30}install/, 'la versión nueva espera a la persona')
+})
