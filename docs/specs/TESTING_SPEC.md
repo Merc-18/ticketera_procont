@@ -1,5 +1,7 @@
 # Pruebas, evidencias y reproducción segura
 
+> Vigencia PRE-PWA 01/12/2026: [Features y operaciones de tarjetas](CARD_OPERATIONS_PRE_PWA.md) sustituye denominaciones/autorizaciones anteriores. Solo preparación y pruebas locales; PR para auditoría sin merge/despliegue ni modificación de producción. Identificadores y evidencia histórica conservados.
+
 ## Corte vigente — cierre del 27/11/2026
 
 Referencia `406a463`; 22 migraciones confirmadas por consulta de historial, sin aplicar SQL. [Informe](../validation/technical-close-20261127/REPORT.md).
@@ -174,7 +176,7 @@ Los conteos de cada escenario se mantienen separados y no se suman. Si la suite 
 | Suite | Resultado | Alcance |
 |---|---|---|
 | `supabase/tests/m18_colors_checklists_local.py --scenario clean` | ver `m18-clean.json` | PostgreSQL 17.12 desechable por socket: M1–M17, prueba de ROLLBACK de M18, M18, idempotencia (segunda ejecución sin cambios en ninguna tabla), colores, seguridad, concurrencia, capacidad y plantillas |
-| `… --scenario upgrade` | ver `m18-upgrade.json` | Base M17 con colores retirados asignados y un proyecto con Backlog completado: M18 no cambia ningún histórico; colores retirados conservados y cambiables |
+| `… --scenario upgrade` | ver `m18-upgrade.json` | Base M17 con colores retirados asignados y un ticket con Backlog completado: M18 no cambia ningún histórico; colores retirados conservados y cambiables |
 | `board_operations_local.py` y `board_frontend_local.py` con M1–M18 | 74 y 26 PASS | Ejecutadas en una copia desechable del árbol para no sobrescribir sus JSON históricos |
 | `tests/boards-dashboard-checklists.test.mjs` | 14/14 | Paridad de la paleta y de las plantillas entre M18 y el frontend |
 

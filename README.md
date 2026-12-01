@@ -1,8 +1,10 @@
 # Ticketera Procont
 
+**PRE-PWA (01/12/2026):** Producto → Subproducto → Feature → Ticket → Checklist. Creación por responsable y duplicación independiente preparadas para auditoría en un único PR, sin merge/despliegue ni SQL en producción. PWA suspendida, PR #15 excluida. [Contrato vigente](docs/specs/CARD_OPERATIONS_PRE_PWA.md) y [segunda iteración, pruebas y límites](docs/validation/pre-pwa-iteration2-20261201/REPORT.md).
+
 Mesa de solicitudes de Procont Business: recepción autenticada de clientes Quipu/QuipuFac, validación interna, trabajo Development de ocho fases, historial, evidencias y métricas basadas en eventos.
 
-Los tickets no vencen: la antigüedad cuenta días civiles de Lima desde su creación en tablero. Jerarquía funcional: **Producto → Subproducto → Proyecto → Ticket → Checklist**. Las tarjetas resumen título, Producto y Proyecto, prioridad, edad, checklist de 30 px y avatares de iniciales; no muestran Subproducto, Portafolio, placeholders ni microacciones. Subproducto se selecciona según Producto fuera de las tarjetas; Proyecto se elige directamente y su relación técnica se deriva del catálogo. Portafolio no es dimensión visible de los tickets internos. Se preservan selección múltiple, arrastre, bloqueo, colores personales y datos históricos. [Corrección vigente y evidencia](docs/validation/classification-correction-20261130/REPORT.md).
+Los tickets no vencen: la antigüedad cuenta días civiles de Lima desde su creación en tablero. Jerarquía funcional: **Producto → Subproducto → Feature → Ticket → Checklist**. Las tarjetas resumen título, Producto y Feature, prioridad, edad, checklist de 30 px y avatares de iniciales; no muestran Subproducto, Portafolio, placeholders ni microacciones. Subproducto se selecciona según Producto fuera de las tarjetas; Feature se elige directamente y su relación técnica se deriva del catálogo. Portafolio no es dimensión visible de los tickets internos. Se preservan selección múltiple, arrastre, bloqueo, colores personales y datos históricos. [Corrección vigente y evidencia](docs/validation/classification-correction-20261130/REPORT.md).
 
 Revisión: **27/11/2026** · Base funcional: **`406a46351411fdf845a73a811cb798b7964617b1`** · **22 migraciones** confirmadas · Vercel **SUCCESS** para ese commit.
 

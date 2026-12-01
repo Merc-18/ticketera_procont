@@ -1,5 +1,7 @@
 # Validación documental y entrega
 
+> Vigencia PRE-PWA 01/12/2026: [Features y operaciones de tarjetas](CARD_OPERATIONS_PRE_PWA.md) sustituye denominaciones/autorizaciones anteriores. Solo preparación y pruebas locales; PR para auditoría sin merge/despliegue ni modificación de producción. Identificadores y evidencia histórica conservados.
+
 Revisión: **20/11/2026** · Código base: **`c857a727c8e7640bbce8daada940f973acbf013e`**.
 
 Fuente oficial: [PRODUCT_REQUIREMENTS](PRODUCT_REQUIREMENTS.md). Rama local: `docs/ticketera-complete-documentation`; worktree aislado en `/tmp/ticketera-documentation-20261120/worktree`. El hash de commit de esta entrega se obtiene con `git rev-parse HEAD`: no se incluye un hash circular del propio archivo. No se hizo merge ni push.

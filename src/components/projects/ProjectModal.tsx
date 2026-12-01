@@ -1,3 +1,4 @@
+import DuplicateCardDialog from './DuplicateCardDialog'
 import TicketHierarchy from '../boards/TicketHierarchy'
 import TicketAge from '../boards/TicketAge'
 import ControlLabel from '../ui/ControlLabel'
@@ -85,7 +86,8 @@ export default function ProjectModal({ project, onClose, onUpdate, updateProject
   useEffect(() => { setPortfolioDraft(choiceFromProject(project)) }, [currentKey]) // eslint-disable-line react-hooks/exhaustive-deps
   const draftKey = `${portfolioDraft.mode === 'portfolio' ? portfolioDraft.portfolio_id ?? '' : ''}|${portfolioDraft.mode === 'portfolio' ? portfolioDraft.initiative_id ?? '' : ''}`
   const portfolioError = validateChoice(portfolioDraft, portfolioCatalog.initiatives)
-  const initiativeName = portfolioCatalog.initiatives.find(i => i.id === project.initiative_id && i.portfolio_id === project.portfolio_id)?.name ?? (project.initiative_id ? 'Proyecto no disponible' : null)
+  const initiativeName = portfolioCatalog.initiatives.find(i => i.id === project.initiative_id && i.portfolio_id === project.portfolio_id)?.name ?? (project.initiative_id ? 'Feature no disponible' : null)
+  const [duplicating, setDuplicating] = useState(false)
   const [savingPortfolio, setSavingPortfolio] = useState(false)
   const savePortfolioLink = async () => {
     if (portfolioError) { toast.error(portfolioError); return }
@@ -93,7 +95,7 @@ export default function ProjectModal({ project, onClose, onUpdate, updateProject
     try {
       const target = choiceIds(portfolioDraft)
       await setProjectPortfolio(project.id, target.portfolio_id, target.initiative_id)
-      toast.success('Proyecto actualizado'); onUpdate?.()
+      toast.success('Feature actualizada'); onUpdate?.()
     } catch (err) { toast.error(errorMessage(err)) }
     finally { setSavingPortfolio(false) }
   }
@@ -206,7 +208,7 @@ export default function ProjectModal({ project, onClose, onUpdate, updateProject
                 <span className="px-3 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-600 border border-gray-200"><Icon name="user" size={12} className="inline-block mr-1 -mt-0.5" />{project.requests.requester_name}</span>
               ) : null}
               {legacy && (
-                <span className="px-3 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-700 border border-gray-300" title="Proyecto anterior al flujo único Development">
+                <span className="px-3 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-700 border border-gray-300" title="Ticket anterior al flujo único Development">
                   Histórico {project.project_type === 'dual' ? 'Dual' : project.project_type === 'administrative' ? 'Administrative' : ''}
                 </span>
               )}
@@ -255,16 +257,20 @@ export default function ProjectModal({ project, onClose, onUpdate, updateProject
               </div>
               <TicketHierarchy ticket={project} products={catalogs} className="detail-hierarchy" />
 
-              {/* Selección directa de Proyecto; el padre técnico derivado se valida y audita mediante la RPC existente. */}
+              {(project as any).requests?.observations && <div>
+                <h3 className="font-semibold mb-2">Observaciones</h3>
+                <p className="text-sm whitespace-pre-wrap break-words">{(project as any).requests.observations}</p>
+              </div>}
+              {/* Selección directa de Feature; el padre técnico derivado se valida y audita mediante la RPC existente. */}
               <div>
-                <h3 className="font-semibold text-gray-900 mb-2">Proyecto</h3>
+                <h3 className="font-semibold text-gray-900 mb-2">Feature</h3>
                 {editable && ticket?.project_status !== 'deleted' ? (
                   <div className="detail-portfolio">
                     <PortfolioProjectFields idPrefix="project" value={portfolioDraft} onChange={setPortfolioDraft} />
                     <button type="button" className="ui-button ui-button-secondary" disabled={savingPortfolio || !!portfolioError || draftKey === currentKey}
-                      onClick={() => { void savePortfolioLink() }}>{savingPortfolio ? 'Guardando…' : 'Guardar proyecto'}</button>
+                      onClick={() => { void savePortfolioLink() }}>{savingPortfolio ? 'Guardando…' : 'Guardar Feature'}</button>
                   </div>
-                ) : <p className="text-gray-700">{initiativeName ?? 'Sin proyecto asignado'}</p>}
+                ) : <p className="text-gray-700">{initiativeName ?? 'Sin Feature asignada'}</p>}
               </div>
 
               {/* Flujo(s): fase, progreso de fase, progreso de checklist y responsable */}
@@ -365,6 +371,7 @@ export default function ProjectModal({ project, onClose, onUpdate, updateProject
         {/* ── FOOTER ── */}
         <div className="shrink-0 bg-gray-50 border-t px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2">
           <div className="flex gap-2 flex-wrap">
+            {canManage && ticket?.project_status !== 'deleted' && <button disabled={busy} className="ui-button ui-button-secondary" onClick={() => setDuplicating(true)}>Duplicar tarjeta</button>}
             {!editMode && editable && ticket && (
               <>
                 {active && !isDone && (blocked ? (
@@ -411,6 +418,7 @@ export default function ProjectModal({ project, onClose, onUpdate, updateProject
       </div>
     </div>
 
+    {duplicating && <DuplicateCardDialog sourceId={project.id} title={project.title} onClose={() => setDuplicating(false)} onCreated={() => onUpdate?.()} />}
     {dialog?.kind === 'block' && (
       <BlockDialog initial={blocked ? ticket?.blocked_reason : null} busy={busy} onCancel={() => setDialog(null)}
         onConfirm={reason => { void run(() => board.block(project.id, reason, actionKey()), blocked ? 'Motivo actualizado' : 'Ticket bloqueado').then(ok => { if (ok) setDialog(null) }) }} />

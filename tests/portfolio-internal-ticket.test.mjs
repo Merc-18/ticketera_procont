@@ -72,7 +72,7 @@ test('Prioridad en semáforo: las cuatro prioridades usan clases propias (Bajo v
   assert.deepEqual(Object.keys(PRIORITY_BAR).sort(), ['high', 'low', 'medium', 'urgent'])
 })
 
-// Equipo › Proyectos (30/11/2026): contenedor técnico «Gestión» resuelto del catálogo, nunca por UUID fijo.
+// Equipo › Features (30/11/2026): contenedor técnico «Gestión» resuelto del catálogo, nunca por UUID fijo.
 import { resolveProjectContainer, projectNameTaken, projectErrorMessage, PROJECT_CONTAINER_NAME } from '../src/lib/portfolio-model.ts'
 test('Project container: exactly one active «Gestión»; missing, inactive or duplicated blocks creation without naming it', () => {
   const g = (id, extra = {}) => ({ id, name: 'Gestión', description: null, is_active: true, sort_order: 1, ...extra })
@@ -89,10 +89,10 @@ test('Project container: exactly one active «Gestión»; missing, inactive or d
 test('Project names are unique across technical parents; RPC errors never mention portfolios', () => {
   const list = [{ id: 'a', portfolio_id: 'p1', name: 'Mesa de ayuda', description: null, is_active: true, sort_order: 1 }]
   assert.equal(projectNameTaken(list, '  MESA de ayuda '), true)
-  assert.equal(projectNameTaken(list, 'Mesa de ayuda', 'a'), false, 'editar el mismo proyecto')
+  assert.equal(projectNameTaken(list, 'Mesa de ayuda', 'a'), false, 'editar el mismo Feature')
   assert.equal(projectNameTaken(list, '   '), false)
   for (const m of ['Ya existe una iniciativa con ese nombre en el portafolio', 'Portafolio activo requerido', 'Iniciativa no encontrada en ese portafolio', 'Nombre de la iniciativa requerido', 'otro error del portafolio'])
     assert.doesNotMatch(projectErrorMessage(m), /portafolio|iniciativa/i)
-  assert.equal(projectErrorMessage('Ya existe una iniciativa con ese nombre en el portafolio'), 'Ya existe un proyecto con ese nombre.')
+  assert.equal(projectErrorMessage('Ya existe una iniciativa con ese nombre en el portafolio'), 'Ya existe una Feature con ese nombre.')
   assert.equal(projectErrorMessage('permission denied'), 'permission denied')
 })

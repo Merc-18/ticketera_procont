@@ -1,0 +1,34 @@
+{
+  "executor": "Codex",
+  "branch": "fix/pre-pwa-features-card-operations-20261201",
+  "audited_head": "cb71e09a4327677dd8a168cad73c70ab03ae1036",
+  "node": {
+    "pass": 228,
+    "fail": 0,
+    "skip": 0
+  },
+  "ui_full": {
+    "pass": 217,
+    "fail": 0,
+    "skip": 6
+  },
+  "ui_final_counter_subset": {
+    "pass": 11,
+    "fail": 0,
+    "skip": 0,
+    "not_additive_to_full": true
+  },
+  "postgresql_local": {
+    "pass": 27,
+    "fail": 0,
+    "auth_storage_stubs": true
+  },
+  "typescript": "PASS",
+  "build": "PASS",
+  "visual_score": 8.8,
+  "production_mutations": false,
+  "remote_migrations": false,
+  "pwa_suspended": true,
+  "merge": false,
+  "deploy": false
+}

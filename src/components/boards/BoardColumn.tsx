@@ -14,6 +14,7 @@ interface Props {
     icon: IconName
   }
   projects: Array<{ project: Project; flow: ProjectFlow }>
+  onDuplicate?: (project: Project) => void
   onProjectClick: (item: { project: Project; flow: ProjectFlow }) => void
   users?: User[]
   selectionMode?: boolean
@@ -27,7 +28,7 @@ interface Props {
  * superior, borde, icono y contador en su tono); el cuerpo es neutro (30/11/2026) para que las tarjetas destaquen
  * por su color personal.
  */
-export default function BoardColumn({ phase, projects, onProjectClick, users = [], selectionMode, selectedIds, onSelect, procontCodeId, products }: Props) {
+export default function BoardColumn({ phase, projects, onProjectClick, users = [], selectionMode, selectedIds, onSelect, procontCodeId, products, onDuplicate }: Props) {
   const blocked = projects.filter(p => p.project.is_blocked).length
   return (
     <section className="board-column flex-shrink-0 w-72" data-stage={stageTone(phase.id)} aria-label={`${phase.title}: ${projects.length} tickets`}>
@@ -68,6 +69,7 @@ export default function BoardColumn({ phase, projects, onProjectClick, users = [
                     className={`${snapshot.isDragging ? 'is-dragging' : ''} ${snapshot.isDropAnimating ? 'is-drop-animating' : ''}`}
                   >
                     <ProjectCard
+                      onDuplicate={onDuplicate ? () => onDuplicate(item.project) : undefined}
                       products={products}
                       project={item.project}
                       flow={item.flow}

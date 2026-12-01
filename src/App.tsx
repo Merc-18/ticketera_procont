@@ -183,17 +183,17 @@ function Dashboard() {
               <h1 className="view-title"><ControlLabel icon="team">Equipo</ControlLabel></h1>
               <p className="text-gray-600 text-sm mt-1">
                 {isAdminOrSuperAdmin
-                  ? 'Usuarios, carga de trabajo y proyectos del equipo'
-                  : 'Carga de trabajo y proyectos del equipo'}
+                  ? 'Usuarios, carga de trabajo y Features del equipo'
+                  : 'Carga de trabajo y Features del equipo'}
               </p>
             </div>
 
-            {/* Equipo (30/11/2026): usuarios internos, carga de trabajo y Proyectos (sin administración visible de portafolios). */}
+            {/* Equipo (30/11/2026): usuarios internos, carga de trabajo y Features (sin administración visible de portafolios). */}
             <div role="tablist" aria-label="Secciones de Equipo" className="team-tabs segmented mb-6">
               {([
                 ...(isAdminOrSuperAdmin ? [['usuarios', 'Usuarios', 'key']] : []),
                 ['carga', 'Carga de trabajo', 'chart'],
-                ['proyectos', 'Proyectos', 'layers'],
+                ['proyectos', 'Features', 'layers'],
                 ...(isAdminOrSuperAdmin ? [['papelera', 'Papelera', 'trash']] : []),
                 ...(isSuperAdmin ? [['areas', 'Catálogos', 'tickets']] : []),
               ] as [typeof adminSubTab, string, IconName][]).map(([tab, label, icon]) => (

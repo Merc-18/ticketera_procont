@@ -1,0 +1,100 @@
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✔ [light] Mi color: 10 opciones, asignación actual conservada, ocupados no elegibles; Kanban y Tabla coherentes (3001.686592ms)
+✔ [dark] Mi color: 10 opciones, asignación actual conservada, ocupados no elegibles; Kanban y Tabla coherentes (1353.740793ms)
+✔ Mi color: un color retirado se conserva y se informa; con los 10 ocupados no se repite ninguno (2258.037762ms)
+✔ [light] Barra de Boards: sin Área, filtros vigentes y dos filas compactas (1680.889031ms)
+✔ [dark] Barra de Boards: sin Área, filtros vigentes y dos filas compactas (1551.129752ms)
+✔ Barra de Boards responsive: 1920, 1440, 768, 390, 360 y 320 sin desbordar y con objetivos de 44 px (6425.163417ms)
+✔ [light] Dashboard: «Tickets por estudio» sustituye a Áreas; conteo paginado exacto, periodo y sin estudio (914.510119ms)
+✔ [dark] Dashboard: «Tickets por estudio» sustituye a Áreas; conteo paginado exacto, periodo y sin estudio (932.212661ms)
+✔ [light] Checklist: tarjeta existente en Analysis sin tareas → sugerencias y alta explícita sin tocar lo completado (1354.505194ms)
+✔ [dark] Checklist: tarjeta existente en Analysis sin tareas → sugerencias y alta explícita sin tocar lo completado (1363.586407ms)
+✔ Checklist: edición manual, eliminación y alta conservan el resto de tareas (1519.912487ms)
+✔ Checklist: cambiar de fase NO materializa tareas; cada fase vacía sugiere 3 y se agregan solo con la acción explícita (2017.236151ms)
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✔ after refined cards light 320px: active, completed, archived (3197.712378ms)
+✔ after refined cards light 390px: active, completed, archived (1648.27359ms)
+✔ after refined cards light 834px: active, completed, archived (1444.322666ms)
+✔ after refined cards light 1440px: active, completed, archived (1427.198693ms)
+✔ after refined cards dark 320px: active, completed, archived (1502.118653ms)
+✔ after refined cards dark 390px: active, completed, archived (1356.500445ms)
+✔ after refined cards dark 834px: active, completed, archived (1496.073202ms)
+✔ after refined cards dark 1440px: active, completed, archived (1359.275586ms)
+✔ Full metadata stays in detail: product, subproduct, project, INT/REQ, requester and area without portfolio (1009.194835ms)
+✔ Assignment is available only inside ticket detail and preserves the existing RPC/flow (1141.004052ms)
+✔ Selection mode: mouse, Enter/Space, Escape, Cancel and normal keyboard drag/open (no-preference) (1668.667633ms)
+✔ Selection mode: mouse, Enter/Space, Escape, Cancel and normal keyboard drag/open (reduce) (1685.364806ms)
+✔ Existing bulk RPC: exact selected IDs, priority and archive, for superadmin/admin/developer (14420.035846ms)
+✔ Bulk failure keeps selection; busy guard, filter reset, view change and mobile action bar (2444.107913ms)
+✔ Viewer: no selection/bulk actions, normal keyboard access to ticket remains (724.391108ms)
+✔ Dependent subproduct and independent project combine with all filters, search and clear (light) (1371.122813ms)
+✔ Dependent subproduct and independent project combine with all filters, search and clear (dark) (1377.708311ms)
+✔ Obsolete portfolio preference is removed while valid project, classification and owner preferences survive (1247.117992ms)
+✔ Detail, Table, Gantt, Roadmap and CSV restore Subproducto but cards and all ticket surfaces omit Portafolio (1409.71779ms)
+✔ Internal creation enforces dependent Subproducto and sends Feature to the atomic card operation (1181.722299ms)
+✔ Project association edits derive the correct parent, allow explicit removal and preserve historical parent-only records (1881.495906ms)
+✔ Reopen, archive and server history retain their existing actions and independent audit keys (1430.961581ms)
+✔ PRE-PWA manual batch light: count, independent assignees, checklist/notes and safe upload retry (1462.362633ms)
+✔ PRE-PWA manual batch dark: count, independent assignees, checklist/notes and safe upload retry (1425.245785ms)
+✔ PRE-PWA duplicate: contextual mouse/keyboard menu and detail action create internal copy; historical author remains explicit (1705.96317ms)
+✔ PRE-PWA interrupted creation blocks a second intent and recovers the durable receipt (935.504548ms)
+✔ PRE-PWA creation/copy controls respect developer@simulado.invalid (912.349002ms)
+✔ PRE-PWA creation/copy controls respect viewer@simulado.invalid (896.051661ms)
+✔ PRE-PWA form geometry light 320px: multi-selection and duplicate dialog (1483.716493ms)
+✔ PRE-PWA form geometry light 390px: multi-selection and duplicate dialog (1465.820588ms)
+✔ PRE-PWA form geometry light 834px: multi-selection and duplicate dialog (1466.717714ms)
+✔ PRE-PWA form geometry light 1440px: multi-selection and duplicate dialog (1482.584941ms)
+✔ PRE-PWA form geometry dark 320px: multi-selection and duplicate dialog (1452.166319ms)
+✔ PRE-PWA form geometry dark 390px: multi-selection and duplicate dialog (1449.924205ms)
+✔ PRE-PWA form geometry dark 834px: multi-selection and duplicate dialog (1498.932515ms)
+✔ PRE-PWA form geometry dark 1440px: multi-selection and duplicate dialog (1482.018412ms)
+✔ Iteration2 checkbox selection is additive by tap and keyboard, with independent counters and read-only observations (1269.752437ms)
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✔ [light] Tarjeta: fondo con tinte sutil del color personal, avatar con ese color y semáforo de prioridad legible (3153.376667ms)
+✔ [dark] Tarjeta: fondo con tinte sutil del color personal, avatar con ese color y semáforo de prioridad legible (1478.147391ms)
+✔ Feature: filtro independiente, sin Portafolio en tarjeta, Tabla ni búsqueda (1295.1764ms)
+✔ Feature: el detalle deriva su padre con la RPC auditada; administración de catálogos conservada (2055.322895ms)
+✔ Feature: un developer filtra Features sin Portafolio ni gestión de catálogos (1201.436687ms)
+✔ [light] Nuevo ticket (originado por cliente): campos obligatorios, área solo con código exacto PROCONT, adjunto y payload completo (2374.171687ms)
+✔ [dark] Nuevo ticket (originado por cliente): campos obligatorios, área solo con código exacto PROCONT, adjunto y payload completo (2319.647532ms)
+✔ Nuevo ticket (interno u operativo): sin datos de cliente; solicitante opcional; payload mínimo correcto (1395.798455ms)
+✔ Responsive: barra sin Portafolio y formulario «Nuevo ticket» sin desbordes a 1440, 768, 390 y 320 (4991.22932ms)
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✔ Dashboard: sin filtros de Estudio/Área, Tickets por estudio global, Equipo y Exportar secundario (2742.444821ms)
+✔ Equipo: carga por responsable con los 5 responsables del contrato y conteos reales (964.176939ms)
+✔ Catálogo QA de subproyectos conserva IDs y relación con cada producto (919.791466ms)
+✔ Equipo › Features: lista plana sin portafolios, tickets asociados y «Tickets sin Feature» consultables (1019.574481ms)
+✔ Permisos: developer y viewer consultan Equipo; viewer no ve pestañas ni acciones de escritura (1817.023302ms)
+✔ Tarjetas compactas: Feature y responsables; metadatos completos conservados en Tabla (1221.342034ms)
+✔ Progreso: casos de checklist del contrato; sugerencias no cuentan y la fase es posición (1908.644604ms)
+✔ Confirmación: Feature directo y clasificación válida, validación y RPC atómica; también ticket independiente (2646.423066ms)
+✔ Nuevo ticket interno: campos agrupados y Feature directo y payload con IDs del contrato (1965.532087ms)
+✔ [light] Responsive 1920/1440/768/390/360/320: Dashboard, Equipo, Boards, Tabla y Requests sin desborde (13133.87702ms)
+✔ [dark] Responsive 1920/1440/768/390/360/320: Dashboard, Equipo, Boards, Tabla y Requests sin desborde (12305.986185ms)
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✔ after light desktop: hierarchy, checklist, ownership and neutral age (2921.342142ms)
+✔ after light tablet: hierarchy, checklist, ownership and neutral age (1166.592846ms)
+✔ after light mobile: hierarchy, checklist, ownership and neutral age (1123.907756ms)
+✔ after dark desktop: hierarchy, checklist, ownership and neutral age (1184.58143ms)
+✔ after dark tablet: hierarchy, checklist, ownership and neutral age (1177.095828ms)
+✔ after dark mobile: hierarchy, checklist, ownership and neutral age (1054.677015ms)
+✔ Cross-view hierarchy, real creation age and deadline-free export/form (2762.130128ms)
+✔ Completed and archived cards preserve full hierarchy, owner and own checklist (1081.480656ms)
+ℹ tests 77
+ℹ suites 0
+ℹ pass 77
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 67290.819312

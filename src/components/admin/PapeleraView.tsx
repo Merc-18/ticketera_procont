@@ -67,11 +67,11 @@ export default function PapeleraView() {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-lg font-medium text-gray-900 inline-flex items-center gap-2"><Icon name="trash" size={20} />Papelera</h2>
-          <p className="text-sm text-gray-500 mt-0.5">Proyectos eliminados antes del historial inmutable. Pueden restaurarse; no se borran definitivamente.</p>
+          <p className="text-sm text-gray-500 mt-0.5">Tickets eliminados antes del historial inmutable. Pueden restaurarse; no se borran definitivamente.</p>
         </div>
         <div className="flex items-center gap-2">
           <span className="px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-sm font-medium">
-            {projects.length} proyecto{projects.length !== 1 ? 's' : ''}
+            {projects.length} ticket{projects.length !== 1 ? 's' : ''}
           </span>
           <button
             onClick={load}
@@ -129,7 +129,7 @@ export default function PapeleraView() {
       {confirmRestore && (
         <div className="modal-backdrop fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
           <div className="modal-panel bg-surface rounded-lg max-w-sm w-full p-6 shadow-2xl">
-            <h3 className="text-lg font-medium text-gray-900 mb-2 inline-flex items-center gap-2"><Icon name="refresh" size={20} />Restaurar proyecto</h3>
+            <h3 className="text-lg font-medium text-gray-900 mb-2 inline-flex items-center gap-2"><Icon name="refresh" size={20} />Restaurar ticket</h3>
             <p className="text-sm text-gray-600 mb-6">
               El ticket volverá a los boards (activo, o terminado si ya estaba en su fase final). Queda registrado en el historial.
             </p>

@@ -1,8 +1,10 @@
 # Matriz completa de trazabilidad
 
+> Vigencia PRE-PWA 01/12/2026: [Features y operaciones de tarjetas](CARD_OPERATIONS_PRE_PWA.md) sustituye denominaciones/autorizaciones anteriores. Solo preparación y pruebas locales; PR para auditoría sin merge/despliegue ni modificación de producción. Identificadores y evidencia histórica conservados.
+
 ## Corrección frontend vigente — 30/11/2026
 
-HIER-001/002, FILTER-001 y COMPAT-001: Producto → Subproducto → Proyecto → Ticket → Checklist. Subproducto se restaura fuera de tarjetas y Portafolio se retira de tickets internos; la decisión de PR #10 queda sustituida. [Regresiones, procedencia y límites](../validation/classification-correction-20261130/REPORT.md). El backend no se ha modificado ni revalidado con escrituras remotas.
+HIER-001/002, FILTER-001 y COMPAT-001: Producto → Subproducto → Feature → Ticket → Checklist. Subproducto se restaura fuera de tarjetas y Portafolio se retira de tickets internos; la decisión de PR #10 queda sustituida. [Regresiones, procedencia y límites](../validation/classification-correction-20261130/REPORT.md). El backend no se ha modificado ni revalidado con escrituras remotas.
 
 ## Evidencia vigente añadida — 27/11/2026
 

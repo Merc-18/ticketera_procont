@@ -1,3 +1,4 @@
+import { installCardOperationFixtures } from './card-operation-fixtures.mjs'
 // QA integral 25/11/2026 — recorridos completos con el contrato compartido QA-FICTICIO
 // (.agent-artifacts/qa-integral-20261125/shared/QA_FIXTURE_CONTRACT.md → tests/ui/qa-dataset.json).
 // Chromium real + React real; REST simulado localmente (no es E2E contra PostgreSQL). Nunca contacta servicios reales.
@@ -54,6 +55,7 @@ async function open({ role = 'superadmin', viewport = { width: 1440, height: 900
   await page.fill('#staff-modal-password', SIMULATED_PASSWORD)
   await page.getByRole('button', { name: 'Ingresar al sistema' }).click()
   await page.locator('nav[aria-label="Secciones"]').waitFor()
+  await installCardOperationFixtures(page, fixture.url, page.qa.log)
   return page
 }
 const noOverflow = async (page, name) => {
@@ -94,7 +96,7 @@ test('Equipo: carga por responsable con los 5 responsables del contrato y conteo
   const rows = await table.locator('tbody > tr:not(.workload-detail)').evaluateAll(trs => trs.map(tr => [...tr.querySelectorAll('th, td')].map(td => td.innerText.trim())))
   const names = rows.map(r => r[0])
   for (const n of ['Admin Simulado', 'Developer Simulado', 'Superadmin Simulado', 'QA-FICTICIO Analista Uno', 'QA-FICTICIO Analista Dos']) assert.ok(names.some(x => x.includes(n)), `${n} en carga`)
-  // Asignados = proyectos del snapshot cuyo flujo tiene ese responsable (activos, completados y archivados).
+  // Asignados = Features del snapshot cuyo flujo tiene ese responsable (activos, completados y archivados).
   for (const user of QA.users.filter(u => u.is_active)) {
     const expected = QA.projects.filter(p => ['active', 'completed', 'archived'].includes(p.status) && (p.project_flows ?? []).some(f => f.assigned_to === user.id)).length
     const row = rows.find(r => r[0].split('\n').includes(user.full_name))
@@ -129,22 +131,22 @@ test('Catálogo QA de subproyectos conserva IDs y relación con cada producto', 
   await page.context().close()
 })
 
-test('Equipo › Proyectos: lista plana sin portafolios, tickets asociados y «Tickets sin proyecto» consultables', async () => {
+test('Equipo › Features: lista plana sin portafolios, tickets asociados y «Tickets sin Feature» consultables', async () => {
   const page = await open()
   await nav(page, 'Equipo').click()
-  await page.getByRole('tab', { name: 'Proyectos', exact: true }).click()
+  await page.getByRole('tab', { name: 'Features', exact: true }).click()
   await page.getByRole('button', { name: /^Beneficiarios finales/ }).click()
   const benef = page.getByRole('list', { name: 'Tickets de Beneficiarios finales' })
   const expected = QA.projects.filter(p => p.initiative_id === BENEF && p.status !== 'deleted').length
   assert.equal(await benef.locator('li').count(), expected)
   await benef.getByText('QA-FICTICIO Quipu consulta de beneficiarios').waitFor()
-  // Sin proyecto = initiative_id nulo, con o sin portafolio técnico; ya no se agrupan por portafolio.
+  // Sin Feature = initiative_id nulo, con o sin portafolio técnico; ya no se agrupan por portafolio.
   const withoutProject = QA.projects.filter(p => !p.initiative_id && p.status !== 'deleted').length
-  await page.getByRole('button', { name: /^Tickets sin proyecto/ }).click()
-  assert.equal(await page.getByRole('list', { name: 'Tickets sin proyecto' }).locator('li').count(), withoutProject)
+  await page.getByRole('button', { name: /^Tickets sin Feature/ }).click()
+  assert.equal(await page.getByRole('list', { name: 'Tickets sin Feature' }).locator('li').count(), withoutProject)
   assert.doesNotMatch(await page.locator('.projects-panel').innerText(), /portafolio|Gestión/i)
-  await page.getByRole('button', { name: 'Nuevo proyecto', exact: true }).waitFor()
-  assert.equal(await page.getByRole('button', { name: /Nuevo portafolio|Nuevo proyecto en/ }).count(), 0)
+  await page.getByRole('button', { name: 'Nueva Feature', exact: true }).waitFor()
+  assert.equal(await page.getByRole('button', { name: /Nuevo portafolio|Nueva Feature en/ }).count(), 0)
   assert.deepEqual(page.errors, [])
   await page.context().close()
 })
@@ -154,14 +156,14 @@ test('Permisos: developer y viewer consultan Equipo; viewer no ve pestañas ni a
   await nav(viewer, 'Dashboard').waitFor()
   assert.equal(await viewer.getByText('Lima GMT-5').count(), 0, 'viewer no longer sees the admin clock')
   await nav(viewer, 'Equipo').click()
-  await viewer.getByText('Carga de trabajo y proyectos del equipo', { exact: true }).waitFor()
-  assert.equal(await viewer.getByText('Usuarios, carga de trabajo y proyectos del equipo', { exact: true }).count(), 0,
+  await viewer.getByText('Carga de trabajo y Features del equipo', { exact: true }).waitFor()
+  assert.equal(await viewer.getByText('Usuarios, carga de trabajo y Features del equipo', { exact: true }).count(), 0,
     'viewer sees the read-only Equipo description')
   const viewerTabs = (await viewer.getByRole('tab').allInnerTexts()).map(t => t.trim())
-  assert.deepEqual(viewerTabs, ['Carga de trabajo', 'Proyectos'], `viewer: solo secciones de lectura (${viewerTabs})`)
-  await viewer.getByRole('tab', { name: 'Proyectos', exact: true }).click()
+  assert.deepEqual(viewerTabs, ['Carga de trabajo', 'Features'], `viewer: solo secciones de lectura (${viewerTabs})`)
+  await viewer.getByRole('tab', { name: 'Features', exact: true }).click()
   await viewer.getByText('Solo lectura para tu rol.').waitFor()
-  assert.equal(await viewer.getByRole('button', { name: /Nuevo portafolio|Editar|Desactivar|Activar|Nuevo proyecto/ }).count(), 0, 'viewer: sin gestión')
+  assert.equal(await viewer.getByRole('button', { name: /Nuevo portafolio|Editar|Desactivar|Activar|Nueva Feature/ }).count(), 0, 'viewer: sin gestión')
   assert.deepEqual(viewer.errors, [])
   await viewer.context().close()
   for (const role of ['developer']) {
@@ -169,16 +171,16 @@ test('Permisos: developer y viewer consultan Equipo; viewer no ve pestañas ni a
     await nav(page, 'Equipo').click()
     const tabs = (await page.getByRole('tab').allInnerTexts()).map(t => t.trim())
     assert.ok(!tabs.includes('Usuarios'), `${role}: sin Usuarios (${tabs})`)
-    assert.ok(tabs.includes('Carga de trabajo') && tabs.includes('Proyectos'), `${role}: ${tabs}`)
-    await page.getByRole('tab', { name: 'Proyectos', exact: true }).click()
+    assert.ok(tabs.includes('Carga de trabajo') && tabs.includes('Features'), `${role}: ${tabs}`)
+    await page.getByRole('tab', { name: 'Features', exact: true }).click()
     await page.getByText('Solo lectura para tu rol.').waitFor()
-    assert.equal(await page.getByRole('button', { name: /Nuevo portafolio|Editar|Desactivar|Activar|Nuevo proyecto/ }).count(), 0, `${role}: sin gestión`)
+    assert.equal(await page.getByRole('button', { name: /Nuevo portafolio|Editar|Desactivar|Activar|Nueva Feature/ }).count(), 0, `${role}: sin gestión`)
     assert.deepEqual(page.errors, [])
     await page.context().close()
   }
 })
 
-test('Tarjetas compactas: proyecto y responsables; metadatos completos conservados en Tabla', async () => {
+test('Tarjetas compactas: Feature y responsables; metadatos completos conservados en Tabla', async () => {
   const page = await open()
   await toBoards(page)
   const cards = await page.locator('.project-card').evaluateAll(els => els.map(el => ({
@@ -197,7 +199,7 @@ test('Tarjetas compactas: proyecto y responsables; metadatos completos conservad
   for (const c of cards) {
     assert.equal(c.order[0], 'title', `${c.title}: título principal antes de cualquier jerarquía disponible`)
     assert.ok(c.order.length <= 2)
-    assert.doesNotMatch(c.text, /Sin producto|Sin subproducto|Sin proyecto específico/)
+    assert.doesNotMatch(c.text, /Sin producto|Sin subproducto|Sin Feature específico/)
     const p = active.find(x => x.id === c.id)
     assert.ok(p, `tarjeta conocida ${c.title}`)
     const ini = QA.portfolio_initiatives.find(x => x.id === p.initiative_id)?.name ?? null
@@ -213,14 +215,14 @@ test('Tarjetas compactas: proyecto y responsables; metadatos completos conservad
   await page.locator('.data-view table').waitFor()
   const rows = await page.locator('.data-view tbody tr').evaluateAll(trs => trs.map(tr => ({
     portfolio: tr.querySelector('.table-portfolio')?.textContent?.replace('Portafolio: ', '').trim() ?? null,
-    project: tr.querySelector('.card-tag-project')?.textContent?.replace('Proyecto: ', '').trim() ?? null,
+    project: tr.querySelector('.card-tag-project')?.textContent?.replace('Feature: ', '').trim() ?? null,
     number: tr.querySelector('.card-number')?.textContent?.trim(), title: tr.querySelector('[title]')?.getAttribute('title') })))
   assert.equal(rows.length, cards.length)
   for (const r of rows) {
     const p = active.find(x => x.title === r.title && (x.project_number ?? 'Interno') === r.number)
     const c = cards.find(x => x.id === p.id)
     const pf = null
-    assert.equal(r.project, c.project, `${r.title}: mismo proyecto; Tabla conserva explicación de ausencia`)
+    assert.equal(r.project, c.project, `${r.title}: mismo Feature; Tabla conserva explicación de ausencia`)
     assert.equal(r.portfolio, pf, 'Tabla no expone Portafolio')
     assert.equal(r.number, p.project_number ?? 'Interno', 'Tabla conserva identificador')
   }
@@ -261,7 +263,7 @@ test('Progreso: casos de checklist del contrato; sugerencias no cuentan y la fas
   await page.context().close()
 })
 
-test('Confirmación: Proyecto directo y clasificación válida, validación y RPC atómica; también ticket independiente', async () => {
+test('Confirmación: Feature directo y clasificación válida, validación y RPC atómica; también ticket independiente', async () => {
   const page = await open()
   await nav(page, 'Requests').click()
   const pending = page.locator('.request-card').filter({ hasText: PENDING_FIRST.title })
@@ -273,9 +275,9 @@ test('Confirmación: Proyecto directo y clasificación válida, validación y RP
   await dialog.locator('#validation-code').selectOption({ label: 'ARAPA' })
   await dialog.locator('#validation-responsible').selectOption(DEVELOPER)
   const confirm = dialog.getByRole('button', { name: 'Aceptar y crear trabajo' })
-  // Sin elección explícita no se confirma; el proyecto exige portafolio.
+  // Sin elección explícita no se confirma; la Feature exige portafolio.
   assert.equal(await confirm.isDisabled(), true)
-  assert.equal(await dialog.locator('#validation-project').isDisabled(), false, 'selección directa de proyecto')
+  assert.equal(await dialog.locator('#validation-project').isDisabled(), false, 'selección directa de Feature')
   assert.equal(await dialog.locator('#validation-portfolio').count(),0)
   const projects = await dialog.locator('#validation-project option').evaluateAll(o => o.map(x => x.value).filter(Boolean))
   assert.ok(projects.includes(BENEF)&&projects.includes(CIERRE)&&projects.includes('none'))
@@ -293,7 +295,7 @@ test('Confirmación: Proyecto directo y clasificación válida, validación y RP
   assert.deepEqual(call.args.p_portfolio, { mode: 'portfolio', portfolio_id: GESTION, initiative_id: BENEF })
   assert.equal(page.qa.log.filter(l => l.name === 'set_project_portfolio').length, 0, 'sin segunda escritura separada')
 
-  // Ticket independiente: no envía portafolio ni proyecto.
+  // Ticket independiente: no envía portafolio ni Feature.
   await page.keyboard.press('Escape').catch(() => {})
   await page.waitForTimeout(300)
   const other = page.locator('.request-card').filter({ hasText: PENDING_SECOND.title })
@@ -312,7 +314,7 @@ test('Confirmación: Proyecto directo y clasificación válida, validación y RP
   await page.context().close()
 })
 
-test('Nuevo ticket interno: campos agrupados y Proyecto directo y payload con IDs del contrato', async () => {
+test('Nuevo ticket interno: campos agrupados y Feature directo y payload con IDs del contrato', async () => {
   const page = await open()
   await toBoards(page)
   await page.getByRole('button', { name: /Nuevo ticket/ }).click()
@@ -321,18 +323,18 @@ test('Nuevo ticket interno: campos agrupados y Proyecto directo y payload con ID
   assert.equal(await dialog.getByText('Solicitante (cliente)').count(), 0, 'sin datos de cliente en modo interno')
   await dialog.locator('#nt-title').fill('QA-FICTICIO Alta interna de prueba')
   await dialog.locator('#nt-description').fill('QA-FICTICIO: verificación local de la jerarquía.')
-  await dialog.locator('#nt-assignee').selectOption(DEVELOPER)
+  await dialog.locator(`input[name="assignees"][value="${DEVELOPER}"]`).check()
   assert.equal(await dialog.locator('#nt-portfolio').count(),0)
   assert.ok((await dialog.locator('#nt-project option').evaluateAll(o=>o.map(x=>x.value))).includes(CIERRE))
   await dialog.locator('#nt-project').selectOption(CIERRE)
   await dialog.getByRole('button', { name: 'Crear ticket' }).click()
   await page.waitForTimeout(500)
-  const call = page.qa.log.find(l => l.name === 'create_internal_ticket')
-  assert.ok(call, 'crea por la RPC existente')
-  assert.equal(call.args.p_payload.mode, 'internal')
-  assert.equal(call.args.p_payload.portfolio_id, OPERACIONES)
-  assert.equal(call.args.p_payload.initiative_id, CIERRE)
-  assert.equal(call.args.p_payload.requester_email, undefined)
+  const call = page.qa.log.find(l => l.name === 'prepare_card_operation')
+  assert.ok(call, 'prepara un único lote; la confirmación es transaccional')
+  assert.equal(call.args.p_payload.data.mode, 'internal')
+  assert.equal(call.args.p_payload.data.portfolio_id, undefined)
+  assert.equal(call.args.p_payload.data.initiative_id, CIERRE)
+  assert.equal(call.args.p_payload.data.requester_email, undefined)
   assert.deepEqual(page.errors, [])
   await page.context().close()
 })
@@ -345,7 +347,7 @@ for (const theme of ['light', 'dark']) {
       await page.locator('.stat-card').first().waitFor()
       await noOverflow(page, `dashboard ${w}`)
       await nav(page, 'Equipo').click()
-      for (const tab of ['Usuarios', 'Carga de trabajo', 'Proyectos']) {
+      for (const tab of ['Usuarios', 'Carga de trabajo', 'Features']) {
         await page.getByRole('tab', { name: tab }).click(); await page.waitForTimeout(250)
         await noOverflow(page, `equipo ${tab} ${w}`)
       }

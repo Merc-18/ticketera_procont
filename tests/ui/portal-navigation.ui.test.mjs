@@ -201,8 +201,8 @@ const TABS = {
   admin: ['Dashboard', 'Boards', 'Requests', 'Equipo'],
   superadmin: ['Dashboard', 'Boards', 'Requests', 'Equipo'],
 }
-const EQUIPO = { viewer: ['Carga de trabajo', 'Proyectos'], developer: ['Carga de trabajo', 'Proyectos'], admin: ['Usuarios', 'Carga de trabajo', 'Proyectos', 'Papelera'],
-  superadmin: ['Usuarios', 'Carga de trabajo', 'Proyectos', 'Papelera', 'Catálogos'] }
+const EQUIPO = { viewer: ['Carga de trabajo', 'Features'], developer: ['Carga de trabajo', 'Features'], admin: ['Usuarios', 'Carga de trabajo', 'Features', 'Papelera'],
+  superadmin: ['Usuarios', 'Carga de trabajo', 'Features', 'Papelera', 'Catálogos'] }
 async function staffLogin(page, role) {
   await page.getByRole('button', { name: /Acceso del equipo de TI/ }).click()
   await page.fill('input[type=email]', Object.keys(STAFF).find(e => STAFF[e].role === role))
@@ -247,7 +247,7 @@ test('13. Exportaciones sin métricas SLA ficticias; datos por ticket del servid
   }
   const completed = await csvOf(/Completados CSV/)
   assert.deepEqual(completed[0], ['Número', 'Ticket', 'Área', 'Prioridad', 'Tipo', 'Inicio de trabajo', 'Finalización',
-    'Cycle Time (d)', 'Lead Time (d)', 'Estado de la métrica', 'Producto', 'Subproducto', 'Proyecto', 'Antigüedad'])
+    'Cycle Time (d)', 'Lead Time (d)', 'Estado de la métrica', 'Producto', 'Subproducto', 'Feature', 'Antigüedad'])
   assert.equal(completed.length, 3, 'solo los tickets terminados (no el que está en proceso)')
   const byReq = Object.fromEntries(completed.slice(1).map(r => [r[0], r]))
   assert.deepEqual(byReq['REQ26-9201'].slice(5, 10), ['2026-11-03', '2026-11-06', '3.0', '5.0', 'Completa'])
@@ -264,7 +264,7 @@ test('14. No se disparan alertas SLA heredadas (sin inserciones de notificacione
   assert.equal(existsSync(`${ROOT}/src/hooks/useSlaWarnings.ts`), false)
   const before = fixture.log.length
   const page = await open(viteMock.url, '/portal', VIEWPORTS.escritorio)
-  await staffLogin(page, 'admin')   // proyecto simulado con sla_target_date heredada para mañana
+  await staffLogin(page, 'admin')   // ticket simulado con sla_target_date heredada para mañana
   await page.waitForTimeout(1500)
   const inserts = fixture.log.slice(before).filter(r => r.path === '/rest/v1/notifications' && r.method === 'POST')
   assert.deepEqual(inserts, [])

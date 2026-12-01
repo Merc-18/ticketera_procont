@@ -12,7 +12,7 @@ import type { Portfolio, Initiative } from './portfolio-model.ts'
 //    pedido, se sigue pidiendo) hasta reunir exactamente el total.
 // 4. Falla —sin producir un CSV parcial— si una página da error, si el total cambia entre páginas,
 //    si una página llega vacía antes de completar, si hay duplicados o una fila no terminada.
-// 5. Los datos de proyecto se leen por lotes acotados de ids (nunca una única consulta sujeta al
+// 5. Los datos de tickets se leen por lotes acotados de ids (nunca una única consulta sujeta al
 //    mismo límite de filas).
 import type { TicketPerformance } from '../../contracts/ticket-metrics-client.d.mts'
 
@@ -76,7 +76,7 @@ export interface ProjectInfo { id: string; title: string; priority: string; proj
 export interface ExportHierarchy { products: ProductCatalog; portfolios: { portfolios: Portfolio[]; initiatives: Initiative[] } }
 const EMPTY_HIERARCHY: ExportHierarchy = { products: EMPTY_PRODUCTS, portfolios: { portfolios: [], initiatives: [] } }
 
-/** Datos descriptivos de los proyectos por lotes acotados (cada lote < límite de filas). */
+/** Datos descriptivos de los tickets por lotes acotados (cada lote < límite de filas). */
 export async function fetchProjects(client: ExportClient, ids: string[], chunkSize = PROJECT_CHUNK_SIZE) {
   const unique = [...new Set(ids)]
   const byId = new Map<string, ProjectInfo>()
@@ -85,7 +85,7 @@ export async function fetchProjects(client: ExportClient, ids: string[], chunkSi
     const result = await (client.from('projects').select('id, title, priority, project_type, created_at, portfolio_id, initiative_id, requests(requester_area, system_id, subsystem_id)') as ProjectQuery)
       .in('id', chunk)
     if (result.error || !Array.isArray(result.data) || result.data.length > chunk.length) {
-      throw new ExportError('No se pudieron cargar los datos de los proyectos. No se descargó ningún archivo.')
+      throw new ExportError('No se pudieron cargar los datos de los tickets. No se descargó ningún archivo.')
     }
     for (const p of result.data as ProjectInfo[]) byId.set(p.id, p)
   }
@@ -105,7 +105,7 @@ const days = (seconds: number | null) => seconds == null ? '' : (Number(seconds)
 const limaDate = (iso: string | null) => iso ? new Date(iso).toLocaleDateString('en-CA', { timeZone: 'America/Lima' }) : ''
 
 export const COMPLETED_HEADERS = ['Número', 'Ticket', 'Área', 'Prioridad', 'Tipo', 'Inicio de trabajo', 'Finalización',
-  'Cycle Time (d)', 'Lead Time (d)', 'Estado de la métrica', 'Producto', 'Subproducto', 'Proyecto', 'Antigüedad']
+  'Cycle Time (d)', 'Lead Time (d)', 'Estado de la métrica', 'Producto', 'Subproducto', 'Feature', 'Antigüedad']
 
 /** Filas del CSV: valores desconocidos quedan vacíos y su motivo en «Estado de la métrica». */
 export function completedRows(done: TicketPerformance[], projects: Map<string, ProjectInfo>, hierarchy: ExportHierarchy = EMPTY_HIERARCHY) {

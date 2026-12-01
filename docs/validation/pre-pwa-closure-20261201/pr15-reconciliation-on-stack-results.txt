@@ -1,0 +1,18 @@
+PASS Repositorio con 25 versiones previas a la correctiva (22 main + 3 reconciliadas)
+PASS Antes de la correctiva la variable de sesión omitía la validación y registraba test_record_dismissed (riesgo S-1 reproducido)
+PASS La correctiva es solo DDL: solicitudes y eventos (incluido test_record_dismissed) idénticos por huella
+PASS Sin excepción por variable de sesión, RPC puntual eliminada, restricción con test_record_dismissed y mensajes originales
+PASS Prueba negativa S-1b: con la variable fijada, la decisión sin código de estudio se rechaza y la solicitud sigue pendiente
+PASS Instalación limpia de 27 migraciones sin fallos: el no-op 200823 no repite la purga y el estado de seguridad coincide
+{
+ "pass": 6,
+ "fail": 0,
+ "checks": [
+  "Repositorio con 25 versiones previas a la correctiva (22 main + 3 reconciliadas)",
+  "Antes de la correctiva la variable de sesión omitía la validación y registraba test_record_dismissed (riesgo S-1 reproducido)",
+  "La correctiva es solo DDL: solicitudes y eventos (incluido test_record_dismissed) idénticos por huella",
+  "Sin excepción por variable de sesión, RPC puntual eliminada, restricción con test_record_dismissed y mensajes originales",
+  "Prueba negativa S-1b: con la variable fijada, la decisión sin código de estudio se rechaza y la solicitud sigue pendiente",
+  "Instalación limpia de 27 migraciones sin fallos: el no-op 200823 no repite la purga y el estado de seguridad coincide"
+ ]
+}

@@ -1,3 +1,5 @@
+import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import type { DraggableProvidedDragHandleProps } from '@hello-pangea/dnd'
 import Icon from '../ui/Icon'
 import type { Project, ProjectFlow, User } from '../../types/database.types'
@@ -20,6 +22,7 @@ interface Props {
   project: ProjectWithArea
   flow: ProjectFlow
   onClick: () => void
+  onDuplicate?: () => void
   users?: User[]
   selectionMode?: boolean
   dragHandleProps?: DraggableProvidedDragHandleProps | null
@@ -27,7 +30,19 @@ interface Props {
   onSelect?: (projectId: string) => void
 }
 
-export default function ProjectCard({ project, flow, onClick, users = [], selected, onSelect, selectionMode = false, dragHandleProps, products, className = '' }: Props) {
+export default function ProjectCard({ project, flow, onClick, users = [], selected, onSelect, selectionMode = false, dragHandleProps, products, onDuplicate, className = '' }: Props) {
+  const [menu, setMenu] = useState<{ x: number; y: number } | null>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
+  const cardRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!menu) return
+    menuRef.current?.querySelector<HTMLButtonElement>('button')?.focus()
+    const close = (e: Event) => { if (!menuRef.current?.contains(e.target as Node)) setMenu(null) }
+    const escape = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); setMenu(null); cardRef.current?.focus() } }
+    document.addEventListener('pointerdown', close); document.addEventListener('keydown', escape)
+    return () => { document.removeEventListener('pointerdown', close); document.removeEventListener('keydown', escape) }
+  }, [menu])
+  const openMenu = (x: number, y: number) => setMenu({ x: Math.max(8, Math.min(x, window.innerWidth - 220)), y: Math.max(8, Math.min(y, window.innerHeight - 65)) })
   const ownerColors = useOwnerColors()
   const owner = ownerClass(ownerColors, flow.assigned_to)
 
@@ -46,16 +61,22 @@ export default function ProjectCard({ project, flow, onClick, users = [], select
   const owners = assignedUsers.length
   const activate = () => selectionMode && onSelect ? onSelect(project.id) : onClick()
   return (
+    <>
     <div
+      ref={cardRef}
       {...dragHandleProps}
       role="button"
       tabIndex={0}
       aria-label={`${selectionMode ? 'Seleccionar' : 'Abrir'} ${project.title}`}
       aria-pressed={selectionMode ? !!selected : undefined}
       aria-describedby={selectionMode ? 'kanban-selection-help' : dragHandleProps?.['aria-describedby']}
+      aria-haspopup={onDuplicate && !selectionMode ? 'menu' : undefined}
+      aria-keyshortcuts={onDuplicate && !selectionMode ? 'Shift+F10' : undefined}
+      onContextMenu={e => { if (onDuplicate && !selectionMode) { e.preventDefault(); openMenu(e.clientX, e.clientY) } }}
       onClick={activate}
       onKeyDown={e => {
         if (e.target !== e.currentTarget) return
+        if (onDuplicate && !selectionMode && (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10'))) { e.preventDefault(); e.stopPropagation(); const r = e.currentTarget.getBoundingClientRect(); openMenu(r.left + 20, r.top + 20); return }
         // Space keeps the existing keyboard drag in normal Kanban mode.
         if (e.key === 'Enter' || (e.key === ' ' && !dragHandleProps)) {
           e.preventDefault(); e.stopPropagation(); activate()
@@ -102,5 +123,10 @@ export default function ProjectCard({ project, flow, onClick, users = [], select
         </div>}
       </div>
     </div>
+    {menu && onDuplicate && createPortal(<div ref={menuRef} role="menu" aria-label="Acciones de tarjeta" className="card-context-menu" style={{ left: menu.x, top: menu.y }}
+      onKeyDown={e => { if (e.key === 'Tab') { setMenu(null); cardRef.current?.focus() } }}>
+      <button role="menuitem" className="ui-button ui-button-secondary" onClick={e => { e.stopPropagation(); setMenu(null); onDuplicate() }}>Duplicar tarjeta</button>
+    </div>, document.body)}
+    </>
   )
 }

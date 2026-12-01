@@ -1,0 +1,23 @@
+{
+  "executor": "Codex",
+  "recorded_at_lima": "2026-12-01T12:57:31.248074-05:00",
+  "base_sha": "f46024bc43cb4e7e173e69d981da3f9e16f0c7d1",
+  "branch": "fix/pre-pwa-features-card-operations-20261201",
+  "tests": {
+    "node_distinct_pass": 34,
+    "ui_distinct_verified": 86,
+    "database_local_pass": 23,
+    "baseline_visual": 8,
+    "typescript_build": "PASS"
+  },
+  "limits": "PostgreSQL 17 real, Auth/Storage stubs; Chromium/React real with local service fixtures. No hosted E2E or production mutations. No merge/deploy authorized.",
+  "pwa_changes": false,
+  "pr15_included": false,
+  "visual_scores": {
+    "hierarchy": 9,
+    "density": 8.5,
+    "alignment": 9,
+    "legibility": 9,
+    "responsive": 8
+  }
+}

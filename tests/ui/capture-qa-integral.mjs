@@ -117,9 +117,9 @@ for (const theme of ['light', 'dark']) {
     await staff(page)
     await shot(page, 'D Panel', 'Dashboard', DATA_INTERNAL)
     await nav(page, 'Equipo').click(); await page.waitForTimeout(500)
-    for (const tab of ['Usuarios', 'Carga de trabajo', 'Proyectos']) {
+    for (const tab of ['Usuarios', 'Carga de trabajo', 'Features']) {
       await page.getByRole('tab', { name: tab }).click(); await page.waitForTimeout(500)
-      if (tab === 'Proyectos') await page.getByRole('button', { name: /Beneficiarios finales/ }).click().catch(() => {})
+      if (tab === 'Features') await page.getByRole('button', { name: /Beneficiarios finales/ }).click().catch(() => {})
       await shot(page, 'D Panel', `Equipo ${tab}`, DATA_INTERNAL)
     }
     await nav(page, 'Boards').click(); await page.locator('.project-card').first().waitFor(); await page.waitForTimeout(400)

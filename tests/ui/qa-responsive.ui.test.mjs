@@ -47,7 +47,7 @@ const box = loc => loc.boundingBox()
 const noPageOverflow = page => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)
 
 for (const [width, theme] of [[320, 'light'], [390, 'dark']]) {
-  test(`[QA ${width}px ${theme}] Dashboard, Boards, bandeja y proyectos sin encajonar texto`, async () => {
+  test(`[QA ${width}px ${theme}] Dashboard, Boards, bandeja y Features sin encajonar texto`, async () => {
     const page = await login(width, theme)
 
     // Dashboard: la nota del periodo usa el ancho de la barra (antes ~170 px a 320 px).
@@ -102,9 +102,9 @@ for (const [width, theme] of [[320, 'light'], [390, 'dark']]) {
     assert.equal(cols, 1, 'ficha del solicitante en una columna')
     await page.keyboard.press('Escape')
 
-    // Proyectos: el contador «N tickets» nunca se parte en dos líneas.
+    // Features: el contador «N tickets» nunca se parte en dos líneas.
     await page.getByRole('button', { name: /^Equipo/ }).click()
-    await page.getByRole('tab', { name: 'Proyectos', exact: true }).click()
+    await page.getByRole('tab', { name: 'Features', exact: true }).click()
     const counts = page.locator('.project-count')
     await counts.first().waitFor()
     for (const h of await counts.evaluateAll(els => els.map(e => e.getBoundingClientRect().height)))

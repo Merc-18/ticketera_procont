@@ -1,10 +1,12 @@
 # Arquitectura técnica
 
+> Vigencia PRE-PWA 01/12/2026: [Features y operaciones de tarjetas](CARD_OPERATIONS_PRE_PWA.md) sustituye denominaciones/autorizaciones anteriores. Solo preparación y pruebas locales; PR para auditoría sin merge/despliegue ni modificación de producción. Identificadores y evidencia histórica conservados.
+
 Revisión: **20/11/2026** · Código de referencia: **`c857a727c8e7640bbce8daada940f973acbf013e`**.
 
 Fuente oficial de requisitos: [PRODUCT_REQUIREMENTS.md](PRODUCT_REQUIREMENTS.md).
 
-Corrección vigente de PR #10 (30/11/2026): Producto (`catalog_systems`) → Subproducto (`catalog_subsystems`) → Proyecto (`portfolio_initiatives`) → Ticket (`public.projects`) → Checklist. El frontend conserva los contratos: selecciona Proyecto y deriva su `portfolio_id` real; no presenta Portafolio como dimensión interna de tickets. Subproducto se restaura fuera de las tarjetas y depende de Producto. Sin cambios de backend, estructuras o datos.
+Corrección vigente de PR #10 (30/11/2026): Producto (`catalog_systems`) → Subproducto (`catalog_subsystems`) → Feature (`portfolio_initiatives`) → Ticket (`public.projects`) → Checklist. El frontend conserva los contratos: selecciona Feature y deriva su `portfolio_id` real; no presenta Portafolio como dimensión interna de tickets. Subproducto se restaura fuera de las tarjetas y depende de Producto. Sin cambios de backend, estructuras o datos.
 
 ## Límites del sistema y dependencias
 

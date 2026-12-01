@@ -7,7 +7,7 @@ export interface RpcClient {
   rpc(name: string, args: Record<string, unknown>): PromiseLike<{ data: any; error: unknown }>
 }
 export interface SubmissionReceipt { id: string; request_number: string; tracking_token: string }
-/** Clasificación del ticket por catálogos (estudio, proyecto/subproyecto, área/subárea). */
+/** Clasificación del ticket por catálogos (estudio, producto/subproducto, área/subárea). */
 export interface RequestClassification {
   studio_id: string; system_id: string; subsystem_id?: string | null; area_id?: string | null; subarea_id?: string | null
 }
@@ -20,7 +20,7 @@ export interface PublicTracking {
 export interface InternalClassification {
   studio_code_id: string; subsystem_id?: string | null; area_id?: string | null; subarea_id?: string | null
 }
-/** Proyectos nuevos (M12): solo Development, con responsable principal obligatorio y sin SLA. */
+/** Tickets nuevos (M12): solo Development, con responsable principal obligatorio y sin SLA. */
 export type InternalProjectInput = Pick<Project, 'title' | 'description' | 'priority'> & {
   assigned_dev: string; area?: string; requester_name?: string
 }
@@ -37,7 +37,7 @@ export interface InternalTicketInput {
   requested_priority?: Project['priority']; area_id?: string | null; subarea_id?: string | null
 }
 export interface InternalTicketReceipt { project: Project; request_number: string; request_id: string }
-/** Decisión de portafolio al confirmar: independiente (explícito) o portafolio con proyecto opcional. */
+/** Decisión de portafolio al confirmar: independiente (explícito) o portafolio con Feature opcional. */
 export type PortfolioDecision = { mode: 'independent' } | { mode: 'portfolio'; portfolio_id: string; initiative_id?: string | null }
 export interface ApprovalInput {
   priority: Project['priority']; assigned_dev: string; title?: string
@@ -87,7 +87,7 @@ export function createOperations(client: RpcClient) {
         assigned_dev: data.assigned_dev }
       return attempt.run('create_internal_project', { p_payload: payload }, async args => {
         const project = await value<Project>('create_internal_project', args)
-        if (!uuidPattern.test(project.id) || !project.request_id) throw new Error('No se confirmó el proyecto. Reintenta con los mismos datos.')
+        if (!uuidPattern.test(project.id) || !project.request_id) throw new Error('No se confirmó el ticket. Reintenta con los mismos datos.')
         return project
       })
     },
@@ -112,7 +112,7 @@ export function createOperations(client: RpcClient) {
       })
     },
     /**
-     * Confirmación con Portafolio → Proyecto (M20, approve_request_with_portfolio): aprobación y asociación en una
+     * Confirmación con Portafolio → Feature (M20, approve_request_with_portfolio): aprobación y asociación en una
      * sola transacción; «independiente» queda auditado sin asociación.
      */
     async approveRequestWithPortfolio(request: Request, data: ApprovalInput, portfolio: PortfolioDecision, attempt: RpcAttempt) {

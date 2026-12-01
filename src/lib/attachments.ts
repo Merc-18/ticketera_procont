@@ -33,3 +33,16 @@ export async function listRequestAttachments(requestId: string) {
  */
 export const uploadBoardEvidence = (projectId: string, items: DeliveryItem[], completedKeys: ReadonlySet<string> = new Set()) =>
   deliverBoardEvidence(supabase, (file, key) => board.reserveEvidence(projectId, file, key), items, completedKeys)
+
+/** Independent evidence copied by an atomic card operation, combined with ordinary request evidence. */
+export async function listTicketAttachments(projectId: string, requestId?: string | null) {
+  const ordinary = requestId ? await listRequestAttachments(requestId) : []
+  const copied = await supabase.from('card_attachment_copies').select('id,name,bucket,path').eq('project_id', projectId)
+  if (copied.error && !['PGRST205','42P01'].includes(copied.error.code)) throw new Error('No se pudieron cargar los adjuntos copiados.')
+  const files = await Promise.all((copied.data ?? []).map(async f => {
+    const signed = await supabase.storage.from(f.bucket).createSignedUrl(f.path, 600)
+    if (signed.error) throw new Error('No se pudo autorizar la descarga de un adjunto copiado.')
+    return { name: f.name, url: signed.data?.signedUrl ?? null }
+  }))
+  return [...ordinary, ...files]
+}
