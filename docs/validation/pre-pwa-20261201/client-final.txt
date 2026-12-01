@@ -1,0 +1,13 @@
+✔ Manual creation deduplicates selection; two clicks share one intent, upload each independent file, commit once (6.21378ms)
+✔ Storage failure cannot call commit; durable cancellation permits cleanup before a new intent (1.011408ms)
+✔ Lost commit response preserves intent; retry returns existing receipt without another upload or creation (0.90338ms)
+✔ Interrupted operation resumes by ID and cancel of committed result never deletes files or tickets (0.243481ms)
+✔ Duplicate downloads authorized original evidence into fresh immutable objects before committing (0.285964ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 75.465138

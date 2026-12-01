@@ -18,10 +18,11 @@ const ACTION: Record<string, string> = {
   checklist_updated: 'Tarea del checklist actualizada', checklist_deleted: 'Tarea eliminada del checklist',
   completed: 'Ticket terminado (Done)', reopened: 'Ticket reabierto', archived: 'Archivado', restored: 'Restaurado',
   bulk_updated: 'Operación masiva', evidence_reserved: 'Evidencia reservada', evidence_uploaded: 'Evidencia subida',
-  // activity_logs (historial del proyecto)
-  created: 'Proyecto creado', sla_started: 'SLA iniciado (histórico)', phase_change: 'Cambio de fase (tablero)',
-  edited: 'Proyecto editado', sla_completed: 'Trabajo completado (histórico)',
-  comment: 'Comentario', comment_added: 'Comentario agregado', status_changed: 'Estado del proyecto cambiado', project_deleted: 'Proyecto eliminado', project_restored: 'Proyecto restaurado',
+  // activity_logs (historial de la Feature)
+  card_duplicated: 'Tarjeta duplicada desde otro ticket', cards_created: 'Creación manual de tarjetas',
+  created: 'Ticket creado', sla_started: 'SLA iniciado (histórico)', phase_change: 'Cambio de fase (tablero)',
+  edited: 'Ticket editado', sla_completed: 'Trabajo completado (histórico)',
+  comment: 'Comentario', comment_added: 'Comentario agregado', status_changed: 'Estado del ticket cambiado', project_deleted: 'Feature eliminado', project_restored: 'Feature restaurado',
 }
 const PRIORITY: Record<string, string> = PRIORITY_LABEL
 const ROLE: Record<string, string> = { superadmin: 'superadmin', admin: 'admin', developer: 'developer', viewer: 'viewer' }
@@ -31,7 +32,7 @@ const FLOW: Record<string, string> = { development: 'Desarrollo', administrative
 /**
  * Línea de tiempo interna del ticket (solo miembros; RLS). Combina request_events (estados generales,
  * revisión, clasificación, decisiones, fases y bloqueos registrados en el servidor) con activity_logs
- * del proyecto asociado. Identificador estable: UUID interno de la solicitud (nunca el token).
+ * de la Feature asociado. Identificador estable: UUID interno de la solicitud (nunca el token).
  */
 export default function RequestTimeline({ requestId, projectId, catalogs, refreshKey }: {
   requestId: string; projectId?: string | null; catalogs: Catalogs; refreshKey?: number
@@ -105,7 +106,7 @@ export default function RequestTimeline({ requestId, projectId, catalogs, refres
       list.push({ key: `e${e.id}`, at: e.created_at, actor, source: 'ticket', title: ACTION[e.action] ?? e.action, detail, tone })
     }
     for (const l of logs.data ?? []) {
-      // Registro anterior del proyecto (solo lectura). Bloqueos ya constan en request_events.
+      // Registro anterior de la Feature (solo lectura). Bloqueos ya constan en request_events.
       if (['blocked', 'unblocked', 'due_date_changed'].includes(l.action)) continue
       const d = (l.details ?? {}) as Record<string, any>
       const detail = l.action === 'priority_changed' ? `${PRIORITY[d.from] ?? d.from} → ${PRIORITY[d.to] ?? d.to}`

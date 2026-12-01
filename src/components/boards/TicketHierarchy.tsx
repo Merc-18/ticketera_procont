@@ -5,14 +5,14 @@ export default function TicketHierarchy({ ticket, products = EMPTY_PRODUCTS, cla
   const { product, subproduct, project } = ticketHierarchyValues(ticket, products, portfolios)
   if (compact) {
     if (!product && !project) return null
-    return <div className={`card-hierarchy card-hierarchy-compact ${className}`} aria-label="Producto → Proyecto">
+    return <div className={`card-hierarchy card-hierarchy-compact ${className}`} aria-label="Producto → Feature">
       {product && <p className="card-product-line card-tag-product" title={product}>{product}</p>}
-      {project && <p className="card-project-line card-tag-project" title={project} aria-label={`Proyecto: ${project}`}>{project}</p>}
+      {project && <p className="card-project-line card-tag-project" title={project} aria-label={`Feature: ${project}`}>{project}</p>}
     </div>
   }
   if (!product && !subproduct && !project) return null
-  return <dl className={`card-hierarchy ticket-hierarchy ${className}`} aria-label="Producto → Subproducto → Proyecto">
-    {([['Producto', 'product', product], ['Subproducto', 'subproduct', subproduct], ['Proyecto', 'project', project]] as const).map(([label, key, name]) => name &&
+  return <dl className={`card-hierarchy ticket-hierarchy ${className}`} aria-label="Producto → Subproducto → Feature">
+    {([['Producto', 'product', product], ['Subproducto', 'subproduct', subproduct], ['Feature', 'project', project]] as const).map(([label, key, name]) => name &&
       <div className="hierarchy-item" key={key}><dt>{label}</dt><dd className={`card-tag card-tag-${key}`}>{name}</dd></div>)}
   </dl>
 }

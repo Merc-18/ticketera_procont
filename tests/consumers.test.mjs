@@ -21,7 +21,7 @@ const request = { id: requestId, request_type: 'Prueba ficticia', needs_code: fa
 const draft = { requester_name: 'Persona ficticia', requester_area: 'Área ficticia', request_type: 'Prueba',
   description: 'Contenido ficticio', request_date: '', requested_date: '' }
 const assignee = '10000000-0000-4000-8000-000000000005'
-const internal = { title: ' Proyecto ficticio ', description: ' Contenido ficticio ', project_type: 'dual', priority: 'medium', assigned_dev: assignee }
+const internal = { title: ' Feature ficticio ', description: ' Contenido ficticio ', project_type: 'dual', priority: 'medium', assigned_dev: assignee }
 function rpcClient(handler = () => ({ data: receipt, error: null })) {
   const calls = []
   return { calls, rpc: async (name, args) => { calls.push({ name, args }); return handler(name, args) } }
@@ -76,7 +76,7 @@ test('manual project delegates numbering, links, flows and checklist in one RPC'
   assert.equal(client.calls.length, 1)
   assert.equal(client.calls[0].name, 'create_internal_project')
   const payload = client.calls[0].args.p_payload
-  assert.equal(payload.title, 'Proyecto ficticio')
+  assert.equal(payload.title, 'Feature ficticio')
   assert.equal(payload.area, null)
   assert.equal('due_date' in payload, false)
   assert.equal('project_number' in payload, false)
@@ -169,8 +169,8 @@ test('SDK transport contract uses the expected RPC URL and serialized arguments,
 })
 
 test('zero matched writes and permission errors are not accepted as saved records', () => {
-  assert.throws(() => requireData({ data: [], error: null }, 'Proyecto'), /no se confirmó/)
-  assert.throws(() => requireData({ data: null, error: { code: '42501', details: token } }, 'Proyecto'), /permiso/)
+  assert.throws(() => requireData({ data: [], error: null }, 'Feature'), /no se confirmó/)
+  assert.throws(() => requireData({ data: null, error: { code: '42501', details: token } }, 'Feature'), /permiso/)
   assert.equal(errorMessage({ code: '42501', details: token }).includes(token), false)
 })
 

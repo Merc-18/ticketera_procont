@@ -21,5 +21,8 @@
         { "key": "Cache-Control", "value": "no-store" }
       ]
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": { "fix/pre-pwa-features-card-operations-20261201": false }
+  }
 }

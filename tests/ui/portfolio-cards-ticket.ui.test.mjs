@@ -1,3 +1,4 @@
+import { installCardOperationFixtures } from './card-operation-fixtures.mjs'
 // M19: tarjetas (tinte del color personal, avatar, semáforo), Portafolio y alta interna con paridad.
 // DATOS FICTICIOS: Supabase sustituido por tests/ui/fixture-server.mjs y rutas locales; sin red externa.
 import test, { before, after } from 'node:test'
@@ -91,6 +92,7 @@ async function open({ theme = 'light', viewport = { width: 1440, height: 900 }, 
   await page.getByRole('button', { name: /^Boards/ }).click()
   await page.locator('.project-card').first().waitFor()
   await page.waitForFunction(() => document.querySelector('.card-hierarchy'))
+  await installCardOperationFixtures(page, fixture.url, page.rpc)
   return page
 }
 const css = (loc, prop) => loc.evaluate((el, p) => getComputedStyle(el).getPropertyValue(p).trim(), prop)
@@ -140,23 +142,23 @@ for (const theme of ['light', 'dark']) {
 }
 
 // ─────────────────────────────── PORTAFOLIO ───────────────────────────────
-test('Proyecto: filtro independiente, sin Portafolio en tarjeta, Tabla ni búsqueda', async () => {
+test('Feature: filtro independiente, sin Portafolio en tarjeta, Tabla ni búsqueda', async () => {
   const page = await open()
   const cards = await page.locator('.project-card').evaluateAll(els => els.map(el => ({ portfolio: el.querySelector('.card-tag-portfolio')?.textContent?.trim() ?? null, project: el.querySelector('.card-tag-project')?.textContent?.trim() ?? null })))
   assert.ok(cards.every(x => x.portfolio === null), 'el portafolio no se renderiza en tarjetas')
   assert.ok(cards.some(x => x.project === 'Beneficiarios finales'))
-  assert.ok(cards.some(x => x.project === null), 'sin proyecto no se renderiza una línea de ausencia')
+  assert.ok(cards.some(x => x.project === null), 'sin Feature no se renderiza una línea de ausencia')
   assert.equal(await page.getByLabel('Portafolio',{exact:true}).count(),0)
-  await page.getByLabel('Proyecto',{exact:true}).selectOption(BENEF)
+  await page.getByLabel('Feature',{exact:true}).selectOption(BENEF)
   assert.equal(await page.locator('.project-card').count(),2)
-  await page.getByLabel('Proyecto',{exact:true}).selectOption('all')
+  await page.getByLabel('Feature',{exact:true}).selectOption('all')
   await page.locator('.board-toolbar input[type=search], input[type=search]').first().fill('beneficiarios')
   assert.equal(await page.locator('.project-card').count(), 2, 'la búsqueda encuentra por portafolio')
   await page.locator('input[type=search]').first().fill('')
   await page.getByRole('button', { name: /Tabla/ }).click()
   await page.locator('.data-view table').waitFor()   // la vista Tabla se carga en diferido
   const headers = (await page.locator('.data-view thead th').allInnerTexts()).map(t => t.replace(/[↑↓↕]/g, '').trim())
-  // 25/11/2026: la Tabla usa la misma jerarquía que la tarjeta en la primera columna (Portafolio → Proyecto → Título).
+  // 25/11/2026: la Tabla usa la misma jerarquía que la tarjeta en la primera columna (Portafolio → Feature → Título).
   assert.ok(headers.includes('Ticket y jerarquía'))
   const row = page.locator('.data-view tbody tr').filter({ hasText: kanbanProjects[5].title })
   const cell = row.locator('td').first()
@@ -166,39 +168,39 @@ test('Proyecto: filtro independiente, sin Portafolio en tarjeta, Tabla ni búsqu
   await page.context().close()
 })
 
-test('Proyecto: el detalle deriva su padre con la RPC auditada; administración de catálogos conservada', async () => {
+test('Feature: el detalle deriva su padre con la RPC auditada; administración de catálogos conservada', async () => {
   const page = await open()
   await page.locator('.project-card').filter({ hasText: kanbanProjects[0].title }).click()
   const dialog = page.getByRole('dialog')
   assert.equal(await dialog.locator('#project-portfolio').count(),0)
   await dialog.locator('#project-project').selectOption(BENEF)
   await shot(page, `${STAGE}-detalle-portafolio.png`, { theme: 'light', view: 'project-portfolio' }, dialog)
-  await dialog.getByRole('button', { name: 'Guardar proyecto' }).click()
-  await page.getByText('Proyecto actualizado').waitFor()
+  await dialog.getByRole('button', { name: 'Guardar Feature' }).click()
+  await page.getByText('Feature actualizada').waitFor()
   assert.deepEqual(page.rpc.find(r => r.name === 'set_project_portfolio').args, { p_project_id: kanbanProjects[0].id, p_portfolio_id: GESTION, p_initiative_id: BENEF })
   await dialog.getByRole('button', { name: 'Cerrar' }).first().click()
   await page.getByRole('button', { name: /^Equipo/ }).click()
-  await page.getByRole('tab', { name: 'Proyectos', exact: true }).click()
+  await page.getByRole('tab', { name: 'Features', exact: true }).click()
   const manager = page.locator('.projects-panel')
   await manager.getByText('Beneficiarios finales').waitFor()
-  await shot(page, `${STAGE}-proyectos-gestion.png`, { theme: 'light', view: 'projects-manager' }, manager)
+  await shot(page, `${STAGE}-Features-gestion.png`, { theme: 'light', view: 'projects-manager' }, manager)
   assert.equal(await manager.getByRole('button', { name: 'Nuevo portafolio' }).count(), 0, 'sin administración de portafolios')
-  await manager.getByRole('button', { name: 'Nuevo proyecto', exact: true }).click()
-  await manager.getByLabel('Nombre del proyecto').fill('Finanzas')
-  await manager.getByRole('button', { name: 'Crear proyecto' }).click()
-  await page.getByText('Proyecto creado').waitFor()
+  await manager.getByRole('button', { name: 'Nueva Feature', exact: true }).click()
+  await manager.getByLabel('Nombre de la Feature').fill('Finanzas')
+  await manager.getByRole('button', { name: 'Crear Feature' }).click()
+  await page.getByText('Feature creada').waitFor()
   assert.deepEqual(page.rpc.find(r => r.name === 'save_portfolio_initiative').args, { p_payload: { portfolio_id: GESTION, name: 'Finanzas', description: null } })
   assert.equal(page.rpc.filter(r => r.name === 'save_portfolio').length, 0, 'no se crean portafolios')
   await page.context().close()
 })
 
-test('Proyecto: un developer filtra proyectos sin Portafolio ni gestión de catálogos', async () => {
+test('Feature: un developer filtra Features sin Portafolio ni gestión de catálogos', async () => {
   const page = await open({ email: 'developer@simulado.invalid' })
   assert.equal(await page.locator('.board-toolbar label').filter({ hasText: /^Portafolio/ }).count(), 0)
   await page.getByRole('button', { name: /^Equipo/ }).click()
-  assert.equal(await page.getByRole('tab', { name: 'Proyectos', exact: true }).count(), 1, 'el catálogo se consulta desde Equipo')
-  await page.getByRole('tab', { name: 'Proyectos', exact: true }).click()
-  assert.equal(await page.getByRole('button', { name: /Nuevo portafolio|Nuevo proyecto/ }).count(), 0, 'developer consulta, admin gestiona')
+  assert.equal(await page.getByRole('tab', { name: 'Features', exact: true }).count(), 1, 'el catálogo se consulta desde Equipo')
+  await page.getByRole('tab', { name: 'Features', exact: true }).click()
+  assert.equal(await page.getByRole('button', { name: /Nuevo portafolio|Nueva Feature/ }).count(), 0, 'developer consulta, admin gestiona')
   await page.context().close()
 })
 
@@ -217,7 +219,7 @@ for (const theme of ['light', 'dark']) {
     const dialog = await newTicket(page)
     await shot(page, `${STAGE}-nuevo-ticket-cliente-${theme}.png`, { theme, view: 'new-ticket-client' }, dialog)
     await dialog.getByRole('button', { name: 'Crear ticket' }).click()
-    await dialog.getByRole('alert').getByText(/Completa: Título, Descripción, Responsable principal, Solicitante, Estudio, Código interno, Producto, Tipo de solicitud/).waitFor()
+    await dialog.getByRole('alert').getByText(/Completa: Título, Descripción, Responsables, Solicitante, Estudio, Código interno, Producto, Tipo de solicitud/).waitFor()
     assert.equal(page.rpc.filter(r => r.name === 'create_internal_ticket').length, 0)
     await dialog.locator('#nt-title').fill('Error al emitir guía ficticia')
     await dialog.locator('#nt-description').fill('Detalle ficticio registrado por TI.')
@@ -246,13 +248,12 @@ for (const theme of ['light', 'dark']) {
     const selectedSub = await dialog.locator('#nt-subsystem').count() ? await dialog.locator('#nt-subsystem').inputValue() : null
     await dialog.getByRole('button', { name: 'Crear ticket' }).click()
     await page.getByText('Ticket REQ26-9990 creado con 1 adjunto(s).').waitFor()
-    const sent = page.rpc.find(r => r.name === 'create_internal_ticket').args.p_payload
-    assert.deepEqual(Object.keys(sent).sort(), ['assigned_dev', 'description', 'initial_phase', 'initiative_id', 'mode', 'portfolio_id', 'priority', 'request_type_id',
-      'requested_priority', 'requester_name', 'studio_code_id', 'studio_id', 'system_id', ...(selectedSub ? ['subsystem_id'] : []), 'title'].sort())
+    const sent = page.rpc.find(r => r.name === 'prepare_card_operation').args.p_payload.data
+    assert.equal(page.rpc.find(r => r.name === 'prepare_card_operation').args.p_payload.assignees.length,1)
     assert.equal(sent.subsystem_id ?? null, selectedSub)
     assert.equal(sent.mode, 'client'); assert.equal(sent.studio_code_id, ARAPA_CODE); assert.equal(sent.requested_priority, 'urgent'); assert.equal(sent.priority, 'high')
-    assert.equal(sent.portfolio_id, GESTION); assert.equal(sent.initiative_id, BENEF); assert.equal(sent.initial_phase, 'analysis')
-    assert.equal(page.rpc.filter(r => r.name === 'reserve_board_evidence').length, 1)
+    assert.equal(sent.portfolio_id, undefined); assert.equal(sent.initiative_id, BENEF); assert.equal(sent.initial_phase, 'analysis')
+    assert.equal(page.rpc.filter(r => r.name === 'commit_card_operation').length, 1)
     assert.equal(page.uploads.length, 1)
     assert.equal(await page.getByRole('dialog', { name: 'Nuevo ticket' }).count(), 0, 'el formulario se cierra')
     assert.deepEqual(page.errors, [])
@@ -272,8 +273,8 @@ test('Nuevo ticket (interno u operativo): sin datos de cliente; solicitante opci
   await dialog.locator('#nt-project').selectOption('none')
   await dialog.getByRole('button', { name: 'Crear ticket' }).click()
   await page.getByText('Ticket INT26-9990 creado.').waitFor()
-  const sent = page.rpc.find(r => r.name === 'create_internal_ticket').args.p_payload
-  assert.deepEqual(sent, { mode: 'internal', title: 'Actualizar certificados del servidor', description: 'Tarea operativa ficticia.', priority: 'medium', assigned_dev: STAFF['admin@simulado.invalid'].id })
+  const sent = page.rpc.find(r => r.name === 'prepare_card_operation').args.p_payload.data
+  assert.deepEqual(sent, { mode: 'internal', title: 'Actualizar certificados del servidor', description: 'Tarea operativa ficticia.', priority: 'medium', initial_phase: 'backlog', observations: '', checklist: [], initiative_id: null })
   await page.context().close()
 })
 

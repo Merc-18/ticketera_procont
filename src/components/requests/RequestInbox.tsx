@@ -234,7 +234,7 @@ export default function RequestInbox() {
                         )}
                         {projectDeleted && (
                           <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-gray-100 text-gray-600 border border-gray-300 rounded-full text-xs font-medium">
-                            <Icon name="trash" size={12} />Proyecto eliminado
+                            <Icon name="trash" size={12} />Ticket eliminado
                           </span>
                         )}
                       </div>

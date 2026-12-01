@@ -1,0 +1,63 @@
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✔ after refined cards light 320px: active, completed, archived (2721.157022ms)
+✔ after refined cards light 390px: active, completed, archived (1910.713715ms)
+✔ after refined cards light 834px: active, completed, archived (1608.617072ms)
+✔ after refined cards light 1440px: active, completed, archived (1616.320301ms)
+✔ after refined cards dark 320px: active, completed, archived (1571.62833ms)
+✔ after refined cards dark 390px: active, completed, archived (1537.372501ms)
+✔ after refined cards dark 834px: active, completed, archived (1524.559896ms)
+✔ after refined cards dark 1440px: active, completed, archived (1270.697505ms)
+✔ Full metadata stays in detail: product, subproduct, project, INT/REQ, requester and area without portfolio (1191.261404ms)
+✔ Assignment is available only inside ticket detail and preserves the existing RPC/flow (1178.80169ms)
+✔ Selection mode: mouse, Enter/Space, Escape, Cancel and normal keyboard drag/open (no-preference) (1586.17317ms)
+✔ Selection mode: mouse, Enter/Space, Escape, Cancel and normal keyboard drag/open (reduce) (1484.595538ms)
+✖ Existing bulk RPC: exact selected IDs, priority and archive, for superadmin/admin/developer (11112.144364ms)
+✖ Bulk failure keeps selection; busy guard, filter reset, view change and mobile action bar (12247.06108ms)
+✔ Viewer: no selection/bulk actions, normal keyboard access to ticket remains (723.714461ms)
+✔ Dependent subproduct and independent project combine with all filters, search and clear (light) (1318.330542ms)
+✔ Dependent subproduct and independent project combine with all filters, search and clear (dark) (1332.863708ms)
+✔ Obsolete portfolio preference is removed while valid project, classification and owner preferences survive (1233.639566ms)
+✔ Detail, Table, Gantt, Roadmap and CSV restore Subproducto but cards and all ticket surfaces omit Portafolio (1489.954291ms)
+✔ Internal creation enforces dependent Subproducto and sends Feature to the atomic card operation (1182.453673ms)
+✔ Project association edits derive the correct parent, allow explicit removal and preserve historical parent-only records (1899.594238ms)
+✔ Reopen, archive and server history retain their existing actions and independent audit keys (1415.037687ms)
+✔ PRE-PWA manual batch light: count, independent assignees, checklist/notes and safe upload retry (1422.458125ms)
+✔ PRE-PWA manual batch dark: count, independent assignees, checklist/notes and safe upload retry (1450.469268ms)
+✔ PRE-PWA duplicate: contextual mouse/keyboard menu and detail action create internal copy; historical author remains explicit (1778.126112ms)
+✔ PRE-PWA interrupted creation blocks a second intent and recovers the durable receipt (947.470137ms)
+✔ PRE-PWA creation/copy controls respect developer@simulado.invalid (855.624996ms)
+✔ PRE-PWA creation/copy controls respect viewer@simulado.invalid (882.553347ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 26
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 60853.162239
+
+✖ failing tests:
+
+test at tests/ui/compact-ticket-cards.ui.test.mjs:279:25
+✖ Existing bulk RPC: exact selected IDs, priority and archive, for superadmin/admin/developer (11112.144364ms)
+  locator.waitFor: Timeout 10000ms exceeded.
+  Call log:
+    - waiting for getByText('Prioridad actualizada en 2 Features', { exact: true }) to be visible
+
+      at TestContext.<anonymous> (/tmp/ticketera-pre-pwa/tests/ui/compact-ticket-cards.ui.test.mjs:287:80) {
+    name: 'TimeoutError',
+    log: [ "  - waiting for getByText('Prioridad actualizada en 2 Features', { exact: true }) to be visible" ]
+  }
+
+test at tests/ui/compact-ticket-cards.ui.test.mjs:308:25
+✖ Bulk failure keeps selection; busy guard, filter reset, view change and mobile action bar (12247.06108ms)
+  locator.waitFor: Timeout 10000ms exceeded.
+  Call log:
+    - waiting for getByText('Prioridad actualizada en 1 Feature', { exact: true }) to be visible
+
+      at TestContext.<anonymous> (/tmp/ticketera-pre-pwa/tests/ui/compact-ticket-cards.ui.test.mjs:328:77) {
+    name: 'TimeoutError',
+    log: [ "  - waiting for getByText('Prioridad actualizada en 1 Feature', { exact: true }) to be visible" ]
+  }

@@ -104,7 +104,7 @@ export default function NotificationBell({ onProjectClick, buttonClassName = 'te
                   <Icon name={TYPE_ICON[n.type] ?? 'bell'} size={18} className="shrink-0 mt-0.5 text-brand-700" />
                   <div className="flex-1 min-w-0">
                     <p className={`text-sm leading-snug ${!n.read ? 'font-semibold text-gray-900' : 'text-gray-700'}`}>
-                      {n.title}
+                      {n.title.replace(/^Proyecto(?= asignado| creado| editado| eliminado| restaurado)/, 'Ticket')}
                     </p>
                     {n.message && (
                       <p className="text-sm text-gray-600 mt-0.5 truncate">{n.message}</p>

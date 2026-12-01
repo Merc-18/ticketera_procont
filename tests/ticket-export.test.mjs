@@ -69,12 +69,12 @@ test('A. cero terminados → null (la interfaz informa «No hay tickets terminad
 
 test('B. algunos terminados → exportación exacta con sus columnas', async () => {
   const data = [...notDone(1, 5), ...done(100, 3)]
-  const projects = [{ id: uuid(500100), title: 'Proyecto simulado', priority: 'high', project_type: 'development', requests: { requester_area: 'Área' } }]
+  const projects = [{ id: uuid(500100), title: 'Feature simulado', priority: 'high', project_type: 'development', requests: { requester_area: 'Área' } }]
   const result = await buildCompletedExport(postgrest(data, { projects }))
   assert.deepEqual(result.headers, COMPLETED_HEADERS)
   assert.equal(result.rows.length, 3)
   const first = result.rows.find(r => r[0] === 'REQ26-0100')
-  assert.deepEqual(first, ['REQ26-0100', 'Proyecto simulado', 'Área', 'Alta', 'Desarrollo', '2026-11-03', '2026-11-06', '3.0', '5.0', 'Completa', '', '', '', 'Antigüedad no disponible'])
+  assert.deepEqual(first, ['REQ26-0100', 'Feature simulado', 'Área', 'Alta', 'Desarrollo', '2026-11-03', '2026-11-06', '3.0', '5.0', 'Completa', '', '', '', 'Antigüedad no disponible'])
 })
 
 test('C/D. más de 1.000 registros y terminados fuera de la primera página: ninguno se omite', async () => {
@@ -147,7 +147,7 @@ test('H bis. sin ORDER BY la paginación por offset duplicaría o perdería fila
   assert.notEqual(new Set(ids(unordered)).size, 2500)
 })
 
-test('proyectos por lotes acotados: nunca una consulta sujeta al límite de filas', async () => {
+test('Features por lotes acotados: nunca una consulta sujeta al límite de filas', async () => {
   const projects = Array.from({ length: 2500 }, (_, i) => ({ id: uuid(500000 + i), title: `P${i}`, priority: 'low', project_type: 'development' }))
   const client = postgrest([], { projects })
   const byId = await fetchProjects(client, projects.map(p => p.id))
@@ -155,15 +155,15 @@ test('proyectos por lotes acotados: nunca una consulta sujeta al límite de fila
   assert.ok(client.calls.every(c => c.in[1].length <= 100))
 })
 
-test('integración: 3.201 terminados y proyectos completos, cuatro páginas y 33 lotes', async () => {
+test('integración: 3.201 terminados y Features completos, cuatro páginas y 33 lotes', async () => {
   const finished = done(10000, 3201)
-  const projects = finished.map(r => ({ id: r.project_id, title: `Proyecto ${r.request_number}`,
+  const projects = finished.map(r => ({ id: r.project_id, title: `Feature ${r.request_number}`,
     priority: 'medium', project_type: 'development', requests: { requester_area: 'Área ficticia' } }))
   const client = postgrest([...notDone(1, 1200), ...finished], { projects })
   const result = await buildCompletedExport(client)
   assert.equal(result.rows.length, 3201)
   assert.equal(new Set(result.rows.map(r => r[0])).size, 3201)
-  assert.ok(result.rows.every(r => r[1].startsWith('Proyecto REQ') && r[2] === 'Área ficticia'))
+  assert.ok(result.rows.every(r => r[1].startsWith('Feature REQ') && r[2] === 'Área ficticia'))
   assert.deepEqual(client.calls.filter(c => c.kind === 'rpc').map(c => c.offset), [0, 1000, 2000, 3000])
   const batches = client.calls.filter(c => c.kind === 'projects')
   assert.equal(batches.length, 33)

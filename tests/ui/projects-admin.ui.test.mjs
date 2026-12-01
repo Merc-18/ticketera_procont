@@ -1,7 +1,7 @@
-// Equipo › Proyectos (30/11/2026): administración plana de proyectos sin administración visible de portafolios.
-// «Gestión» es el contenedor técnico interno autorizado para crear proyectos nuevos; nunca se muestra.
+// Equipo › Features (30/11/2026): administración plana de Features sin administración visible de portafolios.
+// «Gestión» es el contenedor técnico interno autorizado para crear Features nuevos; nunca se muestra.
 // DATOS FICTICIOS: Supabase sustituido por tests/ui/fixture-server.mjs y rutas locales; sin red externa.
-// PROJECTS_STAGE=before solo toma capturas sobre la base (la pestaña se llamaba «Portafolios y proyectos»).
+// PROJECTS_STAGE=before solo toma capturas sobre la base (la pestaña se llamaba «Portafolios y Features»).
 import test, { before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { fileURLToPath } from 'node:url'
@@ -16,7 +16,7 @@ import { createBoardState, installBoardFixtures } from './boards-dashboard-fixtu
 const ROOT = fileURLToPath(new URL('../..', import.meta.url))
 const SHOTS = process.env.PROJECTS_SHOTS
 const STAGE = process.env.PROJECTS_STAGE ?? 'after'
-const TAB = STAGE === 'before' ? 'Portafolios y proyectos' : 'Proyectos'
+const TAB = STAGE === 'before' ? 'Portafolios y Features' : 'Features'
 const uid = n => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
 
 // Tres portafolios técnicos: Gestión (contenedor), uno histórico activo y otro histórico inactivo.
@@ -30,7 +30,7 @@ const basePortfolios = () => [
 const baseInitiatives = () => [
   { id: BENEF, portfolio_id: GESTION, name: 'Beneficiarios finales', description: 'Registro y validación de beneficiarios finales ante SUNAT.', is_active: true, sort_order: 1 },
   { id: MESA, portfolio_id: OPS, name: 'Mesa de ayuda', description: null, is_active: true, sort_order: 1 },
-  { id: MIGRA, portfolio_id: LEGACY, name: 'Migración del sistema contable anterior', description: 'Proyecto cerrado; se conserva para consulta.', is_active: false, sort_order: 1 },
+  { id: MIGRA, portfolio_id: LEGACY, name: 'Migración del sistema contable anterior', description: 'Feature cerrado; se conserva para consulta.', is_active: false, sort_order: 1 },
   { id: LONG, portfolio_id: OPS, name: 'Integración de comprobantes electrónicos con proveedores externos y conciliación automática mensual', description: null, is_active: true, sort_order: 2 },
 ]
 const ticket = (n, title, portfolio_id, initiative_id, status = 'active', priority = 'medium') =>
@@ -40,7 +40,7 @@ const TICKETS = [
   ticket(2, 'Validar declaración BF 2026', GESTION, BENEF, 'completed'),
   ticket(3, 'Atención de incidencias de acceso', OPS, MESA),
   ticket(4, 'Conciliar saldos migrados', LEGACY, MIGRA, 'archived', 'low'),
-  ticket(5, 'Ticket histórico clasificado sin proyecto', OPS, null, 'active', 'urgent'),
+  ticket(5, 'Ticket histórico clasificado sin Feature', OPS, null, 'active', 'urgent'),
   ticket(6, 'Ticket independiente sin clasificación', null, null),
 ]
 
@@ -141,21 +141,21 @@ for (const theme of ['light', 'dark']) for (const width of [320, 390, 834, 1440]
 
 if (STAGE !== 'before') {
   // ─────────────────────────────── SIN PORTAFOLIOS VISIBLES ───────────────────────────────
-  test('La pestaña Proyectos no presenta ninguna administración ni nombre de portafolio', async () => {
+  test('La pestaña Features no presenta ninguna administración ni nombre de portafolio', async () => {
     const page = await open()
     const p = panel(page)
-    await p.getByRole('heading', { name: 'Proyectos', exact: true }).waitFor()
-    await p.getByText('Administra los proyectos y consulta los tickets asociados').waitFor()
-    await p.getByRole('button', { name: 'Nuevo proyecto', exact: true }).waitFor()
+    await p.getByRole('heading', { name: 'Features', exact: true }).waitFor()
+    await p.getByText('Administra las Features y consulta los tickets asociados').waitFor()
+    await p.getByRole('button', { name: 'Nueva Feature', exact: true }).waitFor()
     const tabs = await page.getByRole('tab').allInnerTexts()
-    assert.deepEqual(tabs.map(t => t.trim()), ['Usuarios', 'Carga de trabajo', 'Proyectos', 'Papelera', 'Catálogos'])
+    assert.deepEqual(tabs.map(t => t.trim()), ['Usuarios', 'Carga de trabajo', 'Features', 'Papelera', 'Catálogos'])
     const main = await page.locator('main').innerText()
     assert.doesNotMatch(main, /portafolio/i, 'ni la pestaña, ni el subtítulo, ni el panel mencionan portafolios')
     for (const name of ['Gestión', 'Operaciones', 'Legado 2024']) assert.ok(!main.includes(name), `no muestra el portafolio técnico «${name}»`)
-    assert.ok(!main.includes('→'), 'sin «Portafolio → Proyecto»')
-    assert.equal(await page.getByRole('button', { name: /Nuevo portafolio|Nuevo proyecto en/ }).count(), 0)
+    assert.ok(!main.includes('→'), 'sin «Portafolio → Feature»')
+    assert.equal(await page.getByRole('button', { name: /Nuevo portafolio|Nueva Feature en/ }).count(), 0)
     assert.equal(await p.locator('.initiative-list, .portfolio-list').count(), 0, 'sin agrupaciones por portafolio')
-    // Lista plana: los cuatro proyectos de tres portafolios distintos, activos primero y luego por nombre.
+    // Lista plana: los cuatro Features de tres portafolios distintos, activos primero y luego por nombre.
     const names = await p.locator('.project-row .project-name').allInnerTexts()
     assert.deepEqual(names, ['Beneficiarios finales', 'Integración de comprobantes electrónicos con proveedores externos y conciliación automática mensual', 'Mesa de ayuda', 'Migración del sistema contable anterior'])
     assert.equal(await p.locator('.project-list').count(), 1, 'una sola lista')
@@ -171,7 +171,7 @@ if (STAGE !== 'before') {
     await page.context().close()
   })
 
-  test('Tickets asociados y «Tickets sin proyecto» (con y sin portafolio histórico) consultables', async () => {
+  test('Tickets asociados y «Tickets sin Feature» (con y sin portafolio histórico) consultables', async () => {
     const page = await open()
     const p = panel(page)
     await p.getByRole('button', { name: /^Beneficiarios finales/ }).click()
@@ -181,26 +181,26 @@ if (STAGE !== 'before') {
     await p.getByRole('button', { name: /^Migración/ }).click()
     assert.match(await p.getByRole('list', { name: 'Tickets de Migración del sistema contable anterior' }).innerText(), /Conciliar saldos migrados[\s\S]*Archivado/)
     await p.getByRole('button', { name: /^Integración/ }).click()
-    await p.getByText('Aún no hay tickets en este proyecto.').waitFor()
-    const orphans = p.getByRole('button', { name: /^Tickets sin proyecto/ })
+    await p.getByText('Aún no hay tickets en esta Feature.').waitFor()
+    const orphans = p.getByRole('button', { name: /^Tickets sin Feature/ })
     assert.match(await orphans.innerText(), /2 tickets/)
     await orphans.click()
-    const rows = await p.getByRole('list', { name: 'Tickets sin proyecto' }).locator('.project-ticket-title').allInnerTexts()
-    assert.deepEqual(rows.sort(), ['Ticket histórico clasificado sin proyecto', 'Ticket independiente sin clasificación'])
+    const rows = await p.getByRole('list', { name: 'Tickets sin Feature' }).locator('.project-ticket-title').allInnerTexts()
+    assert.deepEqual(rows.sort(), ['Ticket histórico clasificado sin Feature', 'Ticket independiente sin clasificación'])
     assert.doesNotMatch(await page.locator('main').innerText(), /portafolio|Operaciones|Gestión|Legado 2024/i)
     assert.equal(page.rpc.length, 0, 'consultar no escribe')
     await page.context().close()
   })
 
-  test('Búsqueda de proyectos por nombre y descripción, sin resultados y restablecer', async () => {
+  test('Búsqueda de Features por nombre y descripción, sin resultados y restablecer', async () => {
     const page = await open()
     const p = panel(page)
-    const search = p.getByRole('searchbox', { name: 'Buscar proyectos' })
+    const search = p.getByRole('searchbox', { name: 'Buscar Features' })
     await search.fill('sunat')
     assert.deepEqual(await p.locator('.project-row .project-name').allInnerTexts(), ['Beneficiarios finales'])
     await search.fill('gestión')
     assert.equal(await p.locator('.project-row').count(), 0, 'no busca por el contenedor técnico')
-    await p.getByText('Ningún proyecto coincide con «gestión».').waitFor()
+    await p.getByText('Ninguna Feature coincide con «gestión».').waitFor()
     await search.fill('')
     assert.equal(await p.locator('.project-row').count(), 4)
     await page.context().close()
@@ -208,18 +208,18 @@ if (STAGE !== 'before') {
 
   // ─────────────────────────────── CREAR / EDITAR / ACTIVAR ───────────────────────────────
   for (const email of ['superadmin@simulado.invalid', 'admin@simulado.invalid']) {
-    test(`${email.split('@')[0]}: crea un proyecto bajo Gestión sin mostrar ni pedir el contenedor`, async () => {
+    test(`${email.split('@')[0]}: crea una Feature bajo Gestión sin mostrar ni pedir el contenedor`, async () => {
       const page = await open({ email })
       const p = panel(page)
-      await p.getByRole('button', { name: 'Nuevo proyecto', exact: true }).click()
-      const form = p.getByRole('form', { name: 'Nuevo proyecto' })
+      await p.getByRole('button', { name: 'Nueva Feature', exact: true }).click()
+      const form = p.getByRole('form', { name: 'Nueva Feature' })
       assert.doesNotMatch(await form.innerText(), /portafolio|Gestión/i)
       assert.equal(await form.locator('select').count(), 0, 'sin selector de contenedor')
       await shot(page, 'crear-formulario')
-      await form.getByLabel('Nombre del proyecto').fill('  Facturación electrónica 2027  ')
+      await form.getByLabel('Nombre de la Feature').fill('  Facturación electrónica 2027  ')
       await form.getByLabel(/Descripción/).fill('Nueva versión del emisor')
-      await form.getByRole('button', { name: 'Crear proyecto' }).click()
-      await page.getByText('Proyecto creado').waitFor()
+      await form.getByRole('button', { name: 'Crear Feature' }).click()
+      await page.getByText('Feature creada').waitFor()
       const calls = page.rpc.filter(r => r.name === 'save_portfolio_initiative')
       assert.deepEqual(calls.map(c => c.args), [{ p_payload: { portfolio_id: GESTION, name: 'Facturación electrónica 2027', description: 'Nueva versión del emisor' } }])
       assert.equal(page.rpc.filter(r => r.name !== 'save_portfolio_initiative').length, 0, 'ninguna operación sobre portafolios')
@@ -230,18 +230,18 @@ if (STAGE !== 'before') {
     })
   }
 
-  test('Editar un proyecto de Gestión y uno histórico conserva su portfolio_id original', async () => {
+  test('Editar una Feature de Gestión y uno histórico conserva su portfolio_id original', async () => {
     const page = await open()
     const p = panel(page)
     await rowOf(page, 'Beneficiarios finales').getByRole('button', { name: 'Editar Beneficiarios finales' }).click()
-    let form = p.getByRole('form', { name: 'Editar proyecto' })
-    await form.getByLabel('Nombre del proyecto').fill('Beneficiarios finales 2026')
+    let form = p.getByRole('form', { name: 'Editar Feature' })
+    await form.getByLabel('Nombre de la Feature').fill('Beneficiarios finales 2026')
     await shot(page, 'editar-formulario')
     await form.getByRole('button', { name: 'Guardar cambios' }).click()
-    await page.getByText('Proyecto actualizado').waitFor()
+    await page.getByText('Feature actualizada').waitFor()
     await rowOf(page, 'Mesa de ayuda').getByRole('button', { name: 'Editar Mesa de ayuda' }).click()
-    form = p.getByRole('form', { name: 'Editar proyecto' })
-    assert.equal(await form.getByLabel('Nombre del proyecto').inputValue(), 'Mesa de ayuda')
+    form = p.getByRole('form', { name: 'Editar Feature' })
+    assert.equal(await form.getByLabel('Nombre de la Feature').inputValue(), 'Mesa de ayuda')
     await form.getByLabel(/Descripción/).fill('Soporte de primer nivel')
     await form.getByRole('button', { name: 'Guardar cambios' }).click()
     for (let i = 0; i < 50 && page.rpc.length < 2; i++) await page.waitForTimeout(100)
@@ -250,24 +250,24 @@ if (STAGE !== 'before') {
       { id: BENEF, portfolio_id: GESTION, name: 'Beneficiarios finales 2026', description: 'Registro y validación de beneficiarios finales ante SUNAT.' },
       { id: MESA, portfolio_id: OPS, name: 'Mesa de ayuda', description: 'Soporte de primer nivel' },
     ])
-    assert.equal(page.catalog.initiatives.find(i => i.id === MESA).portfolio_id, OPS, 'el proyecto histórico no se mueve a Gestión')
+    assert.equal(page.catalog.initiatives.find(i => i.id === MESA).portfolio_id, OPS, 'la Feature histórico no se mueve a Gestión')
     assert.match(await rowOf(page, 'Mesa de ayuda').innerText(), /Soporte de primer nivel/)
     // Cancelar no escribe.
     await rowOf(page, 'Mesa de ayuda').getByRole('button', { name: 'Editar Mesa de ayuda' }).click()
-    await p.getByRole('form', { name: 'Editar proyecto' }).getByRole('button', { name: 'Cancelar' }).click()
+    await p.getByRole('form', { name: 'Editar Feature' }).getByRole('button', { name: 'Cancelar' }).click()
     assert.equal(page.rpc.length, 2)
     await page.context().close()
   })
 
-  test('Activar y desactivar proyectos de distintos portafolios conservando su padre', async () => {
+  test('Activar y desactivar Features de distintos portafolios conservando su padre', async () => {
     const page = await open()
     await rowOf(page, 'Mesa de ayuda').getByRole('button', { name: 'Desactivar Mesa de ayuda' }).click()
-    await page.getByText('Proyecto desactivado').waitFor()
+    await page.getByText('Feature desactivada').waitFor()
     await rowOf(page, 'Migración').getByRole('button', { name: 'Activar Migración del sistema contable anterior' }).click()
-    await page.getByText('Proyecto activado').waitFor()
+    await page.getByText('Feature activada').waitFor()
     assert.deepEqual(page.rpc.map(r => r.args.p_payload), [
       { id: MESA, portfolio_id: OPS, name: 'Mesa de ayuda', description: null, is_active: false },
-      { id: MIGRA, portfolio_id: LEGACY, name: 'Migración del sistema contable anterior', description: 'Proyecto cerrado; se conserva para consulta.', is_active: true },
+      { id: MIGRA, portfolio_id: LEGACY, name: 'Migración del sistema contable anterior', description: 'Feature cerrado; se conserva para consulta.', is_active: true },
     ])
     assert.match(await rowOf(page, 'Mesa de ayuda').innerText(), /Inactivo/)
     assert.match(await rowOf(page, 'Migración').innerText(), /Activo/)
@@ -278,11 +278,11 @@ if (STAGE !== 'before') {
   test('Nombre duplicado: se bloquea en cliente aunque exista en otro portafolio y el error del servidor no menciona portafolios', async () => {
     const page = await open()
     const p = panel(page)
-    await p.getByRole('button', { name: 'Nuevo proyecto', exact: true }).click()
-    const form = p.getByRole('form', { name: 'Nuevo proyecto' })
-    await form.getByLabel('Nombre del proyecto').fill('mesa de AYUDA')
-    await form.getByText('Ya existe un proyecto con ese nombre.').waitFor()
-    assert.equal(await form.getByRole('button', { name: 'Crear proyecto' }).isDisabled(), true)
+    await p.getByRole('button', { name: 'Nueva Feature', exact: true }).click()
+    const form = p.getByRole('form', { name: 'Nueva Feature' })
+    await form.getByLabel('Nombre de la Feature').fill('mesa de AYUDA')
+    await form.getByText('Ya existe una Feature con ese nombre.').waitFor()
+    assert.equal(await form.getByRole('button', { name: 'Crear Feature' }).isDisabled(), true)
     assert.equal(page.rpc.length, 0)
     await page.context().close()
   })
@@ -297,16 +297,16 @@ if (STAGE !== 'before') {
     test(`${label}: bloquea la creación con un error claro y no crea portafolios`, async () => {
       const page = await open({ portfolios: portfolios() })
       const p = panel(page)
-      await p.getByRole('button', { name: 'Nuevo proyecto', exact: true }).click()
+      await p.getByRole('button', { name: 'Nueva Feature', exact: true }).click()
       const alert = p.getByRole('alert')
       await alert.waitFor()
       assert.match(await alert.innerText(), message)
       assert.doesNotMatch(await alert.innerText(), /Gestión|portafolio/i)
-      assert.equal(await p.getByRole('form', { name: 'Nuevo proyecto' }).count(), 0, 'no abre el formulario')
+      assert.equal(await p.getByRole('form', { name: 'Nueva Feature' }).count(), 0, 'no abre el formulario')
       if (label === 'Gestión duplicado') await shot(page, 'error-contenedor')
-      // La edición de proyectos existentes sigue disponible.
+      // La edición de Features existentes sigue disponible.
       await rowOf(page, 'Mesa de ayuda').getByRole('button', { name: 'Desactivar Mesa de ayuda' }).click()
-      await page.getByText('Proyecto desactivado').waitFor()
+      await page.getByText('Feature desactivada').waitFor()
       assert.deepEqual(page.rpc.map(r => r.name), ['save_portfolio_initiative'])
       assert.equal(page.rpc[0].args.p_payload.portfolio_id, OPS)
       await page.context().close()
@@ -317,21 +317,21 @@ if (STAGE !== 'before') {
     const page = await open({ catalogError: true })
     const p = panel(page)
     await p.getByRole('alert').first().waitFor()
-    assert.match(await p.getByRole('alert').first().innerText(), /No se pudo cargar el catálogo de proyectos/)
+    assert.match(await p.getByRole('alert').first().innerText(), /No se pudo cargar el catálogo de Features/)
     assert.doesNotMatch(await page.locator('main').innerText(), /portafolio/i)
-    assert.equal(await p.getByRole('button', { name: 'Nuevo proyecto', exact: true }).isDisabled(), true)
+    assert.equal(await p.getByRole('button', { name: 'Nueva Feature', exact: true }).isDisabled(), true)
     assert.equal(page.rpc.length, 0)
     await page.context().close()
   })
 
   // ─────────────────────────────── ROLES ───────────────────────────────
   for (const email of ['developer@simulado.invalid', 'viewer@simulado.invalid']) {
-    test(`${email.split('@')[0]}: consulta proyectos y tickets en solo lectura`, async () => {
+    test(`${email.split('@')[0]}: consulta Features y tickets en solo lectura`, async () => {
       const page = await open({ email })
       const p = panel(page)
       await rowOf(page, 'Mesa de ayuda').waitFor()
       assert.equal(await p.locator('.project-row').count(), 4)
-      assert.equal(await page.getByRole('button', { name: /Nuevo proyecto|Editar|Desactivar|Activar/ }).count(), 0, 'sin acciones de gestión')
+      assert.equal(await page.getByRole('button', { name: /Nueva Feature|Editar|Desactivar|Activar/ }).count(), 0, 'sin acciones de gestión')
       await p.getByText('Solo lectura para tu rol.').waitFor()
       await p.getByRole('button', { name: /^Mesa de ayuda/ }).click()
       await p.getByRole('list', { name: 'Tickets de Mesa de ayuda' }).waitFor()

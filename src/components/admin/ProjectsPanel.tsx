@@ -16,8 +16,8 @@ const plural = (n: number) => `${n} ticket${n === 1 ? '' : 's'}`
 const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('es')
 
 /**
- * Equipo › Proyectos (30/11/2026). Administración plana de proyectos (portfolio_initiatives) sin administración visible
- * de portafolios. Los proyectos nuevos se crean en el contenedor técnico «Gestión», resuelto del catálogo y nunca
+ * Equipo › Features (30/11/2026). Administración plana de Features (portfolio_initiatives) sin administración visible
+ * de portafolios. Las Features nuevos se crean en el contenedor técnico «Gestión», resuelto del catálogo y nunca
  * mostrado; editar o activar/desactivar conserva el portfolio_id original. Escritura solo por save_portfolio_initiative
  * (superadmin/admin, validada en el servidor); el resto del personal consulta. Sin borrado.
  */
@@ -51,7 +51,7 @@ export default function ProjectsPanel({ canManage }: { canManage: boolean }) {
     for (const t of tickets ?? []) if (t.initiative_id) m.set(t.initiative_id, [...(m.get(t.initiative_id) ?? []), t])
     return m
   }, [tickets])
-  // Incluye tickets con portafolio histórico pero sin proyecto: se listan aquí, sin agrupar por portafolio.
+  // Incluye tickets con portafolio histórico pero sin Feature: se listan aquí, sin agrupar por portafolio.
   const withoutProject = (tickets ?? []).filter(t => !t.initiative_id)
   const q = fold(query.trim())
   const visible = q ? projects.filter(p => fold(`${p.name} ${p.description ?? ''}`).includes(q)) : projects
@@ -74,17 +74,17 @@ export default function ProjectsPanel({ canManage }: { canManage: boolean }) {
     if (!draft || !draft.name.trim() || duplicate) return
     const fields = { name: draft.name.trim(), description: draft.description.trim() || null }
     if (draft.id) {
-      if (await run('draft', () => saveInitiative({ id: draft.id, portfolio_id: draft.portfolio_id!, ...fields }), 'Proyecto actualizado')) setDraft(null)
+      if (await run('draft', () => saveInitiative({ id: draft.id, portfolio_id: draft.portfolio_id!, ...fields }), 'Feature actualizada')) setDraft(null)
       return
     }
     // Se vuelve a resolver al guardar: el catálogo puede haber cambiado desde que se abrió el formulario.
     const container = resolveProjectContainer(portfolios)
     if (!container.ok) { setBlocked(container.message); setDraft(null); return }
-    if (await run('draft', () => saveInitiative({ portfolio_id: container.portfolio_id, ...fields }), 'Proyecto creado')) { setDraft(null); setQuery('') }
+    if (await run('draft', () => saveInitiative({ portfolio_id: container.portfolio_id, ...fields }), 'Feature creada')) { setDraft(null); setQuery('') }
   }
   const toggle = (p: Initiative) => run(p.id,
     () => saveInitiative({ id: p.id, portfolio_id: p.portfolio_id, name: p.name, description: p.description, is_active: !p.is_active }),
-    p.is_active ? 'Proyecto desactivado' : 'Proyecto activado')
+    p.is_active ? 'Feature desactivada' : 'Feature activada')
 
   const ticketList = (rows: TicketRow[], label: string, empty: string) => rows.length ? (
     <ul className="project-tickets" aria-label={label}>
@@ -100,13 +100,13 @@ export default function ProjectsPanel({ canManage }: { canManage: boolean }) {
   ) : <p className="project-empty">{empty}</p>
 
   const editor = draft && (
-    <form className="project-editor" aria-label={draft.id ? 'Editar proyecto' : 'Nuevo proyecto'} onSubmit={e => { e.preventDefault(); void save() }}>
-      <label className="nt-field" htmlFor={`${uid}-name`}><span>Nombre del proyecto <span aria-hidden="true">*</span></span>
+    <form className="project-editor" aria-label={draft.id ? 'Editar Feature' : 'Nueva Feature'} onSubmit={e => { e.preventDefault(); void save() }}>
+      <label className="nt-field" htmlFor={`${uid}-name`}><span>Nombre de la Feature <span aria-hidden="true">*</span></span>
         <input id={`${uid}-name`} className="ui-input" maxLength={160} value={draft.name} autoFocus required
           aria-invalid={duplicate || undefined} aria-describedby={duplicate ? `${uid}-dup` : undefined}
           onChange={e => setDraft({ ...draft, name: e.target.value })} />
       </label>
-      {duplicate && <p id={`${uid}-dup`} className="field-error">Ya existe un proyecto con ese nombre.</p>}
+      {duplicate && <p id={`${uid}-dup`} className="field-error">Ya existe una Feature con ese nombre.</p>}
       <label className="nt-field" htmlFor={`${uid}-description`}><span>Descripción <small>(opcional)</small></span>
         <textarea id={`${uid}-description`} className="ui-input" rows={2} maxLength={4000} value={draft.description}
           onChange={e => setDraft({ ...draft, description: e.target.value })} />
@@ -114,7 +114,7 @@ export default function ProjectsPanel({ canManage }: { canManage: boolean }) {
       <div className="project-editor-actions">
         <button type="button" className="ui-button ui-button-quiet" onClick={() => setDraft(null)}>Cancelar</button>
         <button type="submit" className="ui-button ui-button-primary" disabled={busy === 'draft' || !draft.name.trim() || duplicate}>
-          {busy === 'draft' ? 'Guardando…' : draft.id ? 'Guardar cambios' : 'Crear proyecto'}</button>
+          {busy === 'draft' ? 'Guardando…' : draft.id ? 'Guardar cambios' : 'Crear Feature'}</button>
       </div>
     </form>
   )
@@ -123,20 +123,20 @@ export default function ProjectsPanel({ canManage }: { canManage: boolean }) {
     <section className="projects-panel" aria-labelledby={`${uid}-title`}>
       <header className="projects-head">
         <div>
-          <h2 id={`${uid}-title`} className="projects-title">Proyectos</h2>
-          <p className="projects-subtitle">Administra los proyectos y consulta los tickets asociados</p>
+          <h2 id={`${uid}-title`} className="projects-title">Features</h2>
+          <p className="projects-subtitle">Administra las Features y consulta los tickets asociados</p>
           {!canManage && <p className="projects-readonly"><Icon name="eye" size={14} aria-hidden="true" />Solo lectura para tu rol.</p>}
         </div>
         {canManage && (
           <button type="button" className="ui-button ui-button-primary" disabled={!loaded || !!error || (!!draft && !draft.id)} onClick={startCreate}>
-            <ControlLabel icon="plus">Nuevo proyecto</ControlLabel>
+            <ControlLabel icon="plus">Nueva Feature</ControlLabel>
           </button>
         )}
       </header>
 
       {error && (
         <div role="alert" className="projects-alert">
-          <span>No se pudo cargar el catálogo de proyectos.</span>
+          <span>No se pudo cargar el catálogo de Features.</span>
           <button type="button" className="ui-button ui-button-quiet" onClick={() => void refreshPortfolios()}>Reintentar</button>
         </div>
       )}
@@ -152,19 +152,19 @@ export default function ProjectsPanel({ canManage }: { canManage: boolean }) {
         <div className="projects-toolbar">
           <label className="projects-search">
             <Icon name="search" size={16} aria-hidden="true" />
-            <input type="search" className="ui-input" aria-label="Buscar proyectos" placeholder="Buscar proyecto"
+            <input type="search" className="ui-input" aria-label="Buscar Features" placeholder="Buscar Feature"
               value={query} onChange={e => setQuery(e.target.value)} />
           </label>
           <p className="projects-summary" aria-live="polite">
-            {q ? `${visible.length} de ${projects.length} proyectos` : `${projects.length} proyecto${projects.length === 1 ? '' : 's'}`}
+            {q ? `${visible.length} de ${projects.length} Features` : `${projects.length} Feature${projects.length === 1 ? '' : 's'}`}
             {!q && inactive > 0 && ` · ${inactive} inactivo${inactive === 1 ? '' : 's'}`}
           </p>
         </div>
       )}
 
-      {!loaded && <p className="project-empty" role="status">Cargando proyectos…</p>}
-      {loaded && !error && projects.length === 0 && <p className="project-empty">Aún no hay proyectos.{canManage ? ' Crea el primero con «Nuevo proyecto».' : ''}</p>}
-      {q && visible.length === 0 && <p className="project-empty">Ningún proyecto coincide con «{query.trim()}».</p>}
+      {!loaded && <p className="project-empty" role="status">Cargando Features…</p>}
+      {loaded && !error && projects.length === 0 && <p className="project-empty">Aún no hay Features.{canManage ? ' Crea la primera con «Nueva Feature».' : ''}</p>}
+      {q && visible.length === 0 && <p className="project-empty">Ninguna Feature coincide con «{query.trim()}».</p>}
       {ticketsError && (
         <div role="alert" className="projects-alert">
           <span>No se pudieron cargar los tickets asociados.</span>
@@ -173,7 +173,7 @@ export default function ProjectsPanel({ canManage }: { canManage: boolean }) {
       )}
 
       {visible.length > 0 && (
-        <ul className="project-list" aria-label="Proyectos">
+        <ul className="project-list" aria-label="Features">
           {visible.map(p => {
             const rows = byProject.get(p.id) ?? []
             const expanded = open === p.id
@@ -207,7 +207,7 @@ export default function ProjectsPanel({ canManage }: { canManage: boolean }) {
                 {draft?.id === p.id && editor}
                 {expanded && (
                   <div id={panelId} className="project-detail">
-                    {tickets ? ticketList(rows, `Tickets de ${p.name}`, 'Aún no hay tickets en este proyecto.')
+                    {tickets ? ticketList(rows, `Tickets de ${p.name}`, 'Aún no hay tickets en esta Feature.')
                       : !ticketsError && <p className="project-empty" role="status">Cargando tickets…</p>}
                   </div>
                 )}
@@ -218,19 +218,19 @@ export default function ProjectsPanel({ canManage }: { canManage: boolean }) {
       )}
 
       {tickets !== null && (
-        <section className="project-orphans" aria-label="Tickets sin proyecto">
+        <section className="project-orphans" aria-label="Tickets sin Feature">
           <button type="button" className="project-toggle" aria-expanded={open === 'none'} aria-controls={`${uid}-none`}
             onClick={() => setOpen(open === 'none' ? null : 'none')}>
             <Icon name="chevron" size={16} className="project-chevron" aria-hidden="true" />
             <span className="project-text">
-              <span className="project-name">Tickets sin proyecto</span>
-              <span className="project-desc">Tickets que aún no tienen un proyecto asignado</span>
+              <span className="project-name">Tickets sin Feature</span>
+              <span className="project-desc">Tickets que aún no tienen una Feature asignada</span>
             </span>
             <span className="project-count">{plural(withoutProject.length)}</span>
           </button>
           {open === 'none' && (
             <div id={`${uid}-none`} className="project-detail">
-              {ticketList(withoutProject, 'Tickets sin proyecto', 'Todos los tickets tienen un proyecto asignado.')}
+              {ticketList(withoutProject, 'Tickets sin Feature', 'Todos los tickets tienen una Feature asignada.')}
             </div>
           )}
         </section>

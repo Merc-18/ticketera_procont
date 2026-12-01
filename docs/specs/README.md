@@ -1,5 +1,9 @@
 # Índice de especificaciones — Ticketera Procont
 
+> Vigencia PRE-PWA 01/12/2026: [Features y operaciones de tarjetas](CARD_OPERATIONS_PRE_PWA.md) sustituye denominaciones/autorizaciones anteriores. Solo preparación y pruebas locales; PR para auditoría sin merge/despliegue ni modificación de producción. Identificadores y evidencia histórica conservados.
+
+**PRE-PWA (01/12/2026):** Producto → Subproducto → Features → Ticket → Checklist. Creación por responsable y duplicación independiente preparadas para auditoría en un único PR, sin merge/despliegue ni SQL en producción. PWA suspendida, PR #15 excluida. [Contrato vigente](docs/specs/CARD_OPERATIONS_PRE_PWA.md) y [pruebas/límites](docs/validation/pre-pwa-20261201/REPORT.md).
+
 Revisión: **23/11/2026** · Código de referencia: **`2f9ab74aff3d612951596986490b5641a27f3932`** (tag `ticketera-production-20261123`, [release](../validation/production-release-20261123/REPORT.md)). Revisión anterior: 20/11/2026 sobre `c857a72`.
 
 Fuente oficial de requisitos: [PRODUCT_REQUIREMENTS.md](PRODUCT_REQUIREMENTS.md).

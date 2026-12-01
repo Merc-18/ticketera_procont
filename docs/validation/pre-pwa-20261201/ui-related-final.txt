@@ -1,0 +1,70 @@
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✔ [light] Tarjeta: fondo con tinte sutil del color personal, avatar con ese color y semáforo de prioridad legible (2579.93513ms)
+✔ [dark] Tarjeta: fondo con tinte sutil del color personal, avatar con ese color y semáforo de prioridad legible (1230.436245ms)
+✔ Feature: filtro independiente, sin Portafolio en tarjeta, Tabla ni búsqueda (1292.826161ms)
+✔ Feature: el detalle deriva su padre con la RPC auditada; administración de catálogos conservada (1925.24643ms)
+✔ Feature: un developer filtra Features sin Portafolio ni gestión de catálogos (1084.224319ms)
+✔ [light] Nuevo ticket (originado por cliente): campos obligatorios, área solo con código exacto PROCONT, adjunto y payload completo (2211.332611ms)
+✔ [dark] Nuevo ticket (originado por cliente): campos obligatorios, área solo con código exacto PROCONT, adjunto y payload completo (2268.402821ms)
+✔ Nuevo ticket (interno u operativo): sin datos de cliente; solicitante opcional; payload mínimo correcto (1331.513463ms)
+✔ Responsive: barra sin Portafolio y formulario «Nuevo ticket» sin desbordes a 1440, 768, 390 y 320 (4357.263769ms)
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✔ [after light 320px] Equipo › Features: captura y geometría (2346.255711ms)
+✔ [after light 390px] Equipo › Features: captura y geometría (1113.077757ms)
+✔ [after light 834px] Equipo › Features: captura y geometría (1111.578147ms)
+✔ [after light 1440px] Equipo › Features: captura y geometría (1098.852797ms)
+✔ [after dark 320px] Equipo › Features: captura y geometría (1103.404603ms)
+✔ [after dark 390px] Equipo › Features: captura y geometría (1062.670413ms)
+✔ [after dark 834px] Equipo › Features: captura y geometría (1115.055248ms)
+✔ [after dark 1440px] Equipo › Features: captura y geometría (1087.519986ms)
+✔ La pestaña Features no presenta ninguna administración ni nombre de portafolio (916.335216ms)
+✔ Tickets asociados y «Tickets sin Feature» (con y sin portafolio histórico) consultables (859.307211ms)
+✔ Búsqueda de Features por nombre y descripción, sin resultados y restablecer (701.400532ms)
+✔ superadmin: crea una Feature bajo Gestión sin mostrar ni pedir el contenedor (1080.290955ms)
+✔ admin: crea una Feature bajo Gestión sin mostrar ni pedir el contenedor (1073.333177ms)
+✔ Editar una Feature de Gestión y uno histórico conserva su portfolio_id original (1760.175293ms)
+✔ Activar y desactivar Features de distintos portafolios conservando su padre (883.154922ms)
+✔ Nombre duplicado: se bloquea en cliente aunque exista en otro portafolio y el error del servidor no menciona portafolios (746.83186ms)
+✔ Gestión ausente: bloquea la creación con un error claro y no crea portafolios (828.162048ms)
+✔ Gestión inactivo: bloquea la creación con un error claro y no crea portafolios (763.406204ms)
+✔ Gestión duplicado: bloquea la creación con un error claro y no crea portafolios (766.231986ms)
+✔ Error de catálogo: muestra el error y no permite crear (717.741986ms)
+✔ developer: consulta Features y tickets en solo lectura (660.905348ms)
+✔ viewer: consulta Features y tickets en solo lectura (716.507233ms)
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✔ Dashboard: sin filtros de Estudio/Área, Tickets por estudio global, Equipo y Exportar secundario (2217.301488ms)
+✔ Equipo: carga por responsable con los 5 responsables del contrato y conteos reales (862.752296ms)
+✔ Catálogo QA de subproyectos conserva IDs y relación con cada producto (809.798927ms)
+✔ Equipo › Features: lista plana sin portafolios, tickets asociados y «Tickets sin Feature» consultables (897.625301ms)
+✔ Permisos: developer y viewer consultan Equipo; viewer no ve pestañas ni acciones de escritura (1706.541838ms)
+✔ Tarjetas compactas: Feature y responsables; metadatos completos conservados en Tabla (1132.465765ms)
+✔ Progreso: casos de checklist del contrato; sugerencias no cuentan y la fase es posición (1942.203267ms)
+✔ Confirmación: Feature directo y clasificación válida, validación y RPC atómica; también ticket independiente (2542.686013ms)
+✔ Nuevo ticket interno: campos agrupados y Feature directo y payload con IDs del contrato (1870.101992ms)
+✔ [light] Responsive 1920/1440/768/390/360/320: Dashboard, Equipo, Boards, Tabla y Requests sin desborde (12481.997425ms)
+✔ [dark] Responsive 1920/1440/768/390/360/320: Dashboard, Equipo, Boards, Tabla y Requests sin desborde (12027.938782ms)
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✔ after light desktop: hierarchy, checklist, ownership and neutral age (2282.041752ms)
+✔ after light tablet: hierarchy, checklist, ownership and neutral age (1060.128512ms)
+✔ after light mobile: hierarchy, checklist, ownership and neutral age (1036.647263ms)
+✔ after dark desktop: hierarchy, checklist, ownership and neutral age (1055.262385ms)
+✔ after dark tablet: hierarchy, checklist, ownership and neutral age (1153.997696ms)
+✔ after dark mobile: hierarchy, checklist, ownership and neutral age (1064.64404ms)
+✔ Cross-view hierarchy, real creation age and deadline-free export/form (2801.819078ms)
+✔ Completed and archived cards preserve full hierarchy, owner and own checklist (974.121705ms)
+ℹ tests 50
+ℹ suites 0
+ℹ pass 50
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 38950.520557

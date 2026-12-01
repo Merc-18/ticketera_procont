@@ -51,7 +51,7 @@ export default function RequestValidationModal({ request: r, initialMode, canMan
   const [subarea, setSubarea] = useState(r.subarea_id ?? '')
   const [responsible, setResponsible] = useState('')
   const [priority, setPriority] = useState<Priority>(r.urgent_requested ? 'urgent' : 'medium')
-  // Proyecto: elección explícita (o «Sin proyecto»); padre técnico derivado, guardado al confirmar (M20).
+  // Feature: elección explícita (o «Sin Feature»); padre técnico derivado, guardado al confirmar (M20).
   const [portfolioChoice, setPortfolioChoice] = useState<PortfolioChoice>(EMPTY_CHOICE)
   const portfolioCatalog = usePortfolios()
   const [triedApprove, setTriedApprove] = useState(false)
@@ -265,9 +265,9 @@ export default function RequestValidationModal({ request: r, initialMode, canMan
                     <p className="px-3 py-2 min-h-[44px] text-sm text-gray-700 bg-gray-50 border border-gray-300 rounded-lg flex items-center"><ControlLabel icon="code">Development · inicia en Backlog</ControlLabel></p>
                   </div>
                   <div className="sm:col-span-3 validation-portfolio">
-                    <p className="block text-sm font-medium text-gray-700 mb-1">Proyecto *</p>
+                    <p className="block text-sm font-medium text-gray-700 mb-1">Feature *</p>
                     <PortfolioProjectFields idPrefix="validation" value={portfolioChoice} onChange={setPortfolioChoice} invalid={triedApprove} />
-                    <p className="text-sm text-gray-600 mt-1">Se guarda al confirmar, en la misma operación. Elige «Sin proyecto» si no pertenece a un proyecto.</p>
+                    <p className="text-sm text-gray-600 mt-1">Se guarda al confirmar, en la misma operación. Elige «Sin Feature» si no pertenece a una Feature.</p>
                   </div>
                   <div className="sm:col-span-3 bg-gray-50 border border-dashed rounded-lg px-3 py-2 text-xs text-gray-600">
                     <strong>SLA interno:</strong> Pendiente de configuración. Los plazos de Procont aún no están definidos; no se asigna fecha.

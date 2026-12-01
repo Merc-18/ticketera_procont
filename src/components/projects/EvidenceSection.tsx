@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import AttachmentPicker from '../requests/AttachmentPicker'
-import { listRequestAttachments, uploadBoardEvidence } from '../../lib/attachments'
+import { listTicketAttachments, uploadBoardEvidence } from '../../lib/attachments'
 import type { PreparationResult } from '../../lib/attachment-prep'
 import { toast } from '../../lib/toast'
 import Icon from '../ui/Icon'
@@ -19,10 +19,10 @@ export default function EvidenceSection({ projectId, requestId, editable, onChan
   const [loadError, setLoadError] = useState<string | null>(null)
   const load = async () => {
     setLoadError(null)
-    try { setFiles(requestId ? await listRequestAttachments(requestId) : []) }
+    try { setFiles(await listTicketAttachments(projectId, requestId)) }
     catch (err) { setFiles(null); setLoadError(err instanceof Error ? err.message : 'No se pudieron cargar las evidencias.') }
   }
-  useEffect(() => { void load() }, [requestId])
+  useEffect(() => { void load() }, [requestId, projectId])
 
   const upload = async () => {
     if (!prepared?.ok || prepared.items.length === 0) return

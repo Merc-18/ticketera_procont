@@ -17,9 +17,9 @@ interface Props {
 
 const ALL_ROLES: { value: RoleOption; label: string; desc: string; color: string }[] = [
   { value: 'superadmin', label: 'Superadmin', desc: 'Control total del sistema, único que puede gestionar admins', color: 'bg-yellow-100 text-yellow-800 border-yellow-300' },
-  { value: 'admin',      label: 'Admin',      desc: 'Gestión de proyectos, solicitudes y usuarios',                 color: 'bg-red-100 text-red-800 border-red-200' },
-  { value: 'developer',  label: 'Usuario',    desc: 'Gestión de proyectos, actualizar fases y progreso',            color: 'bg-brand-100 text-brand-800 border-brand-200' },
-  { value: 'viewer',     label: 'Viewer',     desc: 'Solo lectura: puede ver proyectos y dashboard',                color: 'bg-gray-100 text-gray-700 border-gray-200' },
+  { value: 'admin',      label: 'Admin',      desc: 'Gestión de Features, solicitudes y usuarios',                 color: 'bg-red-100 text-red-800 border-red-200' },
+  { value: 'developer',  label: 'Usuario',    desc: 'Gestión de Features, actualizar fases y progreso',            color: 'bg-brand-100 text-brand-800 border-brand-200' },
+  { value: 'viewer',     label: 'Viewer',     desc: 'Solo lectura: puede ver Features y dashboard',                color: 'bg-gray-100 text-gray-700 border-gray-200' },
 ]
 
 export default function UserModal({ user, currentUserRole, currentUserId, onClose, onCreate, onUpdate }: Props) {

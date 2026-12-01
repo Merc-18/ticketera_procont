@@ -50,7 +50,7 @@ const json = body => ({ status: 200, contentType: 'application/json', headers: {
   'Content-Range': `0-${Math.max(0, (Array.isArray(body) ? body.length : 1) - 1)}/${Array.isArray(body) ? body.length : 1}` },
   body: JSON.stringify(body) })
 
-/** Instala proyectos y colores ficticios sobre las rutas locales (después de installVisualFixtures). */
+/** Instala Features y colores ficticios sobre las rutas locales (después de installVisualFixtures). */
 export async function installKanbanFixtures(page, fixtureUrl) {
   await page.route(`${fixtureUrl}/rest/v1/projects?**`, route => {
     const status = new URL(route.request().url()).searchParams.get('status')

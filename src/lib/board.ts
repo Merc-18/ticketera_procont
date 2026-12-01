@@ -12,7 +12,7 @@ import { checklistProgress } from './checklist-progress.ts'
 export type { BoardTicket, BoardFlow, PendingItem, Phase, Priority, EvidenceGrant }
 export { DEVELOPMENT_PHASES }
 
-/** Flujo Administrative: solo histórico (proyectos anteriores a M12). */
+/** Flujo Administrative: solo histórico (tickets anteriores a M12). */
 export const ADMINISTRATIVE_PHASES = ['backlog', 'ready_to_start', 'discovery', 'design', 'build', 'uat_validation', 'deployed'] as const
 
 export const phasesFor = (flowType: string): readonly string[] =>

@@ -1,0 +1,42 @@
+✔ Manual creation deduplicates selection; two clicks share one intent, upload each independent file, commit once (7.787668ms)
+✔ Storage failure cannot call commit; durable cancellation permits cleanup before a new intent (1.107843ms)
+✔ Lost commit response preserves intent; retry returns existing receipt without another upload or creation (1.019104ms)
+✔ Interrupted operation resumes by ID and cancel of committed result never deletes files or tickets (0.419557ms)
+✔ Duplicate downloads authorized original evidence into fresh immutable objects before committing (0.365703ms)
+✔ Ticket project selection derives the real parent for creation and M20 without an administrative selector (1.06001ms)
+✔ Historical parent-only assignments are preserved until an explicit project change (0.108575ms)
+✔ Portafolio: etiqueta «Gestión · Beneficiarios finales» y codificación del selector (0.271734ms)
+✔ Alta interna (modo interno): no envía datos de cliente ni fase Backlog; recorta textos; una sola llamada idempotente (2.607711ms)
+✔ Alta interna (modo cliente): envía estudio, código, producto, tipo, prioridad solicitada, área y fase inicial (0.274961ms)
+✔ Alta interna: sin responsable válido no llama al servidor (0.317607ms)
+✔ Prioridad en semáforo: las cuatro prioridades usan clases propias (Bajo verde, Medio ámbar, Alto naranja, Urgente rojo) (0.156042ms)
+✔ Project container: exactly one active «Gestión»; missing, inactive or duplicated blocks creation without naming it (0.311621ms)
+✔ Project names are unique across technical parents; RPC errors never mention portfolios (0.367517ms)
+✔ Lima midnight, not UTC midnight, changes the calendar day (9.795082ms)
+✔ Board creation age ignores the request date, phase, assignee and last update (0.284037ms)
+✔ Unknown dates are explicit and future data never produce negative ages (0.51064ms)
+✔ Hierarchy uses the catalog pair and the operational project pair independently (0.676197ms)
+✔ Missing references remain explicit; requester text never supplies product/project names (0.141068ms)
+✔ Compact hierarchy uses only resolved names; missing, stale and unrelated references are absent (0.170887ms)
+✔ Historical fields remain unchanged and backend classification errors identify the restored Subproducto selector (0.302464ms)
+✔ New tickets and approvals omit historical dates even when supplied by an old caller (3.73802ms)
+✔ A. cero terminados → null (la interfaz informa «No hay tickets terminados») (3.234064ms)
+✔ B. algunos terminados → exportación exacta con sus columnas (11.415775ms)
+✔ C/D. más de 1.000 registros y terminados fuera de la primera página: ninguno se omite (1.229573ms)
+✔ E. varias páginas de terminados (2.500): sin duplicados ni pérdidas (6.731979ms)
+✔ E bis. si el servidor recorta la página por debajo de lo pedido, se sigue pidiendo hasta el total (4.176663ms)
+✔ F. error en la segunda página → ExportError, sin filas parciales (1.863695ms)
+✔ F bis. el total cambia entre páginas → error explícito, nunca CSV mezclado (0.882515ms)
+✔ G. null en Cycle/Lead y fechas desconocidas permanecen vacíos con su motivo (0.724102ms)
+✔ H. orden estable y determinista: request_id ascendente en cada página y offsets contiguos (4.513068ms)
+✔ H bis. sin ORDER BY la paginación por offset duplicaría o perdería filas (control del simulador) (4.976472ms)
+✔ Features por lotes acotados: nunca una consulta sujeta al límite de filas (9.157306ms)
+✔ integración: 3.201 terminados y Features completos, cuatro páginas y 33 lotes (474.230913ms)
+ℹ tests 34
+ℹ suites 0
+ℹ pass 34
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 649.366682

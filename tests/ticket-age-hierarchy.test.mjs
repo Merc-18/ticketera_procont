@@ -21,11 +21,11 @@ test('Unknown dates are explicit and future data never produce negative ages',()
  assert.equal(ticketAgeDays('2027-01-01T12:00:00Z','2026-11-27'),0);assert.equal(averageTicketAge([]),null);
  assert.equal(averageTicketAge([{created_at:'2026-11-26T05:00:00Z'},{created_at:'2026-11-25T05:00:00Z'},{created_at:'bad'}],'2026-11-27'),2);
 });
-const catalog={systems:[{id:'s',name:'Producto dinámico, sin nombre prefijado'}],subsystems:[{id:'sub',system_id:'s',name:'Subproducto largo distinto del proyecto'},{id:'foreign',system_id:'other',name:'No corresponde'}]};
-const portfolios={portfolios:[{id:'p',name:'Portafolio elegido'}],initiatives:[{id:'i',portfolio_id:'p',name:'Proyecto operativo compartido'},{id:'x',portfolio_id:'other',name:'Proyecto ajeno'}]};
+const catalog={systems:[{id:'s',name:'Producto dinámico, sin nombre prefijado'}],subsystems:[{id:'sub',system_id:'s',name:'Subproducto largo distinto de la Feature'},{id:'foreign',system_id:'other',name:'No corresponde'}]};
+const portfolios={portfolios:[{id:'p',name:'Portafolio elegido'}],initiatives:[{id:'i',portfolio_id:'p',name:'Feature operativo compartido'},{id:'x',portfolio_id:'other',name:'Feature ajeno'}]};
 test('Hierarchy uses the catalog pair and the operational project pair independently',()=>{
  const p={requests:{system_id:'s',subsystem_id:'sub'},portfolio_id:'p',initiative_id:'i'};
- assert.deepEqual(ticketHierarchy(p,catalog,portfolios),{product:catalog.systems[0].name,subproduct:catalog.subsystems[0].name,project:'Proyecto operativo compartido'});
+ assert.deepEqual(ticketHierarchy(p,catalog,portfolios),{product:catalog.systems[0].name,subproduct:catalog.subsystems[0].name,project:'Feature operativo compartido'});
  assert.equal(productPairError('s','foreign',catalog),'El subproducto no pertenece al producto seleccionado.');
  const bad=ticketHierarchy({...p,requests:{system_id:'s',subsystem_id:'foreign'},initiative_id:'x'},catalog,portfolios);
  assert.equal(bad.subproduct,'');assert.equal(bad.project,'');
@@ -36,7 +36,7 @@ test('Missing references remain explicit; requester text never supplies product/
 });
 test('Compact hierarchy uses only resolved names; missing, stale and unrelated references are absent',()=>{
  const full={requests:{system_id:'s',subsystem_id:'sub'},portfolio_id:'p',initiative_id:'i'};
- assert.deepEqual(ticketHierarchyValues(full,catalog,portfolios),{product:catalog.systems[0].name,subproduct:catalog.subsystems[0].name,project:'Proyecto operativo compartido'});
+ assert.deepEqual(ticketHierarchyValues(full,catalog,portfolios),{product:catalog.systems[0].name,subproduct:catalog.subsystems[0].name,project:'Feature operativo compartido'});
  assert.deepEqual(ticketHierarchyValues({},catalog,portfolios),{product:null,subproduct:null,project:null});
  assert.equal(ticketHierarchyValues({...full,requests:{system_id:'s'}},catalog,portfolios).product,catalog.systems[0].name);
  assert.equal(ticketHierarchyValues({...full,requests:{system_id:'missing',subsystem_id:'sub'}},catalog,portfolios).product,null);

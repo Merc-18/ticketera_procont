@@ -1,3 +1,5 @@
+import type { Project } from '../../types/database.types'
+import DuplicateCardDialog from '../projects/DuplicateCardDialog'
 import { ticketHierarchyValues } from '../../lib/ticket-hierarchy'
 import ControlLabel from '../ui/ControlLabel'
 import Icon, { type IconName } from '../ui/Icon'
@@ -63,7 +65,7 @@ const PHASES: Record<string, { id: string; title: string; icon: IconName }[]> = 
     { id: 'deploy', title: 'Deploy', icon: 'upload' },
     { id: 'done', title: 'Done', icon: 'check' },
   ],
-  // Solo proyectos históricos (no se crean nuevos Administrative/Dual).
+  // Solo Features históricos (no se crean nuevos Administrative/Dual).
   administrative: [
     { id: 'backlog', title: 'Backlog', icon: 'tickets' },
     { id: 'ready_to_start', title: 'Ready to Start', icon: 'flag' },
@@ -90,10 +92,11 @@ const VIEW_MODES: { value: ViewMode; label: string; icon: IconName }[] = [
 ]
 
 export default function KanbanBoard({ boardType, openProjectId, onOpenHandled }: Props) {
-  const { projects, loading, error, hasMore, loadMore, statusFilter, setStatusFilter, moveFlow, updateProject, createTicket, reload, bulkUpdate } = useProjects()
+  const { projects, loading, error, hasMore, loadMore, statusFilter, setStatusFilter, moveFlow, updateProject, reload, bulkUpdate } = useProjects()
   const { users, activeUsers } = useUsers()
   const { user: currentUser } = useAuth()
   const role = currentUser?.role ?? 'viewer'
+  const [duplicateSource, setDuplicateSource] = useState<Project | null>(null)
   const canEdit    = role === 'superadmin' || role === 'admin' || role === 'developer'
   const canManage  = role === 'superadmin' || role === 'admin'
   const [selectedProject, setSelectedProject] = useState<{ project: any; flow: ProjectFlow } | null>(null)
@@ -172,7 +175,7 @@ export default function KanbanBoard({ boardType, openProjectId, onOpenHandled }:
     }
   }, [projects])
 
-  // Abrir proyecto al hacer clic en una notificación
+  // Abrir Feature al hacer clic en una notificación
   useEffect(() => {
     if (!openProjectId || !projects.length) return
     const project = projects.find(p => p.id === openProjectId)
@@ -281,7 +284,7 @@ export default function KanbanBoard({ boardType, openProjectId, onOpenHandled }:
 
   if (error) return <div role="alert" className="text-red-700 p-4">{error} <button className="underline" onClick={reload}>Reintentar</button></div>
 
-  // Skeleton en la carga inicial (sin proyectos aún)
+  // Skeleton en la carga inicial (sin Features aún)
   if (loading && projects.length === 0) {
     return (
       <>
@@ -336,7 +339,7 @@ export default function KanbanBoard({ boardType, openProjectId, onOpenHandled }:
           <p className="text-gray-600 text-sm mt-0.5">
             {boardType === 'development'
               ? 'Arrastra los tickets entre fases (se pueden saltar fases). Terminado solo al llegar a Done.'
-              : 'Proyectos anteriores al flujo único Development. Se conservan con sus datos e historial.'}
+              : 'Tickets anteriores al flujo único Development. Se conservan con sus datos e historial.'}
           </p>
         </div>
         <label className="toolbar-field w-full sm:w-72">
@@ -432,8 +435,8 @@ export default function KanbanBoard({ boardType, openProjectId, onOpenHandled }:
                   <option value="all">Todos</option>{subproducts.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
                 </select>
               </label>}
-              {portfolioCatalog.initiatives.length > 0 && <label className="toolbar-field board-filter-project"><span>Proyecto</span>
-                <select aria-label="Proyecto" className="ui-input toolbar-select" value={projectFilter} onChange={e => setProjectFilter(e.target.value)}>
+              {portfolioCatalog.initiatives.length > 0 && <label className="toolbar-field board-filter-project"><span>Feature</span>
+                <select aria-label="Feature" className="ui-input toolbar-select" value={projectFilter} onChange={e => setProjectFilter(e.target.value)}>
                   <option value="all">Todos</option>
                   {portfolioCatalog.initiatives.map(i => <option key={i.id} value={i.id}>{i.name}{i.is_active ? '' : ' (inactivo)'}</option>)}
                 </select>
@@ -489,7 +492,7 @@ export default function KanbanBoard({ boardType, openProjectId, onOpenHandled }:
         </div>
       </div>
 
-      {/* Tarjetas y filas abren el modal del proyecto: se precarga al acercarse (delegación, sin caja). */}
+      {/* Tarjetas y filas abren el modal de la Feature: se precarga al acercarse (delegación, sin caja). */}
       <div className="contents" onPointerOver={preloadModal} onFocusCapture={preloadModal} onTouchStartCapture={preloadModal}>
       <Suspense fallback={viewLoading}>
       {/* ── VISTA TABLA ── */}
@@ -552,6 +555,7 @@ export default function KanbanBoard({ boardType, openProjectId, onOpenHandled }:
           <div id="kanban-grid" role="region" aria-label="Tablero Kanban, desplazamiento horizontal" tabIndex={0} className="kanban-scroll flex gap-4 overflow-x-auto pb-4">
             {phases.map((phase) => (
               <BoardColumn
+                onDuplicate={canManage ? setDuplicateSource : undefined}
                 key={phase.id}
                 phase={phase}
                 projects={getProjectsByPhase(phase.id)}
@@ -571,6 +575,7 @@ export default function KanbanBoard({ boardType, openProjectId, onOpenHandled }:
       {/* Completados / Archivados en modo kanban */}
       {viewMode === 'kanban' && (statusFilter === 'completed' || statusFilter === 'archived') && (
         <ProjectListView
+          onDuplicate={canManage ? setDuplicateSource : undefined}
           projects={filteredProjects as any}
           boardType={boardType}
           onProjectClick={setSelectedProject}
@@ -591,7 +596,7 @@ export default function KanbanBoard({ boardType, openProjectId, onOpenHandled }:
             onClick={loadMore}
             className="px-6 py-2 bg-surface border border-gray-200 text-gray-600 rounded-lg text-sm hover:bg-gray-50 transition shadow-sm"
           >
-            Cargar más proyectos...
+            Cargar más tickets...
           </button>
         </div>
       )}
@@ -614,7 +619,7 @@ export default function KanbanBoard({ boardType, openProjectId, onOpenHandled }:
               try {
                 await bulkUpdate(selectedIds, 'set_priority', { priority: val as any })
                 cancelSelection()
-                toast.success(`Prioridad actualizada en ${selectedIds.length} proyecto${selectedIds.length !== 1 ? 's' : ''}`)
+                toast.success(`Prioridad actualizada en ${selectedIds.length} ticket${selectedIds.length !== 1 ? 's' : ''}`)
               } catch (err) { toast.error(errorMessage(err)) } finally { setBulkBusy(false) }
             }} />
           <button
@@ -627,7 +632,7 @@ export default function KanbanBoard({ boardType, openProjectId, onOpenHandled }:
               try {
                 await bulkUpdate(selectedIds, 'archive', {})
                 cancelSelection()
-                toast.success(`${count} proyecto${count !== 1 ? 's' : ''} archivado${count !== 1 ? 's' : ''}`)
+                toast.success(`${count} ticket${count !== 1 ? 's' : ''} archivado${count !== 1 ? 's' : ''}`)
               } catch (err) { toast.error(errorMessage(err)) } finally { setBulkBusy(false) }
             }}
             className="ui-button ui-button-secondary"
@@ -660,10 +665,11 @@ export default function KanbanBoard({ boardType, openProjectId, onOpenHandled }:
       )}
 
       {/* New Project Modal */}
+      {duplicateSource && <DuplicateCardDialog sourceId={duplicateSource.id} title={duplicateSource.title} onClose={() => setDuplicateSource(null)} onCreated={() => reload()} />}
       {showNewModal && (
         <Suspense fallback={null}><NewProjectModal
           onClose={() => setShowNewModal(false)}
-          onCreate={createTicket}
+          onCreated={reload}
         /></Suspense>
       )}
     </>

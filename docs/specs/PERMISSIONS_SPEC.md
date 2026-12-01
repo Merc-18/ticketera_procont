@@ -1,5 +1,7 @@
 # Roles y permisos efectivos
 
+> Vigencia PRE-PWA 01/12/2026: [Features y operaciones de tarjetas](CARD_OPERATIONS_PRE_PWA.md) sustituye denominaciones/autorizaciones anteriores. Solo preparación y pruebas locales; PR para auditoría sin merge/despliegue ni modificación de producción. Identificadores y evidencia histórica conservados.
+
 Revisión: **23/11/2026** · Código de referencia: **`2f9ab74aff3d612951596986490b5641a27f3932`** (tag `ticketera-production-20261123`, [release](../validation/production-release-20261123/REPORT.md)). Revisión anterior: 20/11/2026 sobre `c857a72`.
 
 Fuente oficial de requisitos: [PRODUCT_REQUIREMENTS.md](PRODUCT_REQUIREMENTS.md).
@@ -36,7 +38,7 @@ Todos los permisos siguientes requieren perfil activo, salvo acceso público y c
 
 | Operación | superadmin | admin | developer | viewer | Cliente autenticado | Público |
 |---|---|---|---|---|---|---|
-| Leer tablero/proyectos/solicitudes e historial interno | Sí | Sí | Sí | Sí | No | No |
+| Leer tablero/Features/solicitudes e historial interno | Sí | Sí | Sí | Sí | No | No |
 | Crear INT nuevo Development | Sí | Sí | Sí | No | No | No |
 | submit_request / submit_classified_request | Sí | Sí | Sí por RPC; sin importador UI | No | No | No |
 | Aprobar, clasificar, rechazar, iniciar revisión | Sí | Sí | No | No | No | No |
@@ -49,13 +51,13 @@ Todos los permisos siguientes requieren perfil activo, salvo acceso público y c
 | Prioridad y bulk prioridad/archivado (1..100) | Sí | Sí | Sí | No | No | No |
 | Archivar / restaurar archived | Sí | Sí | Sí | No | No | No |
 | Restaurar deleted histórico | Sí | Sí | No | No | No | No |
-| Borrar físicamente proyecto o auditoría | No | No | No | No | No | No |
+| Borrar físicamente Feature o auditoría | No | No | No | No | No | No |
 | Crear nuevos Administrative/Dual o cambiar tipo existente | No | No | No | No | No | No |
 | Editar catálogos/estudios/áreas/tipos | Sí | No | No | No | No | No |
 | Administrar roles admin/superadmin | Sí | No | No | No | No | No |
 | Crear/invitar/activar developer o viewer | Sí | Sí, objetivo permitido | No | No | No | No |
 | Asociar RUC→estudio | Sí | Sí | No | No | No | No |
-| Métricas de tiempo / exportación de proyectos visibles | Sí | Sí | Sí | Sí | No | No |
+| Métricas de tiempo / exportación de Features visibles | Sí | Sí | Sí | Sí | No | No |
 | Urgencias por solicitante/estudio | Sí | Sí | No | No | No | No |
 | Crear solicitud por client_submit_request | Con capacidad cliente propia, no por rol interno | Igual | Igual | Igual | Sí, capacidad M13 | No sin capacidad |
 | Mis tickets/detalle cliente | Solo con su capacidad cliente | Igual | Igual | Igual | Solo identity_id propio | No |

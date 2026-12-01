@@ -1,0 +1,25 @@
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✔ PRE-PWA manual batch light: count, independent assignees, checklist/notes and safe upload retry (2763.398267ms)
+✔ PRE-PWA manual batch dark: count, independent assignees, checklist/notes and safe upload retry (1563.768957ms)
+✔ PRE-PWA duplicate: contextual mouse/keyboard menu and detail action create internal copy; historical author remains explicit (1657.739425ms)
+✔ PRE-PWA interrupted creation blocks a second intent and recovers the durable receipt (976.590626ms)
+✔ PRE-PWA creation/copy controls respect developer@simulado.invalid (925.589554ms)
+✔ PRE-PWA creation/copy controls respect viewer@simulado.invalid (882.372994ms)
+✔ PRE-PWA form geometry light 320px: multi-selection and duplicate dialog (1331.352969ms)
+✔ PRE-PWA form geometry light 390px: multi-selection and duplicate dialog (1350.60677ms)
+✔ PRE-PWA form geometry light 834px: multi-selection and duplicate dialog (1366.590473ms)
+✔ PRE-PWA form geometry light 1440px: multi-selection and duplicate dialog (1366.038635ms)
+✔ PRE-PWA form geometry dark 320px: multi-selection and duplicate dialog (1333.997536ms)
+✔ PRE-PWA form geometry dark 390px: multi-selection and duplicate dialog (1347.914229ms)
+✔ PRE-PWA form geometry dark 834px: multi-selection and duplicate dialog (1417.580029ms)
+✔ PRE-PWA form geometry dark 1440px: multi-selection and duplicate dialog (1350.523931ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20019.438792

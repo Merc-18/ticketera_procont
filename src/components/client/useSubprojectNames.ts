@@ -19,7 +19,7 @@ export function useSubprojectNames(tickets = EMPTY) {
     })
     return () => { alive = false }
   }, [products, token, handleError])
-  return (systemId: string, subsystemId: string | null) => !subsystemId ? 'Sin subproyecto registrado'
-    : state.products !== products || state.loading ? 'Consultando subproyecto…'
+  return (systemId: string, subsystemId: string | null) => !subsystemId ? 'Sin subproducto registrado'
+    : state.products !== products || state.loading ? 'Consultando subproducto…'
     : state.names[`${systemId}:${subsystemId}`] ?? 'No disponible en el catálogo actual'
 }

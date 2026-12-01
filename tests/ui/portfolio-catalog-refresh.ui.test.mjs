@@ -89,7 +89,7 @@ test('shared portfolio catalog refreshes, recovers, preserves filters and cleans
     await page.locator('nav[aria-label="Secciones"]').waitFor()
     await page.getByRole('button', { name: /^Boards/ }).click()
     await page.locator('.project-card').first().waitFor()
-    await page.getByLabel('Proyecto', { exact: true }).waitFor()
+    await page.getByLabel('Feature', { exact: true }).waitFor()
   }
   const forceRefresh = () => page.evaluate(() => {
     window.dispatchEvent(new Event('focus'))
@@ -104,9 +104,9 @@ test('shared portfolio catalog refreshes, recovers, preserves filters and cleans
     await label.waitFor()
 
     // One pair of REST reads is shared by the Board and its many ProjectCard subscribers.
-    catalogs.initiatives = [{ ...catalogs.initiatives[0], name: 'Proyecto renovado' }]
+    catalogs.initiatives = [{ ...catalogs.initiatives[0], name: 'Feature renovado' }]
     await page.clock.fastForward(30_000)
-    await page.locator('.board-toolbar option').filter({ hasText: 'Proyecto renovado' }).first().waitFor({ state: 'attached' })
+    await page.locator('.board-toolbar option').filter({ hasText: 'Feature renovado' }).first().waitFor({ state: 'attached' })
     assert.deepEqual(counts, { portfolios: 2, initiatives: 2 }, '30-second refresh is a single shared pair of queries')
 
     // Hidden tabs pause interval polling; focus + visibility wakeup coalesce into one pair.
@@ -116,24 +116,24 @@ test('shared portfolio catalog refreshes, recovers, preserves filters and cleans
     })
     await page.clock.fastForward(30_000)
     assert.deepEqual(counts, { portfolios: 2, initiatives: 2 }, 'a hidden tab does not poll')
-    catalogs.initiatives = [{ ...catalogs.initiatives[0], name: 'Proyecto al volver' }]
+    catalogs.initiatives = [{ ...catalogs.initiatives[0], name: 'Feature al volver' }]
     await page.evaluate(() => {
       Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' })
       window.dispatchEvent(new Event('focus'))
       document.dispatchEvent(new Event('visibilitychange'))
     })
-    await page.locator('.board-toolbar option').filter({ hasText: 'Proyecto al volver' }).first().waitFor({ state: 'attached' })
+    await page.locator('.board-toolbar option').filter({ hasText: 'Feature al volver' }).first().waitFor({ state: 'attached' })
     assert.deepEqual(counts, { portfolios: 3, initiatives: 3 }, 'focus and visibilitychange do not duplicate the shared read')
 
     // A transient network failure preserves the last good catalog; the next focus recovers.
     failures.portfolios = true
     await forceRefresh()
     await waitCounts({ portfolios: 4, initiatives: 4 })
-    await page.locator('.board-toolbar option').filter({ hasText: 'Proyecto al volver' }).first().waitFor({ state: 'attached' })
+    await page.locator('.board-toolbar option').filter({ hasText: 'Feature al volver' }).first().waitFor({ state: 'attached' })
     failures.portfolios = false
-    catalogs.initiatives = [{ ...catalogs.initiatives[0], name: 'Proyecto recuperado' }]
+    catalogs.initiatives = [{ ...catalogs.initiatives[0], name: 'Feature recuperado' }]
     await forceRefresh()
-    await page.locator('.board-toolbar option').filter({ hasText: 'Proyecto recuperado' }).first().waitFor({ state: 'attached' })
+    await page.locator('.board-toolbar option').filter({ hasText: 'Feature recuperado' }).first().waitFor({ state: 'attached' })
     assert.deepEqual(counts, { portfolios: 5, initiatives: 5 }, 'recovery performs one pair of reads and updates labels')
 
     await page.getByRole('button', { name: 'Cerrar Sesión' }).click()
@@ -149,14 +149,14 @@ test('shared portfolio catalog refreshes, recovers, preserves filters and cleans
       { id: NEW_PORTFOLIO_ID, name: 'Operaciones QA', description: null, is_active: true, sort_order: 2 },
     ]
     const newProject='00000000-0000-4000-8000-000000009903'
-    catalogs.initiatives.push({id:newProject,portfolio_id:NEW_PORTFOLIO_ID,name:'Proyecto nuevo',description:null,is_active:true,sort_order:2})
+    catalogs.initiatives.push({id:newProject,portfolio_id:NEW_PORTFOLIO_ID,name:'Feature nuevo',description:null,is_active:true,sort_order:2})
     kanbanProjects[6].initiative_id=newProject
     await page.evaluate(id=>localStorage.setItem('kanban_projectFilter',id),newProject)
     await enterBoards()
     await waitCounts({ portfolios: afterLogout.portfolios + 1, initiatives: afterLogout.initiatives + 1 })
-    assert.equal(await page.getByLabel('Proyecto',{exact:true}).inputValue(),newProject)
+    assert.equal(await page.getByLabel('Feature',{exact:true}).inputValue(),newProject)
     assert.equal(await page.evaluate(()=>localStorage.getItem('kanban_portfolioFilter')),null)
-    assert.equal(await page.locator('.project-card').count(),1,'preferencia válida de Proyecto conservada')
+    assert.equal(await page.locator('.project-card').count(),1,'preferencia válida de Feature conservada')
     assert.deepEqual(page.errors, [])
   } finally {
     await context.close()

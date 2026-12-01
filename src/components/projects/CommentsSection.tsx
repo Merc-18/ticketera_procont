@@ -30,6 +30,7 @@ export default function CommentsSection({ projectId }: Props) {
   const { activeUsers } = useUsers()
   const { user } = useAuth()
   const editable = canEdit(user)
+  const [history, setHistory] = useState<Array<{ id: string; content: string; source_project_id: string; source_ticket_number?: string; source_author_name: string; source_created_at: string }>>([])
   const [comments, setComments] = useState<CommentWithUser[]>([])
   const [newComment, setNewComment] = useState('')
   const [loading, setLoading] = useState(true)
@@ -50,6 +51,9 @@ export default function CommentsSection({ projectId }: Props) {
         .order('created_at', { ascending: false })
 
       if (error) throw error
+      const copied = await supabase.from('card_comment_history').select('*').eq('project_id', projectId).order('source_created_at', { ascending: false })
+      if (copied.error && !['PGRST205','42P01'].includes(copied.error.code)) throw copied.error
+      setHistory(copied.data || [])
       setComments(data || [])
     } catch (err) {
       toast.error(errorMessage(err))
@@ -190,7 +194,16 @@ export default function CommentsSection({ projectId }: Props) {
 
       {/* List */}
       <div className="space-y-3">
-        {comments.length === 0 ? (
+        {history.length > 0 && <section aria-label="Comentarios históricos copiados" className="space-y-3">
+          <h3 className="font-semibold">Comentarios históricos copiados</h3>
+          <p className="text-sm text-gray-600">Texto y metadatos del ticket de origen. Las atribuciones históricas importadas se conservan en el contenido.</p>
+          {history.map(h => <article key={h.id} className="bg-surface border rounded-lg p-4">
+            <p className="text-sm font-semibold break-words">{h.source_author_name}</p>
+            <p className="text-xs text-gray-600">{new Date(h.source_created_at).toLocaleString('es-PE', { timeZone: 'America/Lima' })} · <span title={h.source_project_id} aria-label={`Ticket de origen: ${h.source_ticket_number ?? h.source_project_id}`}>Origen {h.source_ticket_number ?? h.source_project_id.slice(0,8)}</span></p>
+            <p className="text-sm whitespace-pre-wrap break-words mt-2">{h.content}</p>
+          </article>)}
+        </section>}
+        {comments.length === 0 && history.length === 0 ? (
           <div className="text-center py-8 text-gray-500">
             <Icon name="comments" size={36} className="mx-auto mb-2 text-gray-500" />
             <p>No hay comentarios aún</p>

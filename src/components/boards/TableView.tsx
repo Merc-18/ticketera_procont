@@ -23,7 +23,7 @@ interface Props {
   products?: ProductCatalog
   projects: ProjectWithRelations[]
   boardType: 'development' | 'administrative'
-  /** Área solo en proyectos del estudio PROCONT o internos (studio-rules.ts). */
+  /** Área solo en Features del estudio PROCONT o internos (studio-rules.ts). */
   procontCodeId?: string | null
   onProjectClick: (item: { project: ProjectWithRelations; flow: ProjectFlow }) => void
   loading?: boolean
@@ -38,7 +38,7 @@ const PRIORITY_ORDER: Record<string, number> = { urgent: 0, high: 1, medium: 2, 
 
 function exportTableCSV(sorted: Array<{ project: ProjectWithRelations; flow: ProjectFlow }>, procontCodeId: string | null | undefined, names: (p: ProjectWithRelations) => ReturnType<typeof ticketHierarchy>) {
   const PRIORITY_ES: Record<string, string> = { urgent: 'Urgente', high: 'Alta', medium: 'Media', low: 'Baja' }
-  const headers = ['Ticket', 'Producto', 'Subproducto', 'Proyecto', 'Prioridad', 'Área', 'Fase', 'Posición de fase', 'Checklist', 'Bloqueado', 'Antigüedad', 'Creado en tablero (Lima)']
+  const headers = ['Ticket', 'Producto', 'Subproducto', 'Feature', 'Prioridad', 'Área', 'Fase', 'Posición de fase', 'Checklist', 'Bloqueado', 'Antigüedad', 'Creado en tablero (Lima)']
   const rows = sorted.map(({ project, flow }) => [
     project.title,
     names(project).product, names(project).subproduct, names(project).project,
@@ -148,7 +148,7 @@ export default function TableView({ projects, boardType, onProjectClick, loading
   return (
     <div className="data-view overflow-hidden">
       <ScrollHint>Desliza para ver más columnas: jerarquía, fase, checklist y antigüedad.</ScrollHint>
-      <div role="region" aria-label="Tabla de proyectos, desplazamiento horizontal" tabIndex={0} className="overflow-x-auto">
+      <div role="region" aria-label="Tabla de tickets, desplazamiento horizontal" tabIndex={0} className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="bg-gray-50 border-b">
             <tr>

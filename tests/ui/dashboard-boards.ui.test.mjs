@@ -214,7 +214,7 @@ test('Dashboard: sin «Por Tipo»; secciones con datos reales; áreas solo PROCO
   })
   await staff(page)
   await page.getByRole('heading', { name: 'Solicitudes', level: 2, exact: true }).waitFor()
-  for (const text of ['Por Tipo', 'Administrative', 'Dual', 'Estado de proyectos']) assert.equal(await page.getByText(text, { exact: true }).count(), 0, `sin «${text}»`)
+  for (const text of ['Por Tipo', 'Administrative', 'Dual', 'Estado de Features']) assert.equal(await page.getByText(text, { exact: true }).count(), 0, `sin «${text}»`)
   for (const h of ['Solicitudes', 'Trabajo', 'Tiempos', 'Prioridad del trabajo en ejecución', 'Carga del equipo', 'Urgencias solicitadas']) await page.getByRole('heading', { name: h, level: 2, exact: true }).waitFor()
   // Cifras de los fixtures: 2 recibidas, 0 en revisión, 1 aprobada, 1 rechazada; 8 en ejecución, 1 bloqueado.
   const kpi = label => page.locator('.stat-card').filter({ hasText: label }).locator('.stat-value')

@@ -1,12 +1,14 @@
 # Flujos funcionales y operación interna
 
+> Vigencia PRE-PWA 01/12/2026: [Features y operaciones de tarjetas](CARD_OPERATIONS_PRE_PWA.md) sustituye denominaciones/autorizaciones anteriores. Solo preparación y pruebas locales; PR para auditoría sin merge/despliegue ni modificación de producción. Identificadores y evidencia histórica conservados.
+
 Revisión: **20/11/2026** · Código de referencia: **`c857a727c8e7640bbce8daada940f973acbf013e`**.
 
 Fuente oficial de requisitos: [PRODUCT_REQUIREMENTS.md](PRODUCT_REQUIREMENTS.md).
 
 ## Recepción y clasificación
 
-El cliente autenticado envía la solicitud con datos de origen; recibe REQ y capacidad de adjuntos. No escoge estudio ni responsable. `request_type_id` y `system_id` deben estar activos al crear. La solicitud queda pending y estado general received; todavía no existe tarjeta de proyecto Kanban.
+El cliente autenticado envía la solicitud con datos de origen; recibe REQ y capacidad de adjuntos. No escoge estudio ni responsable. `request_type_id` y `system_id` deben estar activos al crear. La solicitud queda pending y estado general received; todavía no existe tarjeta de Feature Kanban.
 
 Requests lista hasta 200 registros recientes con `useRequests`; pendientes son `requests.status=pending`. Al abrir para validar, admin/superadmin invoca `start_request_review`; clasificación se guarda mediante `classify_request`. Para solicitudes con estudio: código interno del mismo estudio obligatorio al decidir; Subproducto válido perteneciente al Producto, obligatorio al aprobar según requires_subproject y los subproductos disponibles; área principal al aprobar si el estudio tiene áreas activas; subárea opcional debe pertenecer al área. Otros estudios no reciben un área inventada.
 
@@ -14,8 +16,8 @@ Información original de clientes se conserva mediante trigger: estudio/sistema 
 
 | Decisión | Campos / efecto | Autorización |
 |---|---|---|
-| Aprobar | Responsable principal, prioridad, Development; se crea proyecto y flujo Backlog, mismo REQ y eventos. No SLA. | admin/superadmin activo |
-| Rechazar | Motivo destinado al cliente, notas internas opcionales; sin proyecto; `public_rejection_reason` separado. | admin/superadmin activo |
+| Aprobar | Responsable principal, prioridad, Development; se crea Feature y flujo Backlog, mismo REQ y eventos. No SLA. | admin/superadmin activo |
+| Rechazar | Motivo destinado al cliente, notas internas opcionales; sin Feature; `public_rejection_reason` separado. | admin/superadmin activo |
 | Crear interno | Título, descripción, responsable, prioridad opcional; serie INT y Development. | superadmin/admin/developer activo |
 | Importar Planner | XLSX → previsualización/validación → RPC heredada interna; conservar UUID de intento por fila lógica. | UI admin/superadmin; RPC M15 admite editores activos |
 
@@ -34,11 +36,11 @@ Todas las mutaciones de fase, asignación, prioridad, estado y bloqueo usan `ope
 | `archive` | objeto vacío | Archiva sin borrar fases/historia. |
 | `restore` | objeto vacío | Solo archived/deleted; deleted histórico requiere admin/superadmin; fases finales vuelven completed, no se reabren. |
 
-Si hay varios flujos históricos, `flow_id` debe identificar uno de ese proyecto. Si solo hay uno puede omitirse. El snapshot tiene estado general, estado de proyecto, flujos, porcentajes, lista pendiente y huella; refrescarlo después de una acción y después de editar checklist. Un replay devuelve el resultado original, no necesariamente el último estado si otra persona cambió algo después.
+Si hay varios flujos históricos, `flow_id` debe identificar uno de ese Feature. Si solo hay uno puede omitirse. El snapshot tiene estado general, estado de Feature, flujos, porcentajes, lista pendiente y huella; refrescarlo después de una acción y después de editar checklist. Un replay devuelve el resultado original, no necesariamente el último estado si otra persona cambió algo después.
 
 ### Done y concurrencia
 
-Mostrar pendientes exactos del snapshot y una confirmación explícita; enviar `confirm_pending=true` y huella recibida solo tras aceptar. La huella es control de concurrencia, no credencial. El servidor bloquea proyecto/checklist para evitar que un cambio concurrente pase inadvertido y registra ids/flujo/fase/descripción de las tareas confirmadas. Históricos con varios flujos solo completan cuando todos están en fase final. No hay botón «Complete» independiente de esta operación.
+Mostrar pendientes exactos del snapshot y una confirmación explícita; enviar `confirm_pending=true` y huella recibida solo tras aceptar. La huella es control de concurrencia, no credencial. El servidor bloquea Feature/checklist para evitar que un cambio concurrente pase inadvertido y registra ids/flujo/fase/descripción de las tareas confirmadas. Históricos con varios flujos solo completan cuando todos están en fase final. No hay botón «Complete» independiente de esta operación.
 
 ### Bloqueo y responsabilidades
 
@@ -69,6 +71,6 @@ Revisión local 23/11/2026; fuente de código M17, aún NO verificada como aplic
 - APIs internas: `internal_card_colors()` lee catálogo y mapa de asignaciones; `set_my_internal_card_color(p_color_id)` cambia solo al actor autenticado. RLS/RPC requieren perfil interno activo.
 # Enmienda de flujo — jerarquía y confirmación (24/11/2026)
 
-Corrección vigente 30/11/2026 (sustituye PR #10): Producto → Subproducto → Proyecto → Ticket → Checklist. Las tarjetas omiten Subproducto y Portafolio. Subproducto depende de Producto en clasificación y creación interna. Al validar una solicitud, el usuario elige Proyecto directamente o «Sin proyecto»; portfolio_id se deriva internamente de portfolio_initiatives. No se expone Portafolio en tickets, filtros, búsqueda, detalle, tablas ni exportaciones. La RPC M20 conserva aprobación y asociación atómicas; un fallo revierte todo. El módulo administrativo y el portal público quedan fuera del cambio. Corrección posterior 30/11/2026 (PROJ-001): Equipo › Proyectos sustituye «Portafolios y proyectos»; administración plana de proyectos sin portafolios visibles, alta interna en el contenedor técnico «Gestión».
+Corrección vigente 30/11/2026 (sustituye PR #10): Producto → Subproducto → Feature → Ticket → Checklist. Las tarjetas omiten Subproducto y Portafolio. Subproducto depende de Producto en clasificación y creación interna. Al validar una solicitud, el usuario elige Feature directamente o «Sin Feature»; portfolio_id se deriva internamente de portfolio_initiatives. No se expone Portafolio en tickets, filtros, búsqueda, detalle, tablas ni exportaciones. La RPC M20 conserva aprobación y asociación atómicas; un fallo revierte todo. El módulo administrativo y el portal público quedan fuera del cambio. Corrección posterior 30/11/2026 (PROJ-001): Equipo › Features sustituye «Portafolios y Features»; administración plana de Features sin portafolios visibles, alta interna en el contenedor técnico «Gestión».
 
 El flujo del tablero mantiene sus fases canónicas y regla Done. La fase aparece como etapa/posición, no como fracción de trabajo. Checklist vacío ofrece tres sugerencias explícitas; solo al agregarlas se vuelven tareas y entran al progreso. Cambiar fase no materializa tareas. No inferir ni borrar el origen de checklist histórico ambiguo.

@@ -53,7 +53,7 @@ async function exportActiveCSV(canonicalProcontCodeId: string | null, products: 
   }
   if (!projects.length) { toast.info('No hay tickets activos para exportar.'); return }
 
-  const headers = ['Ticket', 'Producto', 'Subproducto', 'Proyecto', 'Área', 'Prioridad', 'Tipo', 'Bloqueado', 'Fase Dev', 'Fase Admin (histórico)', 'Antigüedad', 'Creado en tablero (Lima)']
+  const headers = ['Ticket', 'Producto', 'Subproducto', 'Feature', 'Área', 'Prioridad', 'Tipo', 'Bloqueado', 'Fase Dev', 'Fase Admin (histórico)', 'Antigüedad', 'Creado en tablero (Lima)']
   const rows = projects.map(p => {
     const flows: any[] = (p as any).project_flows ?? []
     const devFlow  = flows.find((f: any) => f.flow_type === 'development')
@@ -275,7 +275,7 @@ export default function DashboardView({ onOpenTeam }: { onOpenTeam?: () => void 
           {exportOpen && (
             <div id="dashboard-export-menu" role="menu" aria-label="Exportar" className="dashboard-export-menu">
               <button role="menuitem" type="button" onClick={() => { setExportOpen(false); void handleExportActive() }}>
-                <Icon name="download" size={16} aria-hidden="true" /><span><strong>Activos CSV</strong><small>Proyectos en ejecución</small></span>
+                <Icon name="download" size={16} aria-hidden="true" /><span><strong>Activos CSV</strong><small>Tickets en ejecución</small></span>
               </button>
               <button role="menuitem" type="button" onClick={() => { setExportOpen(false); void handleExportCompleted() }}>
                 <Icon name="download" size={16} aria-hidden="true" /><span><strong>Completados CSV</strong><small>Tickets terminados con métricas del servidor</small></span>

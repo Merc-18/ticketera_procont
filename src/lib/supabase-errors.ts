@@ -3,6 +3,10 @@
  * otro texto del servidor se sigue sustituyendo por el mensaje genérico de su código.
  */
 const SERVER_VALIDATION: Record<string, string> = {
+  'Evidence upload incomplete; retry before confirming': 'Faltan adjuntos por confirmar. Reintenta la operación pendiente; todavía no se ha confirmado el lote.',
+  'Card operation expired or cancelled': 'La operación pendiente expiró o fue cancelada. Cancélala para limpiar sus archivos antes de iniciar otra.',
+  'Assignee must be an active editor': 'Todos los responsables deben ser usuarios activos con permiso de edición.',
+  'Feature unavailable': 'La Feature ya no está disponible. Revisa el catálogo antes de continuar.',
   'Principal assignee required': 'Selecciona el responsable principal antes de aceptar.',
   'New Development ticket requires a principal assignee and Backlog': 'Selecciona el responsable principal antes de aceptar.',
   'Public rejection message required; notes must be bounded': 'Indica el motivo del rechazo para el solicitante (máximo 5000 caracteres).',
@@ -25,7 +29,7 @@ export function errorMessage(error: unknown): string {
   if ((code === '22023' || code === '23514') && SERVER_VALIDATION[serverText]) return SERVER_VALIDATION[serverText]
   if (code === '42501') return 'No tienes permiso para realizar esta operación. Comprueba tu perfil activo y rol.'
   if (code === '23505') return 'El registro ya existe. Actualiza la vista antes de reintentar.'
-  if (code === 'PGRST202') return 'La operación requerida no está disponible. Comprueba las migraciones del proyecto independiente.'
+  if (code === 'PGRST202') return 'La operación requerida no está disponible. Comprueba las migraciones del servicio independiente.'
   if (code === '23514') return 'La operación no cumple las condiciones del registro. Actualiza la vista y revisa los datos.'
   if (code === '22023') return 'Revisa los datos de la operación y vuelve a intentarlo.'
   if (error instanceof Error) return error.message

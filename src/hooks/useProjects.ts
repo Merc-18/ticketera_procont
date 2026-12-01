@@ -85,7 +85,7 @@ export function useProjects() {
       const { title, description } = updates
       requireData(await supabase.from('projects')
         .update({ title, description, updated_at: new Date().toISOString() })
-        .eq('id', projectId).select('id').single(), 'Proyecto')
+        .eq('id', projectId).select('id').single(), 'Ticket')
     } finally {
       await loadProjects()
     }

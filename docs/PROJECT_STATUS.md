@@ -1,14 +1,18 @@
 # Estado operativo — Ticketera Procont
 
+## PRE-PWA — 01/12/2026
+
+Base main `f46024bc43cb4e7e173e69d981da3f9e16f0c7d1`. Features sustituye la denominación anterior; creación manual con varias tarjetas independientes y duplicación con procedencia histórica, preparadas para un único PR de auditoría. PWA suspendida y PR #15 no integrada. No merge, despliegue, SQL remoto ni modificación de registros existentes. [Contrato](specs/CARD_OPERATIONS_PRE_PWA.md) y [resultados locales/limitaciones](validation/pre-pwa-20261201/REPORT.md). Las secciones siguientes son antecedentes.
+
 ## Corrección vigente de PR #10 — 30/11/2026
 
-Base publicada `a7570f0e1158b02ce38786b9322b060eff372a65`. La decisión definitiva es **Producto → Subproducto → Proyecto → Ticket → Checklist**. Sustituye expresamente la retirada de Subproducto de PR #10 sin revertir sus refinamientos visuales. Subproducto se recupera en filtros dependientes de Producto, búsqueda, creación interna, clasificación/confirmación, detalle, Tabla, Gantt/Roadmap y CSV; las tarjetas siguen mostrando solo Producto y Proyecto. Proyecto filtra por `initiative_id`, independiente de la clasificación. Portafolio se retira de todas las superficies internas de tickets y su preferencia antigua se elimina conservando las demás preferencias válidas. El usuario selecciona Proyecto y el frontend deriva el padre técnico real para las RPC existentes.
+Base publicada `a7570f0e1158b02ce38786b9322b060eff372a65`. La decisión definitiva es **Producto → Subproducto → Feature → Ticket → Checklist**. Sustituye expresamente la retirada de Subproducto de PR #10 sin revertir sus refinamientos visuales. Subproducto se recupera en filtros dependientes de Producto, búsqueda, creación interna, clasificación/confirmación, detalle, Tabla, Gantt/Roadmap y CSV; las tarjetas siguen mostrando solo Producto y Feature. Feature filtra por `initiative_id`, independiente de la clasificación. Portafolio se retira de todas las superficies internas de tickets y su preferencia antigua se elimina conservando las demás preferencias válidas. El usuario selecciona Feature y el frontend deriva el padre técnico real para las RPC existentes.
 
-Se mantienen las reglas obligatorias de Subproducto y pertenencia, las acciones masivas, arrastre, bloqueo, colores personales, auditoría y contratos. Asignaciones históricas con padre técnico sin Proyecto se conservan hasta un cambio explícito; una relación que no puede resolverse con el catálogo se bloquea en lugar de inventar valores. Portal público de clientes y administración de catálogos quedan fuera del cambio. No se modifica backend, Supabase, RPC, RLS, migraciones ni datos. [Informe, pruebas, capturas y evaluación](validation/classification-correction-20261130/REPORT.md).
+Se mantienen las reglas obligatorias de Subproducto y pertenencia, las acciones masivas, arrastre, bloqueo, colores personales, auditoría y contratos. Asignaciones históricas con padre técnico sin Feature se conservan hasta un cambio explícito; una relación que no puede resolverse con el catálogo se bloquea en lugar de inventar valores. Portal público de clientes y administración de catálogos quedan fuera del cambio. No se modifica backend, Supabase, RPC, RLS, migraciones ni datos. [Informe, pruebas, capturas y evaluación](validation/classification-correction-20261130/REPORT.md).
 
 ### Antecedente sustituido de PR #10
 
-PR #10, basada en `e60ad2694b205dd478354327f9c95752024ca676`, interpretó Producto → Proyecto y mantuvo Portafolio como dimensión administrativa visible. Esa interpretación y su limitación por la ausencia del selector obligatorio dejan de regir; la corrección actual recupera el selector. Su [informe histórico](validation/product-project-hierarchy-20261130/REPORT.md) conserva las pruebas y capturas originales, no constituye especificación vigente.
+PR #10, basada en `e60ad2694b205dd478354327f9c95752024ca676`, interpretó Producto → Feature y mantuvo Portafolio como dimensión administrativa visible. Esa interpretación y su limitación por la ausencia del selector obligatorio dejan de regir; la corrección actual recupera el selector. Su [informe histórico](validation/product-project-hierarchy-20261130/REPORT.md) conserva las pruebas y capturas originales, no constituye especificación vigente.
 
 ## Corrección anterior de tarjetas — 30/11/2026
 
@@ -20,7 +24,7 @@ Base main `7cf700390310fd0d6622806451de18034e03944e`. Solo frontend: avatares si
 
 ## Simplificación anterior de tarjetas — 27/11/2026
 
-Base: main `40f582de2f314be5f2b46bbaa2f39ecfeb5eaa14`. Se compacta la presentación a Producto → Subproducto → Proyecto; título de dos líneas, prioridad/antigüedad juntas y checklist/responsable separados. Portafolio, INT/REQ, área y solicitante permanecen en detalle; filtros, RPC y administración conservados. Sin Supabase, migraciones ni escrituras de datos. [Pruebas y capturas de esta entrega](validation/compact-ticket-cards-20261127/REPORT.md). La copia original protegida permanece intacta.
+Base: main `40f582de2f314be5f2b46bbaa2f39ecfeb5eaa14`. Se compacta la presentación a Producto → Subproducto → Feature; título de dos líneas, prioridad/antigüedad juntas y checklist/responsable separados. Portafolio, INT/REQ, área y solicitante permanecen en detalle; filtros, RPC y administración conservados. Sin Supabase, migraciones ni escrituras de datos. [Pruebas y capturas de esta entrega](validation/compact-ticket-cards-20261127/REPORT.md). La copia original protegida permanece intacta.
 
 ## Corrección funcional anterior — 27/11/2026
 
@@ -33,7 +37,7 @@ Revisión: **27/11/2026**. Base funcional: **`406a46351411fdf845a73a811cb798b796
 | Código | Base funcional `406a463`; cierre documental iniciado en `94b2329`, con CLAUDE.md recuperado selectivamente. Publicación por push normal a main autorizada; sin cambios funcionales. |
 | Vercel | Estado GitHub del commit: **SUCCESS**, [deployment](https://vercel.com/merc-18s-projects/ticketera-procont/EncbzJ62P6ZyWXLkN5wjMJQtBQuv). Ese deployment corresponde al corte funcional anterior. El usuario autorizó el despliegue automático de este cierre; su check se verifica para el SHA final sin repetir pruebas de la web. |
 | Web | https://ticketera-procont.vercel.app. El cierre no certifica nuevamente versión visible ni SHA del bundle servido. |
-| Supabase | Único proyecto autorizado `xsxdpaiivklqeudgqoqf`. **22/22 migraciones** contrastadas con archivos Git y con `list_migrations` de solo lectura. |
+| Supabase | Único Feature autorizado `xsxdpaiivklqeudgqoqf`. **22/22 migraciones** contrastadas con archivos Git y con `list_migrations` de solo lectura. |
 | Backend de cliente | **17 PASS, 0 FAIL**, evidencia externa de ChatGPT del 27/11, SQL/RPC reales en producción con BEGIN/ROLLBACK. Lista y alcance en el informe; no E2E. |
 | RLS / Realtime | Según comprobación externa posterior al ROLLBACK: RLS en 19 tablas públicas; publicación de `projects`, `project_flows`, `notifications`, `requests`. Configuración no equivale a entrega de eventos. |
 | Auth / Storage / transporte | Auditoría Codex anterior: Auth real, Storage binario en bucket QA aislado y broadcast Realtime comprobados. Perfiles de aplicación no provisionables con service_role (403/42501). No prueba UI con roles activos ni reservas de adjuntos. |

@@ -13,14 +13,14 @@ export default function PortfolioProjectFields({ idPrefix, value, onChange, disa
   const projects = initiatives.filter(i => i.is_active || i.id === value.initiative_id)
   return (
     <div className={`portfolio-fields portfolio-fields-${layout}`}>
-      <label className="nt-field" htmlFor={`${idPrefix}-project`}><span>Proyecto</span>
+      <label className="nt-field" htmlFor={`${idPrefix}-project`}><span>Feature</span>
         <select id={`${idPrefix}-project`} className="ui-input" value={projectValue} disabled={disabled}
           aria-invalid={invalid && !value.mode ? true : undefined}
           onChange={e => { if (e.target.value !== 'preserve') onChange(choiceFromInitiative(e.target.value, initiatives)) }}>
           <option value="">Selecciona…</option>
-          <option value="none">Sin proyecto</option>
-          {legacyParentOnly && <option value="preserve">Sin proyecto (mantener registro actual)</option>}
-          {value.initiative_id && !projects.some(i => i.id === value.initiative_id) && <option value={value.initiative_id}>Proyecto no disponible (registro actual)</option>}
+          <option value="none">Sin Feature</option>
+          {legacyParentOnly && <option value="preserve">Sin Feature (mantener registro actual)</option>}
+          {value.initiative_id && !projects.some(i => i.id === value.initiative_id) && <option value={value.initiative_id}>Feature no disponible (registro actual)</option>}
           {projects.map(i => <option key={i.id} value={i.id}>{i.name}{i.is_active ? '' : ' (inactivo)'}</option>)}
         </select>
       </label>
