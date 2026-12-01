@@ -1,4 +1,4 @@
-// Tickets por estudio (Dashboard, 24/11/2026). Un «ticket» es una SOLICITUD (`public.requests`): las Features
+// Tickets por estudio (Dashboard, 24/11/2026). Un «ticket» es una SOLICITUD (`public.requests`): los tickets de trabajo
 // operativos no se cuentan. La relación canónica es `requests.studio_id` (UUID → `studios`); no se usan textos
 // antiguos ni el área. Lectura ya permitida por RLS al personal interno; sin RPC nuevas.
 // PostgREST limita cada respuesta (max_rows = 1000): se pagina con un orden estable (`id`) y se exige que lo leído

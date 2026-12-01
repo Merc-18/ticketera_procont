@@ -23,7 +23,7 @@ export default function ProjectListView({ projects, boardType, onProjectClick, s
   const statusLabel = status === 'completed' ? 'completados' : 'archivados'
   const statusIcon = status === 'completed' ? 'check' as const : 'archive' as const
 
-  // Filtrar Features que tienen el flow del tipo del board
+  // Filtrar tickets que tienen el flow del tipo del board
   const items = projects
     .map(project => {
       const flow = (project.project_flows ?? []).find(f => f.flow_type === boardType)

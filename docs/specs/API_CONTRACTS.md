@@ -201,13 +201,13 @@ RPC `admin_account_begin/record/finish` solo para servidor; el backend sigue exi
 
 ## Extensión M17 local — áreas y colores de responsables
 
-Revisión local: 23/11/2026 · base `3ec665907bfc13dc64f17f7236c0dcb02bebf8f2`. M17 está preparada en SQL y probada localmente; **estado remoto NO VERIFICADO**. No invocar hasta comprobar aplicación en la Feature autorizado.
+Revisión local: 23/11/2026 · base `3ec665907bfc13dc64f17f7236c0dcb02bebf8f2`. M17 está preparada en SQL y probada localmente; **estado remoto NO VERIFICADO**. No invocar hasta comprobar aplicación en el proyecto autorizado.
 
 - `internal_card_colors() RETURNS jsonb`: sin argumentos. Exige `auth.uid()` con perfil interno activo y rol `superadmin`, `admin`, `developer` o `viewer`. Retorna `{user_id, colors:[{id,label,assigned_to}], assignments:{<user_uuid>:<color_id>}}`; asigna de forma persistente un color si el perfil activo aún no tiene uno.
 - `set_my_internal_card_color(p_color_id text) RETURNS jsonb`: cambia solo el color del actor autenticado; retorna `{user_id,color_id}`. Valores: IDs del catálogo `azul`, `azul-claro`, `azul-oscuro`, `azul-acero`, `celeste`, `celeste-claro`, `celeste-oscuro`, `celeste-acero`, `dorado`, `dorado-claro`, `dorado-oscuro`, `dorado-ocre`, `ambar`, `ambar-claro`, `ambar-oscuro`, `ambar-bronce`, `grafito`, `grafito-claro`, `grafito-oscuro`, `grafito-humo`, `pizarra`, `pizarra-claro`, `pizarra-oscuro`, `pizarra-acero`. No acepta HEX libre.
 - Errores: `42501` perfil/rol no autorizado; `22023` color inválido; `23505` color ocupado o sin disponibilidad. Una violación de unicidad no reasigna el color de otro miembro.
 - El acceso al catálogo/tabla está cerrado directamente; los colores compartidos se obtienen por RPC. RLS permite solo lectura de equipo a roles internos activos; la escritura pública directa está revocada.
-- `classify_request` conserva su firma. Para un código resuelto por servidor distinto exactamente de `PROCONT`, `area_id` y `subarea_id` se limpian/ignoran. Para `PROCONT`, el área pertenece al estudio, está activa y es raíz; subárea activa debe depender de ella. Planner y creación de Feature interno no establecen una nueva asociación de área.
+- `classify_request` conserva su firma. Para un código resuelto por servidor distinto exactamente de `PROCONT`, `area_id` y `subarea_id` se limpian/ignoran. Para `PROCONT`, el área pertenece al estudio, está activa y es raíz; subárea activa debe depender de ella. Planner y creación de ticket interno no establecen una nueva asociación de área.
 
 ## Extensión M18 local — paleta de 10 y plantillas (24/11/2026)
 

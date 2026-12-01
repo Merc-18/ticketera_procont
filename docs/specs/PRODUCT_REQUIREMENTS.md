@@ -1,8 +1,12 @@
 # Requisitos del producto — Ticketera Procont
 
+## Corrección vigente — segunda iteración del PR #16
+
+Feature identifica únicamente portfolio_initiatives; Ticket, public.projects; Proyecto conserva su sentido técnico. B-1 restaura el portal/mock y sus pruebas originales; B-2 elimina totalmente la RPC/controles nuevos de edición de observaciones. M-1 copia todos los campos de clasificación como información interna validada en prepare/commit, conservando checklist completado e historia, sin transferir solicitante, email, tokens o propiedad. Selección manual por casillas, con contadores independientes, sin Ctrl. [Resultados y respuesta por ID](../validation/pre-pwa-iteration2-20261201/REPORT.md). No producción, merge, despliegue ni PWA.
+
 ## Decisión PRE-PWA vigente — 01/12/2026
 
-Producto → Subproducto → Features → Ticket → Checklist. Prevalece el [contrato PRE-PWA](CARD_OPERATIONS_PRE_PWA.md) sobre denominaciones y autorizaciones previas. Base main f46024b; PWA suspendida, PR #15 excluida; un único PR sin merge/despliegue. Las migraciones nuevas se preparan y prueban exclusivamente localmente, sin modificar producción.
+Producto → Subproducto → Feature → Ticket → Checklist. Prevalece el [contrato PRE-PWA](CARD_OPERATIONS_PRE_PWA.md) sobre denominaciones y autorizaciones previas. Base main f46024b; PWA suspendida, PR #15 excluida; un único PR sin merge/despliegue. Las migraciones nuevas se preparan y prueban exclusivamente localmente, sin modificar producción.
 
 | ID | Regla y aceptación |
 | --- | --- |
@@ -27,9 +31,9 @@ Base publicada `a7570f0e1158b02ce38786b9322b060eff372a65`. Esta decisión sustit
 | AGE-001 | No existe vencimiento de tickets en Kanban, Dashboard, Equipo, detalle, Gantt, Roadmap, formularios, importación, filtros, exportaciones ni alertas. No mostrar «Vencido», «vence hoy/pronto» ni fechas objetivo/límite derivadas de columnas históricas. |
 | AGE-002 | Antigüedad = diferencia de días civiles America/Lima entre hoy y projects.created_at. Mostrar «Hoy», «1 día en tablero» o «N días en tablero». Cambio de fecha de Lima, no UTC ni redondeo de periodos de 24 horas. Fase, responsable, edición y fecha de solicitud no reinician el contador. Fechas desconocidas se indican, nunca se inventan. |
 | AGE-003 | Edad neutra: no colorear por antigüedad ni crear alertas. Colores personales, prioridad, checklist completado y bloqueo conservan sus significados. Promedios de antigüedad son descriptivos y no sustituyen Cycle/Lead Time. |
-| HIER-001 | Jerarquía funcional Producto → Subproducto → Feature → Ticket → Checklist. Producto usa requests.system_id → catalog_systems. Subproducto usa subsystem_id o requested_subsystem_id original → catalog_subsystems, validando pertenencia al Producto. Feature usa initiative_id → portfolio_initiatives; public.projects almacena Ticket; checklist_items pertenece al flujo correspondiente. No inventar FK entre clasificación y Feature operativo. |
+| HIER-001 | Jerarquía funcional Producto → Subproducto → Feature → Ticket → Checklist. Producto usa requests.system_id → catalog_systems. Subproducto usa subsystem_id o requested_subsystem_id original → catalog_subsystems, validando pertenencia al Producto. Feature usa initiative_id → portfolio_initiatives; public.projects almacena Ticket; checklist_items pertenece al flujo correspondiente. No inventar FK entre clasificación y Feature operativa. |
 | HIER-002 | Tarjetas resumidas: título, Producto y Feature reales opcionales, prioridad, antigüedad, checklist y avatar; sin Subproducto, Portafolio, placeholders, separadores vacíos ni espacio reservado. Subproducto sí aparece en detalle, formularios internos, clasificación/validación, Tabla/Gantt/Roadmap, búsqueda y exportaciones. Portafolio no es una dimensión visible de los tickets internos. |
-| HIER-003 | Dos tickets pueden compartir Feature operativo y tener responsables, fases, prioridades y checklist distintos. Cada contador pertenece a su flujo/ticket, no a la iniciativa compartida. Si falta Producto o Feature se omite, también en detalle/Tabla; CSV deja el campo vacío. |
+| HIER-003 | Dos tickets pueden compartir Feature operativa y tener responsables, fases, prioridades y checklist distintos. Cada contador pertenece a su flujo/ticket, no a la iniciativa compartida. Si falta Producto o Feature se omite, también en detalle/Tabla; CSV deja el campo vacío. |
 | FILTER-001 | Orden: Prioridad, Estudio, Producto, Subproducto, Feature, Responsable, Mi color de tarjeta. Subproducto depende de Producto, lista únicamente hijos válidos y se limpia al cambiar Producto. Sin opciones no se reserva un selector vacío. Feature usa portfolio_initiatives e initiative_id, independiente de Producto/Subproducto. Todos combinables; búsqueda incluye Subproducto y excluye Portafolio. Eliminar su filtro y preferencia antigua sin perder preferencias válidas de los demás. |
 | FILTER-002 | Limpiar filtros restablece todos los valores, búsqueda y selección múltiple, también desde la vista sin resultados. Mantener permisos, roles y operaciones masivas; cambios de filtro limpian IDs seleccionados. Preservar filtros entre vistas/estados, aplicándolos también en completados/archivados. |
 | COMPAT-001 | Seleccionar únicamente Feature o «Sin Feature»; obtener portfolio_id de portfolio_initiatives para creación, M20 y set_project_portfolio, sin selector ni nombres de Portafolio. Respetar obligatoriedad y pertenencia de Subproducto, sin inventar IDs. Conservar asignaciones históricas con padre técnico pero sin Feature hasta cambio explícito. Si el catálogo no permite derivar de forma segura una relación existente, bloquear ese cambio y documentarlo; nunca reinterpretar ni borrar datos automáticamente. No cambiar las RPC ni las estructuras de base. |
@@ -37,8 +41,8 @@ Base publicada `a7570f0e1158b02ce38786b9322b060eff372a65`. Esta decisión sustit
 | CARD-002 | Validar nombres largos, ausencias, varios responsables deduplicados, bloqueo, checklist 0/0, 0/3, 1/3, 3/3 y 3/18, antigüedad neutral y días Lima inmutables; activos/completados/archivados, claro/oscuro a 320/390/834/1440 px. Sin superposición ni overflow. Inspeccionar los ocho escenarios y justificar autocalificación 1–10 de jerarquía, densidad, alineación, legibilidad y responsive antes de publicar; corregir criterios incumplidos. |
 | CARD-003 | Sin checkbox permanente. Botón Seleccionar en Kanban para roles con edición: modo normal clic/Enter abre (Espacio mantiene arrastre); modo selección clic/Enter/Espacio selecciona/deselecciona, aria-pressed y borde discreto, sin arrastre. Cancelar/Escape vuelve al modo normal y devuelve foco. Preservar barra, contador y RPC masiva de prioridad/archivado (1–100), bloqueo mientras se procesa, selección retenida en error. Cambios de filtro limpian selección; cambios de vista/estado/tablero/rol cancelan modo. Viewer no recibe controles de selección. |
 | DATA-001 | No eliminar columnas/eventos/registros históricos ni escribir NULL sobre fechas existentes al editar. No se requieren migraciones. La expiración de sesiones y reservas de archivos mantiene íntegros sus controles de autorización. |
-| PROJ-001 | (30/11/2026; sustituye TEAM-001 en lo relativo a Portafolios) Equipo › **Features**: lista plana de todos las Features (portfolio_initiatives) sin administración, agrupación, etiquetas ni nombres de Portafolio. Cada Feature muestra nombre, descripción, Activo/Inactivo, conteo y detalle expandible de tickets; búsqueda por nombre/descripción. «Tickets sin Feature» agrupa initiative_id nulo, con o sin padre técnico. Superadmin/admin crean, editan y activan/desactivan con save_portfolio_initiative; developer/viewer consultan. Features nuevos: portfolio_id del único portafolio **activo** llamado «Gestión», resuelto del catálogo (sin UUID fijo) y nunca mostrado; ausencia o duplicidad bloquean la creación con error claro, sin crear portafolios. Editar/activar conserva el portfolio_id original; no se mueven Features ni tickets. Nombre de Feature único en la lista plana (validación de interfaz). |
-| TIME-001 | Gantt representa tiempo observado desde creación hasta hoy, sin entrega planificada. Roadmap agrupa tickets por su trimestre de creación en Lima, no por due_date. Los CSV incluyen creación/antigüedad, Producto, Subproducto y Feature operativo, sin Portafolio. |
+| PROJ-001 | (30/11/2026; sustituye TEAM-001 en lo relativo a Portafolios) Equipo › **Features**: lista plana de todas las Features (portfolio_initiatives) sin administración, agrupación, etiquetas ni nombres de Portafolio. Cada Feature muestra nombre, descripción, Activo/Inactivo, conteo y detalle expandible de tickets; búsqueda por nombre/descripción. «Tickets sin Feature» agrupa initiative_id nulo, con o sin padre técnico. Superadmin/admin crean, editan y activan/desactivan con save_portfolio_initiative; developer/viewer consultan. Features nuevas: portfolio_id del único portafolio **activo** llamado «Gestión», resuelto del catálogo (sin UUID fijo) y nunca mostrado; ausencia o duplicidad bloquean la creación con error claro, sin crear portafolios. Editar/activar conserva el portfolio_id original; no se mueven Features ni tickets. Nombre de Feature único en la lista plana (validación de interfaz). |
+| TIME-001 | Gantt representa tiempo observado desde creación hasta hoy, sin entrega planificada. Roadmap agrupa tickets por su trimestre de creación en Lima, no por due_date. Los CSV incluyen creación/antigüedad, Producto, Subproducto y Feature operativa, sin Portafolio. |
 
 Implementación: `ticket-age.ts`, `ticket-hierarchy.ts`, vistas y formularios. Evidencia vigente: [Equipo › Features](../validation/projects-admin-20261130/REPORT.md); [refinamiento visual final](../validation/card-refinement-20261127/REPORT.md); [simplificación anterior](../validation/compact-ticket-cards-20261127/REPORT.md); [corrección anterior](../validation/ticket-age-hierarchy-20261127/REPORT.md). Las pruebas de UI usan React/Chromium y servicios sintéticos locales; no convierten en aprobaciones alojadas las validaciones pendientes del cierre anterior.
 
@@ -46,7 +50,7 @@ Implementación: `ticket-age.ts`, `ticket-hierarchy.ts`, vistas y formularios. E
 
 Este documento es la **única fuente oficial de requisitos funcionales aprobados**. Las demás especificaciones explican su implementación y evidencias; los documentos anteriores son antecedentes, no otra lista normativa. Una nueva decisión debe actualizar aquí el requisito y su trazabilidad; no cambiar SQL aplicado ni reinterpretar una captura antigua como estado actual.
 
-Ticketera centraliza solicitudes de clientes y trabajo interno de Procont Business: recepción, validación, priorización, responsable, ejecución, evidencia y seguimiento. Una solicitud (`requests`) no es un ticket en tablero (`projects`); una Feature operativo se representa en `portfolio_initiatives`, dentro de `portfolios`; una cuenta cliente no es un usuario interno de Supabase Auth. `catalog_systems` identifica productos, no Features de tablero.
+Ticketera centraliza solicitudes de clientes y trabajo interno de Procont Business: recepción, validación, priorización, responsable, ejecución, evidencia y seguimiento. Una solicitud (`requests`) no es un ticket en tablero (`projects`); una Feature operativa se representa en `portfolio_initiatives`, dentro de `portfolios`; una cuenta cliente no es un usuario interno de Supabase Auth. `catalog_systems` identifica productos, no tickets de tablero.
 
 **Usuarios:** cliente individual Quipu; cuenta empresarial QuipuFac; personal interno activo superadmin/admin/developer/viewer; visitante que consulta un REQ; operador SQL/infraestructura autorizado, fuera de los roles de aplicación. Responsabilidades concretas en [PERMISSIONS_SPEC.md](PERMISSIONS_SPEC.md).
 
@@ -91,7 +95,7 @@ siguen NO VERIFICADOS en producción hasta una prueba autorizada.
 
 Frontend React/TypeScript/Vite; Supabase PostgreSQL con M1–M16b (17 migraciones); Edge `client-login`; Storage privado; Supabase Auth y Edge `admin-users` para personal; catálogos activos; asociación RUC→estudio; proveedor externo accesible con contrato explícito; origen autorizado. Vercel sirve la SPA y GitHub conserva el código. No hay un servidor Node de aplicación en producción.
 
-No forman parte del alcance: cambiar las plataformas externas, migrar datos de otro Feature, convertir flujos históricos, una identidad universal entre proveedores, SSO automático entre personas, una política SLA nueva, un directorio por cada estudio, sincronización de todos los datos empresariales del proveedor, ni garantías de exportación con snapshot transaccional único. Ninguna operación documental autoriza tickets, despliegues o cambios de configuración.
+No forman parte del alcance: cambiar las plataformas externas, migrar datos de otro proyecto, convertir flujos históricos, una identidad universal entre proveedores, SSO automático entre personas, una política SLA nueva, un directorio por cada estudio, sincronización de todos los datos empresariales del proveedor, ni garantías de exportación con snapshot transaccional único. Ninguna operación documental autoriza tickets, despliegues o cambios de configuración.
 
 ## Recorridos aprobados
 
@@ -106,7 +110,7 @@ No forman parte del alcance: cambiar las plataformas externas, migrar datos de o
 | Capa | Valores y significado |
 |---|---|
 | Decisión de solicitud | `pending → approved` o `pending → rejected`; nunca escribir `done` en `requests.status`. |
-| Feature | `active`, `completed`, `archived`, `deleted` histórico. Los comandos controlan transiciones; no hay purga de aplicación. |
+| Ticket | `active`, `completed`, `archived`, `deleted` histórico. Los comandos controlan transiciones; no hay purga de aplicación. |
 | Estado general público | `received`, `in_review`, `approved_backlog`, `in_progress`, `done`, `blocked`, `rejected`; derivado por servidor. |
 | Flujo Development | `backlog → analysis → design → dev → code_review → testing → deploy → done`; saltos y retrocesos válidos bajo reglas BOARD. |
 | Histórico Administrative | `backlog`, `ready_to_start`, `discovery`, `design`, `build`, `uat_validation`, `deployed`. Dual conserva ambos flujos. |
@@ -499,7 +503,7 @@ Cada entrada contiene nombre, descripción/regla, comportamiento esperado, acept
 | Campo | Especificación |
 |---|---|
 | Descripción | Número REQ estable. |
-| Regla exacta | Solicitud cliente recibe UUID y REQ con serie anual; la Feature aprobado conserva el número. Internos usan INT. |
+| Regla exacta | Solicitud cliente recibe UUID y REQ con serie anual; el ticket aprobado conserva el número. Internos usan INT. |
 | Comportamiento esperado | Número y recibo confirmados por servidor; no derivar siguiente número en frontend. |
 | Criterio de aceptación | Número y recibo confirmados por servidor; no derivar siguiente número en frontend. |
 | Implementación frontend/servidor | [src/lib/rpc-attempt.ts](../../src/lib/rpc-attempt.ts); `app_private.next_number; client_submit_request`; M1 M3 M13. |
@@ -574,7 +578,7 @@ Cada entrada contiene nombre, descripción/regla, comportamiento esperado, acept
 | Campo | Especificación |
 |---|---|
 | Descripción | Creación interna. |
-| Regla exacta | Editores activos crean Features INT mediante create_internal_project con responsable principal y Development. |
+| Regla exacta | Editores activos crean tickets INT mediante create_internal_project con responsable principal y Development. |
 | Comportamiento esperado | No habilitar al viewer ni a una identidad Auth externa; no insertar directamente desde UI. |
 | Criterio de aceptación | No habilitar al viewer ni a una identidad Auth externa; no insertar directamente desde UI. |
 | Implementación frontend/servidor | [src/components/projects/NewProjectModal.tsx](../../src/components/projects/NewProjectModal.tsx); `create_internal_project`; M3 M12. |
@@ -664,7 +668,7 @@ Cada entrada contiene nombre, descripción/regla, comportamiento esperado, acept
 | Campo | Especificación |
 |---|---|
 | Descripción | Flujo nuevo único. |
-| Regla exacta | Features nuevos son Development con workflow_version=2, una fila de flujo y responsable inicial explícito. |
+| Regla exacta | Tickets nuevos son Development con workflow_version=2, una fila de flujo y responsable inicial explícito. |
 | Comportamiento esperado | Reject de project_type administrativo/dual nuevo; no backfill sobre históricos. |
 | Criterio de aceptación | Reject de project_type administrativo/dual nuevo; no backfill sobre históricos. |
 | Implementación frontend/servidor | [src/components/projects/NewProjectModal.tsx](../../src/components/projects/NewProjectModal.tsx); `app_private.board_creation_payload; approve_request`; M12. |
@@ -724,7 +728,7 @@ Cada entrada contiene nombre, descripción/regla, comportamiento esperado, acept
 | Campo | Especificación |
 |---|---|
 | Descripción | Done como condición de cierre. |
-| Regla exacta | Nuevos Features solo finalizan al entrar en Done; históricos con varios flujos cuando todos son finales. |
+| Regla exacta | Nuevos tickets solo finalizan al entrar en Done; históricos con varios flujos cuando todos son finales. |
 | Comportamiento esperado | No botón Complete ni UPDATE directo de status que omita el comando. |
 | Criterio de aceptación | No botón Complete ni UPDATE directo de status que omita el comando. |
 | Implementación frontend/servidor | [src/components/projects/ProjectModal.tsx](../../src/components/projects/ProjectModal.tsx); `operate_board_ticket; app_private.board_apply`; M12. |
@@ -919,7 +923,7 @@ Cada entrada contiene nombre, descripción/regla, comportamiento esperado, acept
 | Campo | Especificación |
 |---|---|
 | Descripción | Cycle Time de eventos. |
-| Regla exacta | Primera phase_changed de backlog a cualquier fase distinta en la Feature actual hasta último cierre done válido. |
+| Regla exacta | Primera phase_changed de backlog a cualquier fase distinta en el ticket actual hasta último cierre done válido. |
 | Comportamiento esperado | Tiempo continuo en segundos, sin updated_at; bloqueos y retrocesos no descuentan tiempo. |
 | Criterio de aceptación | Tiempo continuo en segundos, sin updated_at; bloqueos y retrocesos no descuentan tiempo. |
 | Implementación frontend/servidor | [src/lib/metrics-adapter.ts](../../src/lib/metrics-adapter.ts); `get_ticket_performance`; M11. |
@@ -994,7 +998,7 @@ Cada entrada contiene nombre, descripción/regla, comportamiento esperado, acept
 | Campo | Especificación |
 |---|---|
 | Descripción | Exportación completa paginada. |
-| Regla exacta | Filtrar done en servidor antes del límite, order request_id asc, count exact, páginas de 1000 avanzando por recibidas; Features en lotes de 100. |
+| Regla exacta | Filtrar done en servidor antes del límite, order request_id asc, count exact, páginas de 1000 avanzando por recibidas; tickets en lotes de 100. |
 | Comportamiento esperado | Más de 2500 terminados sin pérdidas con datos estables; error, duplicado o total cambiado impide CSV parcial. Sin snapshot transaccional único. |
 | Criterio de aceptación | Más de 2500 terminados sin pérdidas con datos estables; error, duplicado o total cambiado impide CSV parcial. Sin snapshot transaccional único. |
 | Implementación frontend/servidor | [src/lib/ticket-export.ts](../../src/lib/ticket-export.ts); [src/components/dashboard/DashboardView.tsx](../../src/components/dashboard/DashboardView.tsx); `get_ticket_performance`; M11. |
@@ -1084,7 +1088,7 @@ Cada entrada contiene nombre, descripción/regla, comportamiento esperado, acept
 | Campo | Especificación |
 |---|---|
 | Descripción | Evidencia interna separada. |
-| Regla exacta | Editor activo reserva por Feature, ligada a actor y 30 minutos desde reserva; permite bloqueados y excluye viewer/anon. |
+| Regla exacta | Editor activo reserva por ticket, ligada a actor y 30 minutos desde reserva; permite bloqueados y excluye viewer/anon. |
 | Comportamiento esperado | Otra persona no usa su ruta; cuota común; lectura privada interna y URL firmada de 600 segundos. |
 | Criterio de aceptación | Otra persona no usa su ruta; cuota común; lectura privada interna y URL firmada de 600 segundos. |
 | Implementación frontend/servidor | [src/components/projects/EvidenceSection.tsx](../../src/components/projects/EvidenceSection.tsx); [src/lib/attachments.ts](../../src/lib/attachments.ts); `reserve_board_evidence`; M12. |
@@ -1264,7 +1268,7 @@ Cada entrada contiene nombre, descripción/regla, comportamiento esperado, acept
 | Campo | Especificación |
 |---|---|
 | Descripción | Piloto público en Hobby. |
-| Regla exacta | Elección del usuario: Vercel Hobby gratuito, Feature ticketera-procont; piloto público con APIs de desarrollo explícitas. |
+| Regla exacta | Elección del usuario: Vercel Hobby gratuito, proyecto ticketera-procont; piloto público con APIs de desarrollo explícitas. |
 | Comportamiento esperado | Separar decisión de plan de facturación verificada; no llamar producción a los proveedores del piloto. |
 | Criterio de aceptación | Separar decisión de plan de facturación verificada; no llamar producción a los proveedores del piloto. |
 | Implementación frontend/servidor | [vercel.json](../../vercel.json); [supabase/functions/_shared/client-login-config.mjs](../../supabase/functions/_shared/client-login-config.mjs); `Vercel; client-login`; —. |
@@ -1339,9 +1343,9 @@ Cada entrada contiene nombre, descripción/regla, comportamiento esperado, acept
 | Campo | Especificación |
 |---|---|
 | Descripción | No modificar proveedores externos. |
-| Regla exacta | Integrar mediante adaptadores; no cambiar plataformas Quipu/QuipuFac, contratos externos ni cuentas de otros Features Supabase. |
-| Comportamiento esperado | Configurar únicamente Ticketera y Feature xsxdpaiivklqeudgqoqf dentro de autorización. |
-| Criterio de aceptación | Configurar únicamente Ticketera y Feature xsxdpaiivklqeudgqoqf dentro de autorización. |
+| Regla exacta | Integrar mediante adaptadores; no cambiar plataformas Quipu/QuipuFac, contratos externos ni cuentas de otros proyectos Supabase. |
+| Comportamiento esperado | Configurar únicamente Ticketera y proyecto xsxdpaiivklqeudgqoqf dentro de autorización. |
+| Criterio de aceptación | Configurar únicamente Ticketera y proyecto xsxdpaiivklqeudgqoqf dentro de autorización. |
 | Implementación frontend/servidor | [supabase/functions/_shared/client-login.mjs](../../supabase/functions/_shared/client-login.mjs); `client-login`; M13. |
 | Prueba correspondiente | [tests/client-login.test.mjs](../../tests/client-login.test.mjs) |
 | Evidencia y alcance | [E-DEV](TESTING_SPEC.md#e-dev) |

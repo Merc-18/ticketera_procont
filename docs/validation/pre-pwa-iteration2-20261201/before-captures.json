@@ -1,0 +1,66 @@
+[
+  {
+    "path": "screenshots/before-manual-light-320.png",
+    "phase": "before",
+    "source_head": "cb71e09a4327677dd8a168cad73c70ab03ae1036",
+    "theme": "light",
+    "width": 320,
+    "view": "native-multiple-select"
+  },
+  {
+    "path": "screenshots/before-manual-light-390.png",
+    "phase": "before",
+    "source_head": "cb71e09a4327677dd8a168cad73c70ab03ae1036",
+    "theme": "light",
+    "width": 390,
+    "view": "native-multiple-select"
+  },
+  {
+    "path": "screenshots/before-manual-light-834.png",
+    "phase": "before",
+    "source_head": "cb71e09a4327677dd8a168cad73c70ab03ae1036",
+    "theme": "light",
+    "width": 834,
+    "view": "native-multiple-select"
+  },
+  {
+    "path": "screenshots/before-manual-light-1440.png",
+    "phase": "before",
+    "source_head": "cb71e09a4327677dd8a168cad73c70ab03ae1036",
+    "theme": "light",
+    "width": 1440,
+    "view": "native-multiple-select"
+  },
+  {
+    "path": "screenshots/before-manual-dark-320.png",
+    "phase": "before",
+    "source_head": "cb71e09a4327677dd8a168cad73c70ab03ae1036",
+    "theme": "dark",
+    "width": 320,
+    "view": "native-multiple-select"
+  },
+  {
+    "path": "screenshots/before-manual-dark-390.png",
+    "phase": "before",
+    "source_head": "cb71e09a4327677dd8a168cad73c70ab03ae1036",
+    "theme": "dark",
+    "width": 390,
+    "view": "native-multiple-select"
+  },
+  {
+    "path": "screenshots/before-manual-dark-834.png",
+    "phase": "before",
+    "source_head": "cb71e09a4327677dd8a168cad73c70ab03ae1036",
+    "theme": "dark",
+    "width": 834,
+    "view": "native-multiple-select"
+  },
+  {
+    "path": "screenshots/before-manual-dark-1440.png",
+    "phase": "before",
+    "source_head": "cb71e09a4327677dd8a168cad73c70ab03ae1036",
+    "theme": "dark",
+    "width": 1440,
+    "view": "native-multiple-select"
+  }
+]

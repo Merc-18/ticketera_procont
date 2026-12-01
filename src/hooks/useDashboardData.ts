@@ -11,7 +11,7 @@ import { readVerifiedPages } from '../lib/verified-pagination'
  *
  * - Solicitudes: estado actual de la bandeja (recibidas / en revisión) y resultado de las recibidas en el periodo.
  *   «En revisión» = pendiente con evento `review_started` o `classified` (misma regla que el seguimiento público).
- * - Trabajo: estado actual de las Features (en ejecución, bloqueados y antigüedad real) y totales completados/archivados.
+ * - Trabajo: estado actual de los tickets (en ejecución, bloqueados y antigüedad real) y totales completados/archivados.
  * - Prioridad: solo trabajo en ejecución.
  * - Carga: tickets en ejecución por responsable (flujos con assigned_to).
  * - Tickets por estudio (24/11/2026, sustituye al bloque de áreas): solicitudes del periodo por `studio_id`,
@@ -127,7 +127,7 @@ export function useDashboardData({ periodDays, studioId, areaId, procontStudioId
 
   useEffect(() => { void load() }, [load])
 
-  // Al volver a la pestaña y ante cambios en Features, solicitudes o eventos: recargar.
+  // Al volver a la pestaña y ante cambios en tickets, solicitudes o eventos: recargar.
   useEffect(() => {
     const onVisible = () => { if (document.visibilityState === 'visible') void load() }
     document.addEventListener('visibilitychange', onVisible)

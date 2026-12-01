@@ -323,7 +323,7 @@ test('Nuevo ticket interno: campos agrupados y Feature directo y payload con IDs
   assert.equal(await dialog.getByText('Solicitante (cliente)').count(), 0, 'sin datos de cliente en modo interno')
   await dialog.locator('#nt-title').fill('QA-FICTICIO Alta interna de prueba')
   await dialog.locator('#nt-description').fill('QA-FICTICIO: verificación local de la jerarquía.')
-  await dialog.locator('#nt-assignee').selectOption(DEVELOPER)
+  await dialog.locator(`input[name="assignees"][value="${DEVELOPER}"]`).check()
   assert.equal(await dialog.locator('#nt-portfolio').count(),0)
   assert.ok((await dialog.locator('#nt-project option').evaluateAll(o=>o.map(x=>x.value))).includes(CIERRE))
   await dialog.locator('#nt-project').selectOption(CIERRE)

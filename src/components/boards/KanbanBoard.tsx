@@ -65,7 +65,7 @@ const PHASES: Record<string, { id: string; title: string; icon: IconName }[]> = 
     { id: 'deploy', title: 'Deploy', icon: 'upload' },
     { id: 'done', title: 'Done', icon: 'check' },
   ],
-  // Solo Features históricos (no se crean nuevos Administrative/Dual).
+  // Solo tickets históricos (no se crean nuevos Administrative/Dual).
   administrative: [
     { id: 'backlog', title: 'Backlog', icon: 'tickets' },
     { id: 'ready_to_start', title: 'Ready to Start', icon: 'flag' },
@@ -175,7 +175,7 @@ export default function KanbanBoard({ boardType, openProjectId, onOpenHandled }:
     }
   }, [projects])
 
-  // Abrir Feature al hacer clic en una notificación
+  // Abrir ticket al hacer clic en una notificación
   useEffect(() => {
     if (!openProjectId || !projects.length) return
     const project = projects.find(p => p.id === openProjectId)
@@ -284,7 +284,7 @@ export default function KanbanBoard({ boardType, openProjectId, onOpenHandled }:
 
   if (error) return <div role="alert" className="text-red-700 p-4">{error} <button className="underline" onClick={reload}>Reintentar</button></div>
 
-  // Skeleton en la carga inicial (sin Features aún)
+  // Skeleton en la carga inicial (sin tickets aún)
   if (loading && projects.length === 0) {
     return (
       <>
@@ -492,7 +492,7 @@ export default function KanbanBoard({ boardType, openProjectId, onOpenHandled }:
         </div>
       </div>
 
-      {/* Tarjetas y filas abren el modal de la Feature: se precarga al acercarse (delegación, sin caja). */}
+      {/* Tarjetas y filas abren el modal del ticket: se precarga al acercarse (delegación, sin caja). */}
       <div className="contents" onPointerOver={preloadModal} onFocusCapture={preloadModal} onTouchStartCapture={preloadModal}>
       <Suspense fallback={viewLoading}>
       {/* ── VISTA TABLA ── */}

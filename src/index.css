@@ -1087,4 +1087,9 @@ html[data-input=keyboard] .is-drop-animating[data-rfd-draggable-id] { transition
 /* Transient context action; no persistent controls or card padding. */
 .card-context-menu { position: fixed; z-index: 70; width: 212px; padding: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 6px 20px #0003; }
 .card-context-menu button { width: 100%; justify-content: flex-start; }
-.new-ticket select[multiple] { height: auto; min-height: 88px; }
+.assignee-check-list { display: grid; gap: 4px; max-height: 220px; overflow-y: auto; border: 1px solid var(--line); border-radius: 8px; padding: 4px; }
+.assignee-check-option { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 10px 8px; cursor: pointer; border-radius: 6px; }
+.assignee-check-option:hover { background: var(--p-tint-weak); }
+.assignee-check-option input { flex: 0 0 auto; width: 18px; height: 18px; margin-top: 2px; accent-color: var(--p-action); }
+.assignee-check-option span { min-width: 0; overflow-wrap: anywhere; line-height: 22px; }
+.assignee-check-option:focus-within { outline: 2px solid var(--p-focus); outline-offset: -2px; }

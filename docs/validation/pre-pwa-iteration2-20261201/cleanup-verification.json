@@ -1,0 +1,7 @@
+{
+  "cluster_directories_left": [],
+  "cluster_processes_left": [],
+  "temporary_postgresql_cleanup_pass": true,
+  "staging_cleanup_cases": "Node partial upload + partial deletion retry; PostgreSQL expired pending -> durable cancel -> zero reserved objects",
+  "automatic_abandoned_staging_purge": false
+}

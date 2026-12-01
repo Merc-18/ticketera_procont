@@ -1,5 +1,3 @@
-import { supabase } from '../../lib/supabase'
-import { requireData } from '../../lib/supabase-errors'
 import DuplicateCardDialog from './DuplicateCardDialog'
 import TicketHierarchy from '../boards/TicketHierarchy'
 import TicketAge from '../boards/TicketAge'
@@ -89,9 +87,6 @@ export default function ProjectModal({ project, onClose, onUpdate, updateProject
   const draftKey = `${portfolioDraft.mode === 'portfolio' ? portfolioDraft.portfolio_id ?? '' : ''}|${portfolioDraft.mode === 'portfolio' ? portfolioDraft.initiative_id ?? '' : ''}`
   const portfolioError = validateChoice(portfolioDraft, portfolioCatalog.initiatives)
   const initiativeName = portfolioCatalog.initiatives.find(i => i.id === project.initiative_id && i.portfolio_id === project.portfolio_id)?.name ?? (project.initiative_id ? 'Feature no disponible' : null)
-  const [notes, setNotes] = useState((project as any).requests?.observations ?? '')
-  const [savingNotes, setSavingNotes] = useState(false)
-  useEffect(() => { setNotes((project as any).requests?.observations ?? '') }, [(project as any).requests?.observations])
   const [duplicating, setDuplicating] = useState(false)
   const [savingPortfolio, setSavingPortfolio] = useState(false)
   const savePortfolioLink = async () => {
@@ -262,15 +257,9 @@ export default function ProjectModal({ project, onClose, onUpdate, updateProject
               </div>
               <TicketHierarchy ticket={project} products={catalogs} className="detail-hierarchy" />
 
-              {(editable || notes) && <div>
+              {(project as any).requests?.observations && <div>
                 <h3 className="font-semibold mb-2">Observaciones</h3>
-                {editable ? <><label className="sr-only" htmlFor="ticket-observations">Observaciones del ticket</label>
-                  <textarea id="ticket-observations" className="ui-input w-full" rows={2} maxLength={10000} value={notes} onChange={e => setNotes(e.target.value)} disabled={savingNotes} />
-                  <button className="ui-button ui-button-secondary mt-2" disabled={savingNotes || notes === ((project as any).requests?.observations ?? '')} onClick={async () => {
-                    if (savingNotes) return; setSavingNotes(true)
-                    try { requireData(await supabase.rpc('update_card_observations', { p_project_id: project.id, p_observations: notes }), 'Observaciones'); toast.success('Observaciones actualizadas'); onUpdate?.() }
-                    catch (e) { toast.error(errorMessage(e)) } finally { setSavingNotes(false) }
-                  }}>Guardar observaciones</button></> : <p className="text-sm whitespace-pre-wrap break-words">{notes}</p>}
+                <p className="text-sm whitespace-pre-wrap break-words">{(project as any).requests.observations}</p>
               </div>}
               {/* Selección directa de Feature; el padre técnico derivado se valida y audita mediante la RPC existente. */}
               <div>

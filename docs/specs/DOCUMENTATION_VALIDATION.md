@@ -21,7 +21,7 @@ Fuente oficial: [PRODUCT_REQUIREMENTS](PRODUCT_REQUIREMENTS.md). Rama local: `do
 | Consistencia documental | 91 comprobaciones de constantes/referencias/preservación, PASS. |
 | Integridad de aplicación | **314 archivos no Markdown preexistentes idénticos byte a byte** a la base; incluye código, SQL, Edge, pruebas, JSON, lockfile/configuración. Único archivo nuevo no Markdown: OpenAPI documental. |
 | Credenciales | Sin contraseñas/tokens/valores de claves privadas añadidos; solo nombres de configuración. No ejecutar credentials.py ni pedir claves QA. |
-| Servicios | Solo GET de Feature/funciones/configuración Auth no secreta y frontend; sin SQL, tickets, cambios Auth/Vercel, despliegues ni variables. |
+| Servicios | Solo GET de proyecto/funciones/configuración Auth no secreta y frontend; sin SQL, tickets, cambios Auth/Vercel, despliegues ni variables. |
 
 Los resultados 226/156/29, 159/31 y 171/50 son históricos del documento de pruebas; **no son nuevas ejecuciones durante documentación**. No se ejecutó build de aplicación porque ningún archivo que lo alimenta cambió. No se ocultan sus pendientes post-M15.
 
@@ -57,7 +57,7 @@ El validador de enlaces usó AST CommonMark (markdown-it-py): resolver targets r
 
 ### Incidencias de validación resueltas
 
-- Markdownlint exigió nombre de configuración soportado; se corrigió el archivo temporal, sin cambiar herramientas de la Feature.
+- Markdownlint exigió nombre de configuración soportado; se corrigió el archivo temporal, sin cambiar herramientas del proyecto.
 - Dieciséis avisos heredados de espaciado de listas/encabezados en copias históricas/informe UI se corrigieron con espacios en blanco, sin cambiar fechas o resultados.
 - Parser Mermaid en Node necesitó DOM realista; se aportó jsdom, sin modificar aplicación. Además se corrigió un separador en el texto de secuencia QuipuFac. Resultado final 11/11.
 - No hubo fallos de enlaces ni cambios no documentales. Los errores de configuración del arnés no se presentan como defectos de Ticketera.

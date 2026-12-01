@@ -48,9 +48,9 @@ REVOKE ALL ON app_private.card_operations,app_private.card_operation_files,app_p
  public.card_attachment_copies,public.card_comment_history FROM PUBLIC,anon,authenticated,service_role;
 GRANT SELECT ON public.card_attachment_copies,public.card_comment_history TO authenticated;
 CREATE POLICY card_attachment_copy_read ON public.card_attachment_copies FOR SELECT TO authenticated
- USING(app_private.has_role(ARRAY['superadmin','admin','developer','viewer']));
+ USING(app_private.can_read_project(project_id));
 CREATE POLICY card_comment_history_read ON public.card_comment_history FOR SELECT TO authenticated
- USING(app_private.has_role(ARRAY['superadmin','admin','developer','viewer']));
+ USING(app_private.can_read_project(project_id));
 
 -- Separate private bucket: never relax the existing request-attachments policies/reservations.
 INSERT INTO storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
@@ -63,7 +63,7 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path='' AS $$
  SELECT app_private.has_role(ARRAY['superadmin','admin','developer','viewer']) AND EXISTS(
  SELECT 1 FROM app_private.card_operation_files f JOIN app_private.card_operations o ON o.id=f.operation_id WHERE f.path=p_path AND
  CASE p_action
- WHEN 'read' THEN (o.actor_id=auth.uid() OR EXISTS(SELECT 1 FROM public.card_attachment_copies a WHERE a.file_id=f.id))
+ WHEN 'read' THEN ((o.state<>'committed' AND o.actor_id=auth.uid()) OR EXISTS(SELECT 1 FROM public.card_attachment_copies a WHERE a.file_id=f.id AND app_private.can_read_project(a.project_id)))
  WHEN 'insert' THEN o.actor_id=auth.uid() AND o.state='pending' AND o.expires_at>clock_timestamp()
    AND app_private.has_role(ARRAY['superadmin','admin','developer'])
  WHEN 'delete' THEN o.actor_id=auth.uid() AND o.state='cancelled'
@@ -198,6 +198,53 @@ BEGIN
  ELSIF nullif(p->>'subsystem_id','') IS NOT NULL THEN RAISE EXCEPTION 'Producto requerido' USING ERRCODE='22023'; END IF;
 END $$;
 
+-- Classification is internal content, not client ownership or an assertion of a new original submission.
+CREATE FUNCTION app_private.validate_card_copy_classification(p jsonb,p_portfolio uuid,p_initiative uuid) RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
+BEGIN
+ IF p->>'studio_id' IS NOT NULL THEN
+  PERFORM 1 FROM public.studios WHERE id=(p->>'studio_id')::uuid AND is_active FOR SHARE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Copy classification unavailable: Estudio' USING ERRCODE='22023'; END IF;
+ END IF;
+ IF p->>'studio_code_id' IS NOT NULL THEN
+  PERFORM 1 FROM public.studio_codes WHERE id=(p->>'studio_code_id')::uuid AND studio_id=(p->>'studio_id')::uuid AND is_active FOR SHARE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Copy classification unavailable: Código' USING ERRCODE='22023'; END IF;
+ END IF;
+ IF p->>'system_id' IS NOT NULL THEN
+  PERFORM 1 FROM public.catalog_systems WHERE id=(p->>'system_id')::uuid AND is_active FOR SHARE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Copy classification unavailable: Producto' USING ERRCODE='22023'; END IF;
+ END IF;
+ IF p->>'subsystem_id' IS NOT NULL THEN
+  PERFORM 1 FROM public.catalog_subsystems WHERE id=(p->>'subsystem_id')::uuid AND system_id=(p->>'system_id')::uuid AND is_active FOR SHARE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Copy classification unavailable: Subproducto' USING ERRCODE='22023'; END IF;
+ END IF;
+ IF p->>'requested_subsystem_id' IS NOT NULL THEN
+  PERFORM 1 FROM public.catalog_subsystems WHERE id=(p->>'requested_subsystem_id')::uuid AND system_id=(p->>'system_id')::uuid AND is_active FOR SHARE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Copy classification unavailable: Subproducto solicitado' USING ERRCODE='22023'; END IF;
+ END IF;
+ IF p->>'area_id' IS NOT NULL THEN
+  PERFORM 1 FROM public.areas WHERE id=(p->>'area_id')::uuid AND studio_id IS NOT DISTINCT FROM (p->>'studio_id')::uuid AND parent_id IS NULL AND is_active FOR SHARE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Copy classification unavailable: Área' USING ERRCODE='22023'; END IF;
+ END IF;
+ IF p->>'subarea_id' IS NOT NULL THEN
+  PERFORM 1 FROM public.areas WHERE id=(p->>'subarea_id')::uuid AND studio_id IS NOT DISTINCT FROM (p->>'studio_id')::uuid AND parent_id=(p->>'area_id')::uuid AND is_active FOR SHARE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Copy classification unavailable: Subárea' USING ERRCODE='22023'; END IF;
+ END IF;
+ IF p->>'request_type_id' IS NOT NULL THEN
+  PERFORM 1 FROM public.request_types WHERE id=(p->>'request_type_id')::uuid AND is_active FOR SHARE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Copy classification unavailable: Tipo' USING ERRCODE='22023'; END IF;
+ END IF;
+ IF p_portfolio IS NOT NULL THEN
+  PERFORM 1 FROM public.portfolios WHERE id=p_portfolio AND is_active FOR SHARE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Copy classification unavailable: Contenedor técnico' USING ERRCODE='22023'; END IF;
+ END IF;
+ IF p_initiative IS NOT NULL THEN
+  PERFORM 1 FROM public.portfolio_initiatives WHERE id=p_initiative AND portfolio_id=p_portfolio AND is_active FOR SHARE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Copy classification unavailable: Feature' USING ERRCODE='22023'; END IF;
+ END IF;
+END $$;
+REVOKE ALL ON FUNCTION app_private.validate_card_copy_classification(jsonb,uuid,uuid) FROM PUBLIC,anon,authenticated,service_role;
+
 CREATE FUNCTION public.prepare_card_operation(p_payload jsonb,p_idempotency_key uuid) RETURNS jsonb
 LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
 DECLARE o app_private.card_operations; a uuid[]; snap jsonb; src public.projects; req public.requests;
@@ -225,8 +272,8 @@ BEGIN
    SELECT coalesce(jsonb_agg(to_jsonb(f)||jsonb_build_object('checklist',
     (SELECT coalesce(jsonb_agg(to_jsonb(c) ORDER BY c.order_index,c.id),'[]') FROM public.checklist_items c WHERE c.project_flow_id=f.id)) ORDER BY f.flow_type),'[]') INTO fl
      FROM public.project_flows f WHERE f.project_id=src.id;
-   snap:=jsonb_build_object('project',to_jsonb(src),'request',jsonb_build_object('system_id',req.system_id,'subsystem_id',req.subsystem_id,
-    'requested_subsystem_id',req.requested_subsystem_id,'observations',req.observations),'flows',fl,'comments',
+   PERFORM app_private.validate_card_copy_classification(to_jsonb(req),src.portfolio_id,src.initiative_id);
+   snap:=jsonb_build_object('project',to_jsonb(src),'request',jsonb_build_object('studio_id',req.studio_id,'studio_code_id',req.studio_code_id,'system_id',req.system_id,'subsystem_id',req.subsystem_id,'requested_subsystem_id',req.requested_subsystem_id,'area_id',req.area_id,'subarea_id',req.subarea_id,'requester_area',req.requester_area,'request_type_id',req.request_type_id,'request_type',req.request_type,'requested_priority',req.requested_priority,'needs_code',req.needs_code,'data_system_involved',req.data_system_involved,'urgent_requested',req.urgent_requested,'observations',req.observations),'flows',fl,'comments',
     (SELECT coalesce(jsonb_agg(jsonb_build_object('source_project_id',c.project_id,'source_comment_id',c.id,'source_author_id',c.user_id,'source_ticket_number',src.project_number,'source_author_name',coalesce(u.full_name,'Autor histórico no identificado'),
       'source_created_at',c.created_at,'content',c.content) ORDER BY c.created_at,c.id),'[]') FROM public.comments c LEFT JOIN public.users u ON u.id=c.user_id WHERE c.project_id=src.id),
     'inherited_comments',(SELECT coalesce(jsonb_agg(to_jsonb(h) ORDER BY h.source_created_at,h.id),'[]') FROM public.card_comment_history h WHERE h.project_id=src.id));
@@ -291,11 +338,14 @@ BEGIN
    results:=results||jsonb_build_array(jsonb_build_object('id',pid,'request_id',rid,'number',rec->>'request_number'));i:=i+1;
   END LOOP;
  ELSE
-  src:=o.snapshot->'project';r:=o.snapshot->'request';pid:=gen_random_uuid();rid:=gen_random_uuid();
+  src:=o.snapshot->'project';r:=o.snapshot->'request';
+  PERFORM app_private.validate_card_copy_classification(r,(src->>'portfolio_id')::uuid,(src->>'initiative_id')::uuid);
+  pid:=gen_random_uuid();rid:=gen_random_uuid();
   INSERT INTO app_private.card_copy_context VALUES(txid_current(),pid);
-  INSERT INTO public.requests(id,number_series,requester_name,request_type,title,description,observations,origin,status,project_id,system_id,subsystem_id,requested_subsystem_id)
-   VALUES(rid,'INT',(SELECT full_name FROM public.users WHERE id=auth.uid()),'INT',src->>'title',src->>'description',r->>'observations','Interno','approved',pid,
-    (r->>'system_id')::uuid,(r->>'subsystem_id')::uuid,(r->>'requested_subsystem_id')::uuid);
+  -- Internal support request: a fresh INT; requester is the internal creator, never the customer's identity.
+  INSERT INTO public.requests(id,number_series,requester_name,title,description,observations,origin,status,project_id,studio_id,studio_code_id,system_id,subsystem_id,requested_subsystem_id,area_id,subarea_id,requester_area,request_type_id,request_type,requested_priority,needs_code,data_system_involved,urgent_requested)
+   VALUES(rid,'INT',(SELECT full_name FROM public.users WHERE id=auth.uid()),src->>'title',src->>'description',r->>'observations','Interno','approved',pid,
+    (r->>'studio_id')::uuid,(r->>'studio_code_id')::uuid,(r->>'system_id')::uuid,(r->>'subsystem_id')::uuid,(r->>'requested_subsystem_id')::uuid,(r->>'area_id')::uuid,(r->>'subarea_id')::uuid,r->>'requester_area',(r->>'request_type_id')::uuid,r->>'request_type',r->>'requested_priority',(r->>'needs_code')::boolean,r->>'data_system_involved',(r->>'urgent_requested')::boolean);
   INSERT INTO public.projects(id,request_id,title,description,project_type,priority,status,is_blocked,blocked_reason,blocked_since,workflow_version,portfolio_id,initiative_id)
    VALUES(pid,rid,src->>'title',src->>'description',src->>'project_type',src->>'priority',src->>'status',(src->>'is_blocked')::boolean,src->>'blocked_reason',
     CASE WHEN (src->>'is_blocked')::boolean THEN clock_timestamp() END,(src->>'workflow_version')::integer,(src->>'portfolio_id')::uuid,(src->>'initiative_id')::uuid);
@@ -393,21 +443,6 @@ BEGIN
   RETURN jsonb_build_object('bucket','request-attachments','path',g.object_name,
     'mime_type',g.mime_type,'size_bytes',g.size_bytes,'expires_at',g.expires_at);
 END $$;
-
-CREATE FUNCTION public.update_card_observations(p_project_id uuid,p_observations text) RETURNS boolean
-LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
-DECLARE rid uuid;
-BEGIN
- PERFORM app_private.require_role(ARRAY['superadmin','admin','developer']);
- IF length(coalesce(p_observations,''))>10000 THEN RAISE EXCEPTION 'Observations too long' USING ERRCODE='22023'; END IF;
- SELECT request_id INTO rid FROM public.projects WHERE id=p_project_id AND status<>'deleted' FOR NO KEY UPDATE;
- IF rid IS NULL THEN RAISE EXCEPTION 'Ticket unavailable' USING ERRCODE='42501'; END IF;
- UPDATE public.requests SET observations=nullif(p_observations,'') WHERE id=rid;
- INSERT INTO public.activity_logs(project_id,user_id,action,details) VALUES(p_project_id,auth.uid(),'observations_updated','{}');
- RETURN true;
-END $$;
-REVOKE ALL ON FUNCTION public.update_card_observations(uuid,text) FROM PUBLIC,anon,authenticated,service_role;
-GRANT EXECUTE ON FUNCTION public.update_card_observations(uuid,text) TO authenticated;
 
 NOTIFY pgrst,'reload schema';
 COMMIT;

@@ -1,5 +1,9 @@
 # Estado operativo — Ticketera Procont
 
+## PR #16 — segunda iteración PRE-PWA, 01/12/2026
+
+Corrección de B-1/B-2/M-1/M-2 y lista de responsables por casillas. Se restauran portal/mock originales y se elimina la edición no solicitada de observaciones. La copia conserva clasificación completa, con catálogos válidos, y respeta permisos históricos de lectura de eliminados. La primera entrega fue rechazada por la auditoría (cuatro pruebas cliente fallidas fuera de sus suites focalizadas); su evidencia queda como antecedente. [Validación completa y nueva valoración visual](validation/pre-pwa-iteration2-20261201/REPORT.md). Mismo PR/rama, sin producción, SQL remoto, merge, despliegue ni PWA.
+
 ## PRE-PWA — 01/12/2026
 
 Base main `f46024bc43cb4e7e173e69d981da3f9e16f0c7d1`. Features sustituye la denominación anterior; creación manual con varias tarjetas independientes y duplicación con procedencia histórica, preparadas para un único PR de auditoría. PWA suspendida y PR #15 no integrada. No merge, despliegue, SQL remoto ni modificación de registros existentes. [Contrato](specs/CARD_OPERATIONS_PRE_PWA.md) y [resultados locales/limitaciones](validation/pre-pwa-20261201/REPORT.md). Las secciones siguientes son antecedentes.
@@ -37,7 +41,7 @@ Revisión: **27/11/2026**. Base funcional: **`406a46351411fdf845a73a811cb798b796
 | Código | Base funcional `406a463`; cierre documental iniciado en `94b2329`, con CLAUDE.md recuperado selectivamente. Publicación por push normal a main autorizada; sin cambios funcionales. |
 | Vercel | Estado GitHub del commit: **SUCCESS**, [deployment](https://vercel.com/merc-18s-projects/ticketera-procont/EncbzJ62P6ZyWXLkN5wjMJQtBQuv). Ese deployment corresponde al corte funcional anterior. El usuario autorizó el despliegue automático de este cierre; su check se verifica para el SHA final sin repetir pruebas de la web. |
 | Web | https://ticketera-procont.vercel.app. El cierre no certifica nuevamente versión visible ni SHA del bundle servido. |
-| Supabase | Único Feature autorizado `xsxdpaiivklqeudgqoqf`. **22/22 migraciones** contrastadas con archivos Git y con `list_migrations` de solo lectura. |
+| Supabase | Único proyecto autorizado `xsxdpaiivklqeudgqoqf`. **22/22 migraciones** contrastadas con archivos Git y con `list_migrations` de solo lectura. |
 | Backend de cliente | **17 PASS, 0 FAIL**, evidencia externa de ChatGPT del 27/11, SQL/RPC reales en producción con BEGIN/ROLLBACK. Lista y alcance en el informe; no E2E. |
 | RLS / Realtime | Según comprobación externa posterior al ROLLBACK: RLS en 19 tablas públicas; publicación de `projects`, `project_flows`, `notifications`, `requests`. Configuración no equivale a entrega de eventos. |
 | Auth / Storage / transporte | Auditoría Codex anterior: Auth real, Storage binario en bucket QA aislado y broadcast Realtime comprobados. Perfiles de aplicación no provisionables con service_role (403/42501). No prueba UI con roles activos ni reservas de adjuntos. |

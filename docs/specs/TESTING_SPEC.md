@@ -56,7 +56,7 @@ No se ejecutaron UI/Chromium ni se certificó Supabase HTTP real en esta entrega
 |---|---|---|
 | A — API externa real | Respuesta real HTTP y campos observados, entorno y cuenta autorizados. | Contrato externo exhaustivo, permisos internos o producción si la API es de desarrollo. |
 | B — PostgreSQL local real | SQL/ACL/RLS/locks/triggers/idempotencia ejecutados en motor PostgreSQL aislado. | Auth/OAuth/Storage HTTP alojados cuando sus esquemas son fixtures/stubs. |
-| C — Supabase remoto | Resultado efectivo de la Feature y fecha indicada; SQL/HTTP reales cuando se hicieron. | Otra fecha, navegación visual no hecha o mutaciones que no se ejecutaron. |
+| C — Supabase remoto | Resultado efectivo del proyecto y fecha indicada; SQL/HTTP reales cuando se hicieron. | Otra fecha, navegación visual no hecha o mutaciones que no se ejecutaron. |
 | D — React/Chromium simulado | React/rutas/eventos reales en navegador y frontend con servicios falsos explícitos. | Login del proveedor, Auth/Storage de Supabase o aceptación de producción. |
 | E — Unitarias | Adaptador/algoritmo/validación con fixtures; algunas incluyen guardas estáticas de código. | Ejecución real del contrato externo por existencia de un mock. |
 | F — Build/TypeScript | Compilación y tipado del árbol indicado. | Permisos remotos o resultado funcional extremo a extremo. |
@@ -114,7 +114,7 @@ Formato de Lima y cambios de día/medianoche; builds en zonas del host Tokio/Auc
 
 ### E-PILOT
 
-GET Management API: Feature correcto, client-login v3, admin-users v4, configuración no secreta Auth; GET SPA: HTTP 200/login true/versión 202611191900. El usuario autoriza las API de desarrollo para este piloto público. No se leyeron valores privados de URL/contrato ni plan facturado Vercel. El histórico reportado v2 no prevalece sobre GET v3.
+GET Management API: proyecto correcto, client-login v3, admin-users v4, configuración no secreta Auth; GET SPA: HTTP 200/login true/versión 202611191900. El usuario autoriza las API de desarrollo para este piloto público. No se leyeron valores privados de URL/contrato ni plan facturado Vercel. El histórico reportado v2 no prevalece sobre GET v3.
 
 ## Cómo ejecutar pruebas sin tocar remoto
 
@@ -176,7 +176,7 @@ Los conteos de cada escenario se mantienen separados y no se suman. Si la suite 
 | Suite | Resultado | Alcance |
 |---|---|---|
 | `supabase/tests/m18_colors_checklists_local.py --scenario clean` | ver `m18-clean.json` | PostgreSQL 17.12 desechable por socket: M1–M17, prueba de ROLLBACK de M18, M18, idempotencia (segunda ejecución sin cambios en ninguna tabla), colores, seguridad, concurrencia, capacidad y plantillas |
-| `… --scenario upgrade` | ver `m18-upgrade.json` | Base M17 con colores retirados asignados y una Feature con Backlog completado: M18 no cambia ningún histórico; colores retirados conservados y cambiables |
+| `… --scenario upgrade` | ver `m18-upgrade.json` | Base M17 con colores retirados asignados y un ticket con Backlog completado: M18 no cambia ningún histórico; colores retirados conservados y cambiables |
 | `board_operations_local.py` y `board_frontend_local.py` con M1–M18 | 74 y 26 PASS | Ejecutadas en una copia desechable del árbol para no sobrescribir sus JSON históricos |
 | `tests/boards-dashboard-checklists.test.mjs` | 14/14 | Paridad de la paleta y de las plantillas entre M18 y el frontend |
 

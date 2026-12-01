@@ -1,5 +1,7 @@
 # PRE-PWA — resultado para auditoría
 
+> **Antecedente de primera iteración cb71e09, NO APROBADO en auditoría.** Sus suites UI eran focalizadas: la suite completa externa encontró cuatro fallos del portal que este informe no cubría. La edición de observaciones y la copia incompleta de clasificación se corrigen en la [segunda iteración vigente](../pre-pwa-iteration2-20261201/REPORT.md); sus nuevas pruebas y reglas prevalecen.
+
 Ejecutor: **Codex**, sin Claude ni agentes delegados. Instrucción 01/12/2026 12:21 Perú. Base main verificada antes del commit: **f46024bc43cb4e7e173e69d981da3f9e16f0c7d1**. Una rama independiente: `fix/pre-pwa-features-card-operations-20261201`. El checkout original protegido y sus cambios previos quedan intactos.
 
 **Entrega: un PR para auditoría, sin merge ni despliegue. PWA suspendida y PR #15 no integrada. No se ejecutó SQL ni se escribieron datos en producción.** La migración nueva solo se aplicó a PostgreSQL desechable por socket local. No se actualizaron dependencias/lockfile ni se renombraron tablas, columnas, IDs o RPC existentes.

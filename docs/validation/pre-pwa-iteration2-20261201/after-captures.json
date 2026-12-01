@@ -1,0 +1,217 @@
+{
+  "stage": "after",
+  "source": "verified PRE-PWA source",
+  "environment": "React/Chromium with local Auth/REST fixtures; not hosted E2E",
+  "captures": [
+    {
+      "file": "after-batch-light-390.png",
+      "theme": "light",
+      "width": 390,
+      "view": "manual-batch",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "8ab020793f21422d6efe3f8b661a51ca529e2f32a9536540de52d4e07d63dfc9"
+    },
+    {
+      "file": "after-batch-dark-390.png",
+      "theme": "dark",
+      "width": 390,
+      "view": "manual-batch",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "c88e60782478558757e58b5b7e8b1caac04f7d23e320dec80e2942daf57fc4a8"
+    },
+    {
+      "file": "after-manual-light-320.png",
+      "theme": "light",
+      "width": 320,
+      "view": "manual-dialog",
+      "viewport": {
+        "width": 320,
+        "height": 844
+      },
+      "sha256": "39155b0a314eeda841e2c919e80b812afa38c467e45180255106dfc17888b4a5"
+    },
+    {
+      "file": "after-duplicate-light-320-panel.png",
+      "theme": "light",
+      "width": 320,
+      "view": "duplicate-dialog",
+      "viewport": {
+        "width": 320,
+        "height": 844
+      },
+      "sha256": "e00fc47725fed44925ce4b356879152db3b05089f59f171fef0ea4e1d324f76b"
+    },
+    {
+      "file": "after-manual-light-390.png",
+      "theme": "light",
+      "width": 390,
+      "view": "manual-dialog",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "78a928b52ec14fc07ac964d0ed0d0f57349536c6d6515418e8034e56f7954540"
+    },
+    {
+      "file": "after-duplicate-light-390-panel.png",
+      "theme": "light",
+      "width": 390,
+      "view": "duplicate-dialog",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "98e483838428dd97991366088544fe061c61c572d0e279a4f511eb3be8a0cb23"
+    },
+    {
+      "file": "after-manual-light-834.png",
+      "theme": "light",
+      "width": 834,
+      "view": "manual-dialog",
+      "viewport": {
+        "width": 834,
+        "height": 1100
+      },
+      "sha256": "aaaba52d46b336d3c0715ecd9748b45ee66beb9b97bf19285ef69c784782be71"
+    },
+    {
+      "file": "after-duplicate-light-834-panel.png",
+      "theme": "light",
+      "width": 834,
+      "view": "duplicate-dialog",
+      "viewport": {
+        "width": 834,
+        "height": 1100
+      },
+      "sha256": "2e4d8e8ab1cfdc1b405a747ff6bc7d51692d73597892d61c1d5de0efbc0474fb"
+    },
+    {
+      "file": "after-manual-light-1440.png",
+      "theme": "light",
+      "width": 1440,
+      "view": "manual-dialog",
+      "viewport": {
+        "width": 1440,
+        "height": 1100
+      },
+      "sha256": "052c1e6a1fb672daa49e43745913346c4997d6fa0cb675a8c78cf01cc97f7705"
+    },
+    {
+      "file": "after-duplicate-light-1440-panel.png",
+      "theme": "light",
+      "width": 1440,
+      "view": "duplicate-dialog",
+      "viewport": {
+        "width": 1440,
+        "height": 1100
+      },
+      "sha256": "95ff71176a81010f447f96c4af1bc9243be98b3981df1f18ac40f18b6a81ac7c"
+    },
+    {
+      "file": "after-manual-dark-320.png",
+      "theme": "dark",
+      "width": 320,
+      "view": "manual-dialog",
+      "viewport": {
+        "width": 320,
+        "height": 844
+      },
+      "sha256": "b574cc997cb0842be009d2a152fcad996b854b6484407a014c1d4250112c2175"
+    },
+    {
+      "file": "after-duplicate-dark-320-panel.png",
+      "theme": "dark",
+      "width": 320,
+      "view": "duplicate-dialog",
+      "viewport": {
+        "width": 320,
+        "height": 844
+      },
+      "sha256": "22d3319d8b578f2b4c5f6616be4215363e08a398850fa0f9912e94fa8287b16f"
+    },
+    {
+      "file": "after-manual-dark-390.png",
+      "theme": "dark",
+      "width": 390,
+      "view": "manual-dialog",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "d06a9f839d6ad68a46d45ecd8d187e1ddcce3d972fbeaaa72f7d854f3d60074d"
+    },
+    {
+      "file": "after-duplicate-dark-390-panel.png",
+      "theme": "dark",
+      "width": 390,
+      "view": "duplicate-dialog",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "3e74ec4374171edabc18351c54bf07e5657c040dddc5592938c7c2bb6b2b53b2"
+    },
+    {
+      "file": "after-manual-dark-834.png",
+      "theme": "dark",
+      "width": 834,
+      "view": "manual-dialog",
+      "viewport": {
+        "width": 834,
+        "height": 1100
+      },
+      "sha256": "f51c33f5e5668683c7e629a5a27883e899bd06c44911191608e1552f38a8e0c7"
+    },
+    {
+      "file": "after-duplicate-dark-834-panel.png",
+      "theme": "dark",
+      "width": 834,
+      "view": "duplicate-dialog",
+      "viewport": {
+        "width": 834,
+        "height": 1100
+      },
+      "sha256": "0d2afbbd8ab9d5834bd5e304aa03d3970b57216850bf4fc74ff1965af92994e4"
+    },
+    {
+      "file": "after-manual-dark-1440.png",
+      "theme": "dark",
+      "width": 1440,
+      "view": "manual-dialog",
+      "viewport": {
+        "width": 1440,
+        "height": 1100
+      },
+      "sha256": "ca10e07fe4eaf8b72e82d34ae9c59ddf5dbac27d5d0da858ee2d35b7cda1aa48"
+    },
+    {
+      "file": "after-duplicate-dark-1440-panel.png",
+      "theme": "dark",
+      "width": 1440,
+      "view": "duplicate-dialog",
+      "viewport": {
+        "width": 1440,
+        "height": 1100
+      },
+      "sha256": "3c5e1f241a8a4ba57e47894b62262d3eac8b3c5d248e6fa55ea6f43424ea7716"
+    },
+    {
+      "file": "after-checkbox-selection-dark-320.png",
+      "theme": "dark",
+      "width": 320,
+      "view": "additive-checkboxes",
+      "viewport": {
+        "width": 320,
+        "height": 844
+      },
+      "sha256": "29eb52891a0dd3c9b27c585ec06a357def0d454bdd91fd50073904c3dcf600f9"
+    }
+  ],
+  "measurements": []
+}

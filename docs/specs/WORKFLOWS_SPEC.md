@@ -8,7 +8,7 @@ Fuente oficial de requisitos: [PRODUCT_REQUIREMENTS.md](PRODUCT_REQUIREMENTS.md)
 
 ## Recepción y clasificación
 
-El cliente autenticado envía la solicitud con datos de origen; recibe REQ y capacidad de adjuntos. No escoge estudio ni responsable. `request_type_id` y `system_id` deben estar activos al crear. La solicitud queda pending y estado general received; todavía no existe tarjeta de Feature Kanban.
+El cliente autenticado envía la solicitud con datos de origen; recibe REQ y capacidad de adjuntos. No escoge estudio ni responsable. `request_type_id` y `system_id` deben estar activos al crear. La solicitud queda pending y estado general received; todavía no existe tarjeta de ticket Kanban.
 
 Requests lista hasta 200 registros recientes con `useRequests`; pendientes son `requests.status=pending`. Al abrir para validar, admin/superadmin invoca `start_request_review`; clasificación se guarda mediante `classify_request`. Para solicitudes con estudio: código interno del mismo estudio obligatorio al decidir; Subproducto válido perteneciente al Producto, obligatorio al aprobar según requires_subproject y los subproductos disponibles; área principal al aprobar si el estudio tiene áreas activas; subárea opcional debe pertenecer al área. Otros estudios no reciben un área inventada.
 
@@ -16,8 +16,8 @@ Información original de clientes se conserva mediante trigger: estudio/sistema 
 
 | Decisión | Campos / efecto | Autorización |
 |---|---|---|
-| Aprobar | Responsable principal, prioridad, Development; se crea Feature y flujo Backlog, mismo REQ y eventos. No SLA. | admin/superadmin activo |
-| Rechazar | Motivo destinado al cliente, notas internas opcionales; sin Feature; `public_rejection_reason` separado. | admin/superadmin activo |
+| Aprobar | Responsable principal, prioridad, Development; se crea ticket y flujo Backlog, mismo REQ y eventos. No SLA. | admin/superadmin activo |
+| Rechazar | Motivo destinado al cliente, notas internas opcionales; sin ticket; `public_rejection_reason` separado. | admin/superadmin activo |
 | Crear interno | Título, descripción, responsable, prioridad opcional; serie INT y Development. | superadmin/admin/developer activo |
 | Importar Planner | XLSX → previsualización/validación → RPC heredada interna; conservar UUID de intento por fila lógica. | UI admin/superadmin; RPC M15 admite editores activos |
 
@@ -36,11 +36,11 @@ Todas las mutaciones de fase, asignación, prioridad, estado y bloqueo usan `ope
 | `archive` | objeto vacío | Archiva sin borrar fases/historia. |
 | `restore` | objeto vacío | Solo archived/deleted; deleted histórico requiere admin/superadmin; fases finales vuelven completed, no se reabren. |
 
-Si hay varios flujos históricos, `flow_id` debe identificar uno de ese Feature. Si solo hay uno puede omitirse. El snapshot tiene estado general, estado de Feature, flujos, porcentajes, lista pendiente y huella; refrescarlo después de una acción y después de editar checklist. Un replay devuelve el resultado original, no necesariamente el último estado si otra persona cambió algo después.
+Si hay varios flujos históricos, `flow_id` debe identificar uno de ese ticket. Si solo hay uno puede omitirse. El snapshot tiene estado general, estado de ticket, flujos, porcentajes, lista pendiente y huella; refrescarlo después de una acción y después de editar checklist. Un replay devuelve el resultado original, no necesariamente el último estado si otra persona cambió algo después.
 
 ### Done y concurrencia
 
-Mostrar pendientes exactos del snapshot y una confirmación explícita; enviar `confirm_pending=true` y huella recibida solo tras aceptar. La huella es control de concurrencia, no credencial. El servidor bloquea Feature/checklist para evitar que un cambio concurrente pase inadvertido y registra ids/flujo/fase/descripción de las tareas confirmadas. Históricos con varios flujos solo completan cuando todos están en fase final. No hay botón «Complete» independiente de esta operación.
+Mostrar pendientes exactos del snapshot y una confirmación explícita; enviar `confirm_pending=true` y huella recibida solo tras aceptar. La huella es control de concurrencia, no credencial. El servidor bloquea ticket/checklist para evitar que un cambio concurrente pase inadvertido y registra ids/flujo/fase/descripción de las tareas confirmadas. Históricos con varios flujos solo completan cuando todos están en fase final. No hay botón «Complete» independiente de esta operación.
 
 ### Bloqueo y responsabilidades
 

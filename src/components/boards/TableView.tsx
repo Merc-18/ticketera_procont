@@ -23,7 +23,7 @@ interface Props {
   products?: ProductCatalog
   projects: ProjectWithRelations[]
   boardType: 'development' | 'administrative'
-  /** Área solo en Features del estudio PROCONT o internos (studio-rules.ts). */
+  /** Área solo en tickets del estudio PROCONT o internos (studio-rules.ts). */
   procontCodeId?: string | null
   onProjectClick: (item: { project: ProjectWithRelations; flow: ProjectFlow }) => void
   loading?: boolean

@@ -4,7 +4,7 @@
 
 ## Inventario vigente — 27/11/2026
 
-**22/22 migraciones**: los 22 archivos de `main@406a463` coinciden en versión/nombre con Supabase MCP `list_migrations` de la Feature `xsxdpaiivklqeudgqoqf`. [Manifiesto](../validation/technical-close-20261127/supabase-migrations.json).
+**22/22 migraciones**: los 22 archivos de `main@406a463` coinciden en versión/nombre con Supabase MCP `list_migrations` del proyecto `xsxdpaiivklqeudgqoqf`. [Manifiesto](../validation/technical-close-20261127/supabase-migrations.json).
 
 La última, `20261126231933_realtime_requests_postgres_changes`, agrega `public.requests` a la publicación existente de Realtime. No se aplicó ni modificó SQL en este cierre. El resto de los cortes 15/15, 17/17, 18/18, 19/19 y 21/21 del documento son antecedentes con fecha.
 
@@ -38,9 +38,9 @@ de COMMIT en base desechable; no se autoriza un down remoto ni reabrir permisos 
 
 ## Estado y reglas de mantenimiento
 
-Las **17 migraciones (M1–M16b) están aplicadas**: historial remoto 17/17 consultado el 23/11/2026 tras aplicar M16 y M16b ([release](../validation/production-release-20261123/REPORT.md)). Texto original de la revisión del 20/11: las 15 migraciones de entonces estaban aplicadas según evidencia remota de activación de M15 del 20/11/2026, conservada en [EVIDENCE_20261120.md](EVIDENCE_20261120.md). En esta revisión documental **no se ejecutó SQL ni se volvió a consultar la base**: se contrastó el historial conservado 15/15 con los quince nombres del commit y sus hashes. Management API se usó únicamente con GET para Feature/funciones/configuración no secreta.
+Las **17 migraciones (M1–M16b) están aplicadas**: historial remoto 17/17 consultado el 23/11/2026 tras aplicar M16 y M16b ([release](../validation/production-release-20261123/REPORT.md)). Texto original de la revisión del 20/11: las 15 migraciones de entonces estaban aplicadas según evidencia remota de activación de M15 del 20/11/2026, conservada en [EVIDENCE_20261120.md](EVIDENCE_20261120.md). En esta revisión documental **no se ejecutó SQL ni se volvió a consultar la base**: se contrastó el historial conservado 15/15 con los quince nombres del commit y sus hashes. Management API se usó únicamente con GET para proyecto/funciones/configuración no secreta.
 
-El SQL en `supabase/migrations/` es fuente de esquema. Archivos SQL en raíz, seeds, scripts de migración de formatos y compensaciones son antecedentes; no se ejecutan como instalación. M1–M16b no se editan ni se reenvían. Cambios futuros: migración nueva, revisión, pruebas y autorización específica. La existencia de scripts versionados de M1–M4 no autoriza aplicarlos contra la Feature actual.
+El SQL en `supabase/migrations/` es fuente de esquema. Archivos SQL en raíz, seeds, scripts de migración de formatos y compensaciones son antecedentes; no se ejecutan como instalación. M1–M16b no se editan ni se reenvían. Cambios futuros: migración nueva, revisión, pruebas y autorización específica. La existencia de scripts versionados de M1–M4 no autoriza aplicarlos contra el proyecto actual.
 
 ## Modelo y relaciones
 
@@ -68,13 +68,13 @@ erDiagram
   USERS o|--o{ PROJECT_FLOWS : responsable
 ```
 
-Los nombres de diagrama representan tablas de `public`, `app_private`, `auth` y `storage`; la relación reserva→objeto se resuelve por ruta/id y metadatos, no todas las aristas son FK declaradas. Solicitud→Feature tiene FK diferidas para inserción atómica. Una solicitud pending/rejected no tiene Feature. Un Feature histórico Dual puede tener dos flujos; uno nuevo tiene solo Development.
+Los nombres de diagrama representan tablas de `public`, `app_private`, `auth` y `storage`; la relación reserva→objeto se resuelve por ruta/id y metadatos, no todas las aristas son FK declaradas. Solicitud→ticket tiene FK diferidas para inserción atómica. Una solicitud pending/rejected no tiene ticket. Un ticket histórico Dual puede tener dos flujos; uno nuevo tiene solo Development.
 
 | Dominio | Tablas y datos relevantes |
 |---|---|
 | Identidades internas | `auth.users` administrada por Supabase y `public.users`: correo, full_name, role, is_active; alta explícita, no roles desde metadata. |
-| Solicitud | `public.requests`: UUID, serie/REQ, solicitante, tipo/título/descripción/urgencia, estudio/sistema/clasificación, decisión y Feature; sin columna general_status persistida. |
-| Feature/flujo | `projects`: workflow_version, prioridad, tipo/estado, fechas y bloqueo; `project_flows`: tipo/fase/responsable y progress histórico de solo lectura para app. |
+| Solicitud | `public.requests`: UUID, serie/REQ, solicitante, tipo/título/descripción/urgencia, estudio/sistema/clasificación, decisión y ticket; sin columna general_status persistida. |
+| Ticket/flujo | `projects`: workflow_version, prioridad, tipo/estado, fechas y bloqueo; `project_flows`: tipo/fase/responsable y progress histórico de solo lectura para app. |
 | Checklist | `checklist_templates` referencia; `checklist_items` por flujo/fase, completed/order_index/completed_at con validación y auditoría. |
 | Colaboración | `comments`, `notifications`, `activity_logs` históricos y `request_events` actuales; `app_private.security_events` para administración. |
 | Catálogos | `catalog_systems`, `catalog_subsystems`, `studios`, `studio_codes`, `areas`, `request_types`; desactivar en vez de borrar. |
@@ -145,7 +145,7 @@ Los nombres de diagrama representan tablas de `public`, `app_private`, `auth` y 
 
 ### M3 — Operations
 
-**Objetivo:** Numeración anual Lima, locks, idempotencia, alta interna, aprobación/rechazo y consistencia solicitud/Feature/flujos.
+**Objetivo:** Numeración anual Lima, locks, idempotencia, alta interna, aprobación/rechazo y consistencia solicitud/ticket/flujos.
 
 | Aspecto | Detalle |
 |---|---|
@@ -171,7 +171,7 @@ Los nombres de diagrama representan tablas de `public`, `app_private`, `auth` y 
 | Triggers | No declara triggers literales nuevos; revisar bucles y funciones sustituidas si corresponde. |
 | Políticas | Sin políticas literales nuevas; conserva/restringe ACL y validaciones del esquema acumulado. |
 | Dependencias | Prefijo M1–M3 aplicado en orden; contratos de objetos de ese prefijo. |
-| Cambios de datos | INSERT de plantillas, no tareas ni Features reales. |
+| Cambios de datos | INSERT de plantillas, no tareas ni tickets reales. |
 | Riesgos / preservación | Plantillas de referencia no son política nueva de esfuerzo/SLA; no inventar tareas Analysis/Code Review. |
 | Prueba y evidencia | [supabase/tests/run_local.py](../../supabase/tests/run_local.py); [docs/validation/continuacion-af3259f-baseline.json](../../docs/validation/continuacion-af3259f-baseline.json). |
 
@@ -220,7 +220,7 @@ Los nombres de diagrama representan tablas de `public`, `app_private`, `auth` y 
 | Políticas | `member_read_active`, `superadmin_read`, `superadmin_insert`, `superadmin_update`, `public_read_active` |
 | Dependencias | Prefijo M1–M6 aplicado en orden; contratos de objetos de ese prefijo. |
 | Cambios de datos | Carga datos organizacionales: 7 productos, 8 subproductos, 9 estudios, 14 códigos, 5 áreas raíz y 14 subáreas. |
-| Riesgos / preservación | RUC compartido no fusiona estudios; nombre de producto no equivale a Feature de tablero. |
+| Riesgos / preservación | RUC compartido no fusiona estudios; nombre de producto no equivale a ticket de tablero. |
 | Prueba y evidencia | [supabase/tests/ticket_catalogs_local.py](../../supabase/tests/ticket_catalogs_local.py); [docs/validation/ticket-catalogs-remote.json](../../docs/validation/ticket-catalogs-remote.json). |
 
 ### M8 — Request intake
@@ -357,7 +357,7 @@ Los listados anteriores reflejan declaraciones literales. M1/M2/M3/M7/M13/M15 ta
 
 - Numeración `number_counters(series,year)` usa incremento atómico y año de America/Lima; REQ e INT independientes; UUID es identidad técnica, REQ identificador público.
 - `rpc_calls` conserva operación/actor/idempotency_key/payload/result. `client_request_links` añade unicidad `(identity_id,idempotency_key)` y payload original; nunca compartir clave lógica entre dos operaciones distintas.
-- `requests.project_id` y `projects.request_id` se comprueban con constraints diferidas; no crear una Feature huérfano o cambiar un número aprobado.
+- `requests.project_id` y `projects.request_id` se comprueban con constraints diferidas; no crear un ticket huérfano o cambiar un número aprobado.
 - Guardas de clasificación congelan datos del cliente y metadatos de decisión; datos históricos fuera de catálogo no se «arreglan» al abrir pantalla.
 - RLS está habilitada y grants de tablas/columnas condicionan acceso. Helpers definer tienen search_path vacío; ACL privada por defecto. Políticas iniciales de M2 no prevalecen sobre revocaciones posteriores de M12/M15.
 - `general_status` se calcula; no existe esa columna en requests. La decisión persistida sigue pending/approved/rejected.
@@ -485,7 +485,7 @@ Los manifiestos de preparación originales de cuatro entradas (`docs/validation/
 - `app_private.ensure_internal_card_color` (reemplazo con la misma firma): la autoasignación elige solo colores ofrecidos y libres, por `sort_order`, bajo el mismo `LOCK TABLE … IN EXCLUSIVE MODE` y con `UNIQUE(color_id)`. **Sin capacidad devuelve NULL y no inserta**, así que la activación del perfil nunca falla ni se repite un color. Una petición explícita acepta un color ofrecido o conservar el propio actual (aunque esté retirado); cualquier otro da `22023` y uno ocupado da `23505`.
 - `public.internal_card_colors()`: añade `capacity` y `offered` por color. `colors` contiene los ofrecidos más los retirados que sigan asignados. `assignments` no cambia.
 - `set_my_internal_card_color(text)`, el trigger `internal_card_color_profile_sync`, la tabla `internal_card_preferences`, su RLS y sus permisos **no cambian**.
-- `public.checklist_templates`: 8 filas de `development` (4 `analysis`, 4 `code_review`) con el texto de `src/lib/checklist-defaults.ts`. Se insertan solo si no existe la misma posición o el mismo texto. `add_flows` (sin cambios) las copia únicamente a Features **nuevos**; los `checklist_items` existentes no se tocan.
+- `public.checklist_templates`: 8 filas de `development` (4 `analysis`, 4 `code_review`) con el texto de `src/lib/checklist-defaults.ts`. Se insertan solo si no existe la misma posición o el mismo texto. `add_flows` (sin cambios) las copia únicamente a tickets **nuevos**; los `checklist_items` existentes no se tocan.
 - No reasigna colores, no hace actualizaciones masivas, no elimina tablas ni columnas.
 
 **Evidencia:** `supabase/tests/m18_colors_checklists_local.py` (escenarios `clean` y `upgrade`) → `docs/validation/m18-colors-checklists-20261124/data/m18-{clean,upgrade}.json`.
@@ -496,9 +496,9 @@ M18 fue **aplicada en producción** el 24/11/2026 (dry-run solo con M18, aplicac
 
 ## M19 — checklist sugerido, Portafolio y alta interna completa (24/11/2026)
 
-**Archivo:** [20261124000200_suggested_checklists_portfolios_internal_tickets.sql](../../supabase/migrations/20261124000200_suggested_checklists_portfolios_internal_tickets.sql). Requiere M18. Transaccional e idempotente; no modifica checklists, Features ni solicitudes existentes.
+**Archivo:** [20261124000200_suggested_checklists_portfolios_internal_tickets.sql](../../supabase/migrations/20261124000200_suggested_checklists_portfolios_internal_tickets.sql). Requiere M18. Transaccional e idempotente; no modifica checklists, tickets ni solicitudes existentes.
 
-- **Checklist:** `app_private.add_flows` (misma firma) deja de copiar `checklist_templates` a las Features nuevos. `checklist_templates` queda con **exactamente 3 sugerencias por cada una de las 15 fases reales** (45 filas, idénticas a `src/lib/checklist-defaults.ts`); es catálogo de referencia, ningún `checklist_items` cambia. Las tareas se agregan solo con la acción explícita «Agregar tareas sugeridas (3)».
+- **Checklist:** `app_private.add_flows` (misma firma) deja de copiar `checklist_templates` a los tickets nuevos. `checklist_templates` queda con **exactamente 3 sugerencias por cada una de las 15 fases reales** (45 filas, idénticas a `src/lib/checklist-defaults.ts`); es catálogo de referencia, ningún `checklist_items` cambia. Las tareas se agregan solo con la acción explícita «Agregar tareas sugeridas (3)».
 - **Portafolio (fase 1):** `public.portfolios(id,name,description,is_active,sort_order,…)` con nombre único sin distinguir mayúsculas; `public.portfolio_initiatives(id,portfolio_id,name,…)` con `UNIQUE(id,portfolio_id)` y nombre único por portafolio. `projects.portfolio_id` y `projects.initiative_id` (nulos), FK simple a `portfolios` y FK compuesta `(initiative_id,portfolio_id)` → `portfolio_initiatives(id,portfolio_id)`, más `CHECK (initiative_id IS NULL OR portfolio_id IS NOT NULL)`. Valores iniciales: «Gestión» → «Beneficiarios finales». RLS: lectura solo para internos activos; sin escritura directa.
 - **RPC:** `save_portfolio(jsonb)`, `save_portfolio_initiative(jsonb)` (admin/superadmin; sin borrado, se desactivan; una iniciativa no cambia de portafolio), `set_project_portfolio(uuid,uuid,uuid)` (superadmin/admin/developer; deriva el portafolio de la iniciativa; audita `portfolio_changed` en `activity_logs`), `create_internal_ticket(jsonb,uuid)` (admin/superadmin; idempotente). Todas `SECURITY DEFINER`, `search_path=''`, EXECUTE solo para `authenticated`.
 - **`create_internal_ticket`:** modo `client` inserta una solicitud con la forma del portal (origen «Cliente», estudio, producto, subproyecto, tipo, título, prioridad solicitada) y en la **misma transacción** llama a `classify_request` (regla de área solo para el código exacto PROCONT) y a `approve_request`. El modo `internal` llama a `create_internal_project`. Ambos aceptan Portafolio/iniciativa y fase inicial (`operate_board_ticket`, auditado; nunca Done). Cualquier error revierte todo.

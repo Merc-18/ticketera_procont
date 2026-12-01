@@ -1,6 +1,6 @@
 # Ticketera Procont
 
-**PRE-PWA (01/12/2026):** Producto → Subproducto → Features → Ticket → Checklist. Creación por responsable y duplicación independiente preparadas para auditoría en un único PR, sin merge/despliegue ni SQL en producción. PWA suspendida, PR #15 excluida. [Contrato vigente](docs/specs/CARD_OPERATIONS_PRE_PWA.md) y [pruebas/límites](docs/validation/pre-pwa-20261201/REPORT.md).
+**PRE-PWA (01/12/2026):** Producto → Subproducto → Feature → Ticket → Checklist. Creación por responsable y duplicación independiente preparadas para auditoría en un único PR, sin merge/despliegue ni SQL en producción. PWA suspendida, PR #15 excluida. [Contrato vigente](docs/specs/CARD_OPERATIONS_PRE_PWA.md) y [segunda iteración, pruebas y límites](docs/validation/pre-pwa-iteration2-20261201/REPORT.md).
 
 Mesa de solicitudes de Procont Business: recepción autenticada de clientes Quipu/QuipuFac, validación interna, trabajo Development de ocho fases, historial, evidencias y métricas basadas en eventos.
 
@@ -18,7 +18,7 @@ La **única fuente oficial de requisitos funcionales aprobados** es [PRODUCT_REQ
 - Personal: modal independiente o `/login`, Supabase Auth y perfil activo; Requests → clasificación/decisión → Development.
 - Nuevo trabajo: Backlog → Analysis → Design → Development → Code Review → Testing → Deploy → Done. Históricos Administrative/Dual se conservan; sin política SLA oficial.
 
-## Documentación para continuar la Feature
+## Documentación para continuar el proyecto
 
 | Necesidad | Documento |
 |---|---|
@@ -45,7 +45,7 @@ cp .env.example .env.local
 npm run dev -- --host 127.0.0.1
 ```
 
-Completar solo URL y clave **pública** de la Feature autorizado en .env.local. Nunca clave privada de servidor en VITE_*. El frontend usa 5173. No ejecutar SQL de raíz, seeds, bootstrap ni activadores históricos como instalación general. [Procedimiento y variables](docs/specs/DEPLOYMENT_SPEC.md).
+Completar solo URL y clave **pública** del proyecto autorizado en .env.local. Nunca clave privada de servidor en VITE_*. El frontend usa 5173. No ejecutar SQL de raíz, seeds, bootstrap ni activadores históricos como instalación general. [Procedimiento y variables](docs/specs/DEPLOYMENT_SPEC.md).
 
 ```bash
 node --test tests/*.test.mjs

@@ -1,5 +1,5 @@
 // ⚠ SERVIDOR SIMULADO para pruebas de interfaz. Imita las rutas REST/Auth de Supabase que usa el
-// frontend, con DATOS FICTICIOS en memoria. Nunca contacta al Feature real ni crea tickets reales.
+// frontend, con DATOS FICTICIOS en memoria. Nunca contacta al proyecto real ni crea tickets reales.
 import { createServer } from 'node:http'
 
 const b64 = value => Buffer.from(JSON.stringify(value)).toString('base64url')
@@ -21,18 +21,18 @@ const REQUEST_TYPES = ['Error / Incidencia', 'Mejora', 'Soporte técnico'].map((
 const CARD_COLOR_IDS = ['azul','azul-claro','azul-oscuro','azul-acero','celeste','celeste-claro','celeste-oscuro','celeste-acero',
   'dorado','dorado-claro','dorado-oscuro','dorado-ocre','ambar','ambar-claro','ambar-oscuro','ambar-bronce',
   'grafito','grafito-claro','grafito-oscuro','grafito-humo','pizarra','pizarra-claro','pizarra-oscuro','pizarra-acero']
-// Features ficticios: uno activo con fecha SLA heredada próxima (para comprobar que no dispara
+// Proyectos ficticios: uno activo con fecha SLA heredada próxima (para comprobar que no dispara
 // alertas) y dos terminados para la exportación por ticket.
 const SOON = new Date(Date.now() + 86400000).toISOString().slice(0, 10)
 const PROJECTS = [
-  { id: '00000000-0000-4000-8000-0000000000d1', title: 'Feature activo simulado', priority: 'high', project_type: 'development',
+  { id: '00000000-0000-4000-8000-0000000000d1', title: 'Proyecto activo simulado', priority: 'high', project_type: 'development',
     status: 'active', is_blocked: false, due_date: '2026-12-15', sla_target_date: SOON, created_at: '2026-11-10T15:00:00Z',
     updated_at: '2026-11-19T15:00:00Z', requests: { requester_area: 'Área simulada' },
     project_flows: [{ flow_type: 'development', current_phase: 'dev', assigned_to: STAFF['developer@simulado.invalid'].id }] },
-  { id: '00000000-0000-4000-8000-0000000000d2', title: 'Feature terminado completo', priority: 'medium', project_type: 'development',
+  { id: '00000000-0000-4000-8000-0000000000d2', title: 'Proyecto terminado completo', priority: 'medium', project_type: 'development',
     status: 'completed', is_blocked: false, due_date: null, created_at: '2026-11-01T15:00:00Z', updated_at: '2026-11-19T20:00:00Z',
     requests: { requester_area: 'Área simulada' }, project_flows: [] },
-  { id: '00000000-0000-4000-8000-0000000000d3', title: 'Feature terminado sin inicio', priority: 'low', project_type: 'administrative',
+  { id: '00000000-0000-4000-8000-0000000000d3', title: 'Proyecto terminado sin inicio', priority: 'low', project_type: 'administrative',
     status: 'completed', is_blocked: false, due_date: null, created_at: '2026-11-02T15:00:00Z', updated_at: '2026-11-19T20:00:00Z',
     requests: { requester_area: '' }, project_flows: [] },
 ]

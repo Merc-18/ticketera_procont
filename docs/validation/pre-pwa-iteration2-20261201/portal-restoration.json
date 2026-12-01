@@ -1,0 +1,72 @@
+{
+  "base_main": "f46024bc43cb4e7e173e69d981da3f9e16f0c7d1",
+  "all_identical": true,
+  "files": [
+    {
+      "path": "src/components/client/ClientHome.tsx",
+      "base_sha256": "2c93abfb6a7a468e61774ff9c4ef3899b42de7cbd4638a922c577f93015f743f",
+      "current_sha256": "2c93abfb6a7a468e61774ff9c4ef3899b42de7cbd4638a922c577f93015f743f",
+      "identical": true
+    },
+    {
+      "path": "src/components/client/ClientLaunch.tsx",
+      "base_sha256": "66b8b2badc81d283b087cc19633b359cbc1e8a57c01ab7f9bfd02877eff50c77",
+      "current_sha256": "66b8b2badc81d283b087cc19633b359cbc1e8a57c01ab7f9bfd02877eff50c77",
+      "identical": true
+    },
+    {
+      "path": "src/components/client/ClientNewTicket.tsx",
+      "base_sha256": "a2361aff9a8aba015bb0d4ccfe32a21328a10534cec89508793c6e797a9d399a",
+      "current_sha256": "a2361aff9a8aba015bb0d4ccfe32a21328a10534cec89508793c6e797a9d399a",
+      "identical": true
+    },
+    {
+      "path": "src/components/client/ClientTicketDetail.tsx",
+      "base_sha256": "c486b4998c518cffe0c2b0ee68c55e91f83b75f60af7400ecfea95d66b3f89e8",
+      "current_sha256": "c486b4998c518cffe0c2b0ee68c55e91f83b75f60af7400ecfea95d66b3f89e8",
+      "identical": true
+    },
+    {
+      "path": "src/components/client/ClientTicketStatus.tsx",
+      "base_sha256": "b72d528fdbe2b92d52f54401396e49f6d15813031116a9ce335b52bbaff08b80",
+      "current_sha256": "b72d528fdbe2b92d52f54401396e49f6d15813031116a9ce335b52bbaff08b80",
+      "identical": true
+    },
+    {
+      "path": "src/components/client/ClientWorkspace.tsx",
+      "base_sha256": "0d67477aa0c8a045c1fec22a0f143af5f1b0d8dd1a252f3a9e36d794af5c3cd2",
+      "current_sha256": "0d67477aa0c8a045c1fec22a0f143af5f1b0d8dd1a252f3a9e36d794af5c3cd2",
+      "identical": true
+    },
+    {
+      "path": "src/components/client/MockBanner.tsx",
+      "base_sha256": "82c0310677168cd9d5349e8ec5e4d81698935a712994ab597dcc6ff23a333494",
+      "current_sha256": "82c0310677168cd9d5349e8ec5e4d81698935a712994ab597dcc6ff23a333494",
+      "identical": true
+    },
+    {
+      "path": "src/components/client/MyTickets.tsx",
+      "base_sha256": "a5e19be7f283e4ffccc416fa90689e7dd7e1ae7259f36b4982073c04933ae60b",
+      "current_sha256": "a5e19be7f283e4ffccc416fa90689e7dd7e1ae7259f36b4982073c04933ae60b",
+      "identical": true
+    },
+    {
+      "path": "src/components/client/useSubprojectNames.ts",
+      "base_sha256": "d4e7f3f1f755e5c6cea0723892d25516f156ca4514dd43fdc966d1f1835c288c",
+      "current_sha256": "d4e7f3f1f755e5c6cea0723892d25516f156ca4514dd43fdc966d1f1835c288c",
+      "identical": true
+    },
+    {
+      "path": "src/dev/client-portal-mock.ts",
+      "base_sha256": "78729119c3db4440211169912a0f006f46f0498990be07d873db067feb019a51",
+      "current_sha256": "78729119c3db4440211169912a0f006f46f0498990be07d873db067feb019a51",
+      "identical": true
+    },
+    {
+      "path": "tests/ui/ux-four-areas.ui.test.mjs",
+      "base_sha256": "81c72e6ea565365efd513c1303a35c4890dd069c4303b5b329ac8802001c27a5",
+      "current_sha256": "81c72e6ea565365efd513c1303a35c4890dd069c4303b5b329ac8802001c27a5",
+      "identical": true
+    }
+  ]
+}

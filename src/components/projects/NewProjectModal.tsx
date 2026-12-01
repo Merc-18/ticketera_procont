@@ -228,13 +228,17 @@ export default function NewProjectModal({ onClose, onCreated }: Props) {
           <section className="new-ticket-section" aria-labelledby="nt-work">
             <h3 id="nt-work">Gestión interna</h3>
             <div className="nt-field"><PrioritySelect id="nt-priority" label="Prioridad asignada *" value={f.priority} onChange={v => set({ priority: v as Priority })} /></div>
-            <label className="nt-field nt-wide" htmlFor="nt-assignee"><span>Responsables{req}</span>
-              <select id="nt-assignee" multiple size={Math.min(5, Math.max(2, assignableUsers.length))} className="ui-input" value={assignees}
-                onChange={e => setAssignees([...new Set(Array.from(e.target.selectedOptions, o => o.value))])} {...invalid(!assignees.length)}>
-                {assignableUsers.map(u => <option key={u.id} value={u.id}>{u.full_name} ({u.role})</option>)}
-              </select>
-              <small>Selecciona uno o varios. Usa Ctrl/Cmd o Shift con el teclado para ampliar la selección.</small>
-            </label>
+            <fieldset id="nt-assignees" className="nt-field nt-wide" aria-describedby="nt-assignee-count" aria-invalid={touched && !assignees.length || undefined}>
+              <legend className="mb-2">Responsables{req}</legend>
+              <div className="assignee-check-list">
+                {assignableUsers.map(u => <label key={u.id} className="assignee-check-option">
+                  <input type="checkbox" name="assignees" value={u.id} checked={assignees.includes(u.id)}
+                    onChange={e => setAssignees(previous => e.target.checked ? [...new Set([...previous, u.id])] : previous.filter(id => id !== u.id))} />
+                  <span>{u.full_name} <small>({u.role})</small></span>
+                </label>)}
+              </div>
+              <p id="nt-assignee-count" className="text-sm" role="status">{assignees.length} {assignees.length === 1 ? 'responsable seleccionado' : 'responsables seleccionados'}</p>
+            </fieldset>
             <label className="nt-field" htmlFor="nt-phase"><span>Fase inicial</span>
               <select id="nt-phase" className="ui-input" value={f.initial_phase} onChange={e => set({ initial_phase: e.target.value })}>
                 {START_PHASES.map(p => <option key={p} value={p}>{PHASE_LABELS[p] ?? p}</option>)}
@@ -262,7 +266,7 @@ export default function NewProjectModal({ onClose, onCreated }: Props) {
         </div>
 
         <div className="flex flex-wrap items-center justify-end gap-3 px-6 py-4 border-t">
-          <p role="status" className="text-sm w-full">Se crearán <strong>{new Set(assignees).size} {assignees.length === 1 ? 'tarjeta' : 'tarjetas'}</strong>, una por responsable, con contenido independiente.</p>
+          <p role="status" className="text-sm w-full">{assignees.length === 1 ? 'Se creará' : 'Se crearán'} <strong>{new Set(assignees).size} {assignees.length === 1 ? 'tarjeta' : 'tarjetas'}</strong>, una por responsable, con contenido independiente.</p>
           <button disabled={saving} onClick={() => { void close() }} className="ui-button ui-button-quiet">Cancelar</button>
           <button onClick={() => { void handleSubmit() }} disabled={saving} className="ui-button ui-button-primary">
             {saving ? 'Creando…' : frozen ? 'Reintentar creación' : assignees.length > 1 ? 'Crear tarjetas' : 'Crear ticket'}

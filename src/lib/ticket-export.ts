@@ -12,7 +12,7 @@ import type { Portfolio, Initiative } from './portfolio-model.ts'
 //    pedido, se sigue pidiendo) hasta reunir exactamente el total.
 // 4. Falla —sin producir un CSV parcial— si una página da error, si el total cambia entre páginas,
 //    si una página llega vacía antes de completar, si hay duplicados o una fila no terminada.
-// 5. Los datos de Feature se leen por lotes acotados de ids (nunca una única consulta sujeta al
+// 5. Los datos de tickets se leen por lotes acotados de ids (nunca una única consulta sujeta al
 //    mismo límite de filas).
 import type { TicketPerformance } from '../../contracts/ticket-metrics-client.d.mts'
 
@@ -76,7 +76,7 @@ export interface ProjectInfo { id: string; title: string; priority: string; proj
 export interface ExportHierarchy { products: ProductCatalog; portfolios: { portfolios: Portfolio[]; initiatives: Initiative[] } }
 const EMPTY_HIERARCHY: ExportHierarchy = { products: EMPTY_PRODUCTS, portfolios: { portfolios: [], initiatives: [] } }
 
-/** Datos descriptivos de las Features por lotes acotados (cada lote < límite de filas). */
+/** Datos descriptivos de los tickets por lotes acotados (cada lote < límite de filas). */
 export async function fetchProjects(client: ExportClient, ids: string[], chunkSize = PROJECT_CHUNK_SIZE) {
   const unique = [...new Set(ids)]
   const byId = new Map<string, ProjectInfo>()

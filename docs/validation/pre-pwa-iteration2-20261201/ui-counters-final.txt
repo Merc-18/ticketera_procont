@@ -1,0 +1,22 @@
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✔ PRE-PWA manual batch light: count, independent assignees, checklist/notes and safe upload retry (2832.616979ms)
+✔ PRE-PWA manual batch dark: count, independent assignees, checklist/notes and safe upload retry (1574.452047ms)
+✔ PRE-PWA form geometry light 320px: multi-selection and duplicate dialog (1446.782362ms)
+✔ PRE-PWA form geometry light 390px: multi-selection and duplicate dialog (1415.872288ms)
+✔ PRE-PWA form geometry light 834px: multi-selection and duplicate dialog (1417.404479ms)
+✔ PRE-PWA form geometry light 1440px: multi-selection and duplicate dialog (1433.04767ms)
+✔ PRE-PWA form geometry dark 320px: multi-selection and duplicate dialog (1400.644769ms)
+✔ PRE-PWA form geometry dark 390px: multi-selection and duplicate dialog (1382.569166ms)
+✔ PRE-PWA form geometry dark 834px: multi-selection and duplicate dialog (1466.704536ms)
+✔ PRE-PWA form geometry dark 1440px: multi-selection and duplicate dialog (1466.81771ms)
+✔ Iteration2 checkbox selection is additive by tap and keyboard, with independent counters and read-only observations (1320.045995ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 17537.446415

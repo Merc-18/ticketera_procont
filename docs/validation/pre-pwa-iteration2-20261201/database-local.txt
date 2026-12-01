@@ -1,0 +1,61 @@
+PASS Base main: 22 migrations on isolated PostgreSQL 17; TCP disabled, Auth/Storage stubs only
+PASS Migration preserves 29 synthetic migrated tickets, 43 objects, 75 comments and every existing row fingerprint
+PASS Prepare validates and deduplicates all assignees, reserves separate objects and creates zero tickets
+PASS Missing Storage bytes prevent commit with zero partial records
+PASS Storage trigger rejects wrong actual size/MIME against reservation
+PASS Concurrent commit creates exactly 2 unique independent cards with notes, checklist, phase, files and each assignee
+PASS Committed intent replays the same IDs/numbers without re-inserting rows
+PASS Committed copied objects cannot be overwritten/deleted by application roles
+PASS Every invalid/inactive/viewer/missing responsible is rejected before execution
+PASS Roles preserved: only active admin/superadmin create/copy; anonymous/viewer/developer/external denied; jobs bound to actor
+PASS Private snapshots inaccessible and historical provenance cannot be forged through REST
+PASS Deactivation between prepare/commit causes atomic rollback before any ticket is created
+PASS Failure in the last copy rolls back all cards/requests/flows/checklists; same intent retries successfully
+PASS Cancellation is durable before staging cleanup and cannot erase a committed operation
+PASS Duplicate uses fresh INT/request/date/flows/checklists/files and no assignees, client capabilities or forged new comments/audit events
+PASS Copy-of-copy preserves original comment author/date/source and creates new independent attachment records
+PASS Scoped copy exception is private, transaction-bound, inaccessible to application roles
+PASS Manual client-origin batch preserves required Product/Subproduct and derives Feature parent server-side
+PASS Customer-origin duplicate becomes internal INT while retaining classification/Feature without tracking/client access
+PASS Completed/archived/blocked copies retain source phase/state without forging old completion/archive/phase events
+PASS M-1: every classification field equals source, including area/type/requested urgency; client ownership/tokens/requester never transfer
+PASS M-1: all ten catalog references revalidated at prepare/commit; inactive or mismatched classification aborts safely
+PASS B-2: observations remain copied read-only content; update_card_observations does not exist
+PASS Expired private staging can be durably cancelled and completely removed, without any ticket creation
+PASS Deleted-ticket copied history and Storage are hidden from developer/viewer, visible only under original can_read_project permissions
+PASS Ordinary evidence reservations include copied objects in the existing per-ticket count/byte limits
+PASS All protected synthetic 29/43/75 source records survive creation, failed commits and repeated duplication
+{
+  "checks": [
+    "Base main: 22 migrations on isolated PostgreSQL 17; TCP disabled, Auth/Storage stubs only",
+    "Migration preserves 29 synthetic migrated tickets, 43 objects, 75 comments and every existing row fingerprint",
+    "Prepare validates and deduplicates all assignees, reserves separate objects and creates zero tickets",
+    "Missing Storage bytes prevent commit with zero partial records",
+    "Storage trigger rejects wrong actual size/MIME against reservation",
+    "Concurrent commit creates exactly 2 unique independent cards with notes, checklist, phase, files and each assignee",
+    "Committed intent replays the same IDs/numbers without re-inserting rows",
+    "Committed copied objects cannot be overwritten/deleted by application roles",
+    "Every invalid/inactive/viewer/missing responsible is rejected before execution",
+    "Roles preserved: only active admin/superadmin create/copy; anonymous/viewer/developer/external denied; jobs bound to actor",
+    "Private snapshots inaccessible and historical provenance cannot be forged through REST",
+    "Deactivation between prepare/commit causes atomic rollback before any ticket is created",
+    "Failure in the last copy rolls back all cards/requests/flows/checklists; same intent retries successfully",
+    "Cancellation is durable before staging cleanup and cannot erase a committed operation",
+    "Duplicate uses fresh INT/request/date/flows/checklists/files and no assignees, client capabilities or forged new comments/audit events",
+    "Copy-of-copy preserves original comment author/date/source and creates new independent attachment records",
+    "Scoped copy exception is private, transaction-bound, inaccessible to application roles",
+    "Manual client-origin batch preserves required Product/Subproduct and derives Feature parent server-side",
+    "Customer-origin duplicate becomes internal INT while retaining classification/Feature without tracking/client access",
+    "Completed/archived/blocked copies retain source phase/state without forging old completion/archive/phase events",
+    "M-1: every classification field equals source, including area/type/requested urgency; client ownership/tokens/requester never transfer",
+    "M-1: all ten catalog references revalidated at prepare/commit; inactive or mismatched classification aborts safely",
+    "B-2: observations remain copied read-only content; update_card_observations does not exist",
+    "Expired private staging can be durably cancelled and completely removed, without any ticket creation",
+    "Deleted-ticket copied history and Storage are hidden from developer/viewer, visible only under original can_read_project permissions",
+    "Ordinary evidence reservations include copied objects in the existing per-ticket count/byte limits",
+    "All protected synthetic 29/43/75 source records survive creation, failed commits and repeated duplication"
+  ],
+  "pass": 27,
+  "fail": 0,
+  "version": "17.12 (Ubuntu 17.12-1.pgdg26.04+1)"
+}

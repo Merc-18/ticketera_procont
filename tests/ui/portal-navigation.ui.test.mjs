@@ -1,7 +1,7 @@
 // Pruebas de interfaz: React renderizado en Chromium real, rutas reales del servidor Vite.
 // DATOS SIMULADOS: el portal de clientes usa su simulador (VITE_CLIENT_PORTAL_MOCK=1, banner
 // «DATOS FICTICIOS») y Supabase se sustituye por tests/ui/fixture-server.mjs. Sin red externa,
-// sin Feature real y sin crear tickets reales.
+// sin proyecto real y sin crear tickets reales.
 //
 // Ejecutar: npm run test:ui   (CHROMIUM_EXECUTABLE opcional; UI_SCREENSHOTS=<dir> guarda capturas)
 import test, { before, after } from 'node:test'
@@ -264,7 +264,7 @@ test('14. No se disparan alertas SLA heredadas (sin inserciones de notificacione
   assert.equal(existsSync(`${ROOT}/src/hooks/useSlaWarnings.ts`), false)
   const before = fixture.log.length
   const page = await open(viteMock.url, '/portal', VIEWPORTS.escritorio)
-  await staffLogin(page, 'admin')   // Feature simulado con sla_target_date heredada para mañana
+  await staffLogin(page, 'admin')   // ticket simulado con sla_target_date heredada para mañana
   await page.waitForTimeout(1500)
   const inserts = fixture.log.slice(before).filter(r => r.path === '/rest/v1/notifications' && r.method === 'POST')
   assert.deepEqual(inserts, [])

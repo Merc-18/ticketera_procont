@@ -13,7 +13,7 @@ Fuente oficial de requisitos: [PRODUCT_REQUIREMENTS.md](PRODUCT_REQUIREMENTS.md)
 | Elemento | Estado / fuente | Grado de verificación |
 |---|---|---|
 | GitHub main | Código de producción `2f9ab74aff3d612951596986490b5641a27f3932` (tag `ticketera-production-20261123`); commits posteriores solo de documentación | `git ls-remote`; `main` es la única rama remota desde el 23/11/2026. |
-| Vercel | Feature ticketera-procont; https://ticketera-procont.vercel.app; Production Branch **main** | Inferido del comportamiento: las ramas generan Preview y el dominio cambia con los builds de main. Panel/facturación no consultados. |
+| Vercel | Proyecto ticketera-procont; https://ticketera-procont.vercel.app; Production Branch **main** | Inferido del comportamiento: las ramas generan Preview y el dominio cambia con los builds de main. Panel/facturación no consultados. |
 | Plan | **Hobby gratuito elegido por el usuario** | Decisión aprobada; facturación, cuotas y elegibilidad no verificadas nuevamente. No prometer capacidad ilimitada. |
 | Versión visible | **Versión 202611231105** para el código de `2f9ab74` | GET del bundle; se calcula en America/Lima al iniciar cada build, así que un commit solo de documentación produce otra cadena con el mismo código. |
 | Login frontend | `VITE_CLIENT_LOGIN_ENABLED=1` | Selectores Quipu/QuipuFac habilitados en el navegador el 23/11/2026 (sin enviar credenciales). No demuestra un login real. |
@@ -44,7 +44,7 @@ npm ci
 cp .env.example .env.local
 ```
 
-Editar **solo variables públicas** del frontend en `.env.local` local/ignorada: URL exacta de la Feature y clave publicable proporcionada por un administrador; nunca una clave de servidor. Para frontend de piloto, login enabled 1. El procedimiento documental no solicita ni muestra sus valores.
+Editar **solo variables públicas** del frontend en `.env.local` local/ignorada: URL exacta del proyecto y clave publicable proporcionada por un administrador; nunca una clave de servidor. Para frontend de piloto, login enabled 1. El procedimiento documental no solicita ni muestra sus valores.
 
 ```bash
 npm run dev -- --host 127.0.0.1
@@ -58,7 +58,7 @@ Para trabajar sin proveedores/red remota usar **solo DEV** `VITE_CLIENT_PORTAL_M
 
 ### Backend local y alternativas existentes
 
-El frontend puede usar `client-login` ya desplegado si su origen local está autorizado y la operación de prueba está aprobada. Otra opción existente es `scripts/run_client_login_local.py`, misma Edge en puerto 8000 y Vite 5173; fija Feature y transmite la clave servidor solo al proceso Deno. `--server-only`/`--frontend-only` evitan reemplazar servidores ya activos. No ejecutarlo durante documentación, no pedir nuevamente QA ni usar una clave privada en frontend.
+El frontend puede usar `client-login` ya desplegado si su origen local está autorizado y la operación de prueba está aprobada. Otra opción existente es `scripts/run_client_login_local.py`, misma Edge en puerto 8000 y Vite 5173; fija proyecto y transmite la clave servidor solo al proceso Deno. `--server-only`/`--frontend-only` evitan reemplazar servidores ya activos. No ejecutarlo durante documentación, no pedir nuevamente QA ni usar una clave privada en frontend.
 
 `VITE_CLIENT_LOGIN_DEV_ORIGIN` solo admite loopback, solo DEV; no altera el destino de las RPC M13. El lanzador configura desarrollo explícitamente y no es un nuevo sistema de login ni almacén cifrado. Deno usa `--cached-only`, así que deben estar previamente disponibles el binario y sus imports autorizados. Si faltan, detener el arranque; no inventar dependencias ni guardar una clave en un archivo env.
 
@@ -68,7 +68,7 @@ Para SQL real aislado usar las suites PostgreSQL de [TESTING_SPEC.md](TESTING_SP
 
 | Variable / grupo | Ámbito | Regla |
 |---|---|---|
-| VITE_SUPABASE_URL | Frontend público | URL HTTPS raíz de la Feature autorizado. |
+| VITE_SUPABASE_URL | Frontend público | URL HTTPS raíz del proyecto autorizado. |
 | VITE_SUPABASE_PUBLISHABLE_KEY | Frontend público | Clave publicable; compatibilidad VITE_SUPABASE_ANON_KEY solo JWT anon, nunca rol privilegiado. |
 | VITE_CLIENT_LOGIN_ENABLED | Frontend, por build y entorno | Cadena exacta 1 habilita; 0 o ausente cierra UI. Cambiar requiere nuevo build. |
 | VITE_CLIENT_PORTAL_MOCK | Solo DEV | 1 activa datos ficticios; nunca autenticación real de producción. |
@@ -89,10 +89,10 @@ El sistema actual ya pasó M14 → Edge/frontend → M15. **No volver a aplicar 
 
 | Paso | Comprobar antes | Detener si | Evidencia después |
 |---|---|---|---|
-| 1. Fuente | Commit, ancestros, árbol limpio y Feature correcto; conservar worktrees/archivo 1 | Fuente o destino ambiguos, secretos versionados o cambios pendientes no autorizados | SHA fuente y diff acotado. |
+| 1. Fuente | Commit, ancestros, árbol limpio y proyecto correcto; conservar worktrees/archivo 1 | Fuente o destino ambiguos, secretos versionados o cambios pendientes no autorizados | SHA fuente y diff acotado. |
 | 2. Migración nueva | Prefijo aplicado, hash y plan exacto; compatibilidad frontend/backend | Plan incluye otra migración, seeds, roles o Vault no autorizados | Historial y permisos efectivos, sin cambiar datos históricos fuera de alcance. |
 | 3. Edge | M14 disponible, URLs/contratos del entorno y origen exacto, fuente aprobada | URL no confirmada, contrato pendiente, flag dev no autorizado | Función concreta ACTIVE y preflight correcto; no desplegar todas por omitir nombre. |
-| 4. Preview | Feature Vercel existente, variables Preview correctas, origen exacto autorizado | Apunta a otro Supabase o depende de RPC anónima antigua | Navegación/formularios/versionado y pruebas autorizadas. Preview comparte DB si usa mismo URL. |
+| 4. Preview | Proyecto Vercel existente, variables Preview correctas, origen exacto autorizado | Apunta a otro Supabase o depende de RPC anónima antigua | Navegación/formularios/versionado y pruebas autorizadas. Preview comparte DB si usa mismo URL. |
 | 5. Publicación | Aprobación de main/push/despliegue y control de promoción automática | Settings Production Branch/auto-deploy no comprendidos | SHA esperado y bundle/version/flag reales en dominio. |
 | 6. Smoke/QA | Sesiones reutilizables, alcance y notificaciones revisados | Falta sesión o un fallo de seguridad/contrato; no pedir claves repetidamente | Estados reales o NO VERIFICADO; jamás un PASS simulado. |
 
@@ -109,7 +109,7 @@ Referencia de CLI observada **3.2.0**. Estos comandos describen acciones futuras
 
 No usar `--include-all`, seeds, roles, repair ni comandos de recuperación históricos para forzar una coincidencia. Ante envío ambiguo, leer historial con autorización antes de reintentar; nunca reenviar una migración a ciegas. La CLI puede actualizar Vault antes de migraciones si se omite `--skip-vault`; mantenerlo al no autorizar esa mutación.
 
-No se conoce nuevamente la configuración de auto-deploy de Vercel. Un status Vercel success en GitHub acredita un despliegue, no sus reglas futuras. Antes de publicar, verificar Feature/Production Branch/promoción/protección Preview; no crear otro Feature ni hacer doble publicación automática/manual. El repositorio ya está vinculado, así que «Add New Project» no es el procedimiento vigente.
+No se conoce nuevamente la configuración de auto-deploy de Vercel. Un status Vercel success en GitHub acredita un despliegue, no sus reglas futuras. Antes de publicar, verificar proyecto/Production Branch/promoción/protección Preview; no crear otro proyecto ni hacer doble publicación automática/manual. El repositorio ya está vinculado, así que «Add New Project» no es el procedimiento vigente.
 
 ## Verificación operativa y diagnóstico
 

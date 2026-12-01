@@ -231,6 +231,9 @@ try:
     assert q('SELECT count(*) FROM public.card_comment_history WHERE project_id='+lit(dup['id']))=='3'
     assert q('SELECT count(*) FROM public.card_comment_history WHERE project_id='+lit(dup['id'])+' AND source_author_id='+lit(dev))=='3'
     assert q('SELECT count(*) FROM public.comments WHERE project_id='+lit(dup['id']))=='0'
+    def checklist_content(pid):return j("SELECT jsonb_agg(jsonb_build_object('phase',c.phase,'description',c.description,'completed',c.completed,'completed_at',c.completed_at,'order',c.order_index) ORDER BY f.flow_type,c.phase,c.order_index,c.description) FROM public.checklist_items c JOIN public.project_flows f ON f.id=c.project_flow_id WHERE f.project_id="+lit(pid))
+    assert checklist_content(source['id'])==checklist_content(dup['id'])
+    assert checklist_content(dup['id'])[0]['completed'] is True
     assert table_md5('SELECT * FROM public.comments')==original_hash['public.comments']
     assert q('SELECT count(*) FROM app_private.client_request_links WHERE request_id='+lit(dup['request_id']))=='0'
     assert q('SELECT count(*) FROM app_private.request_access WHERE request_id='+lit(dup['request_id']))=='0'
@@ -283,12 +286,68 @@ try:
     block_plan=prep({'kind':'duplicate','source_id':historical[2]['id']});upload(block_plan);block_dup=commit(block_plan)['tickets'][0]
     assert q('SELECT is_blocked::text||\'|\'||blocked_reason FROM public.projects WHERE id='+lit(block_dup['id']))=='true|Synthetic blocked source'
     passed('Completed/archived/blocked copies retain source phase/state without forging old completion/archive/phase events')
-    # New records can be edited without touching their source content.
-    q('SELECT public.update_card_observations('+lit(dup['id'])+",'Independent changed notes')",'authenticated',dev)
+    # M-1: genuine classified source with all non-null classification and a real local client link/capability.
+    procont=j("SELECT jsonb_build_object('id',id,'studio',studio_id) FROM public.studio_codes WHERE code='PROCONT' AND is_active")
+    area=q('INSERT INTO public.areas(name,studio_id) VALUES(\'Iteration2 root\','+lit(procont['studio'])+') RETURNING id')
+    subarea=q('INSERT INTO public.areas(name,studio_id,parent_id) VALUES(\'Iteration2 child\','+lit(procont['studio'])+','+lit(area)+') RETURNING id')
+    requested_sub=q('INSERT INTO public.catalog_subsystems(system_id,name) VALUES('+lit(system)+",'Requested child distinct from classification') RETURNING id")
+    rtype=q("INSERT INTO public.request_types(name) VALUES('Iteration2 full type') RETURNING id")
+    full_request=q('INSERT INTO public.requests(requester_name,requester_email,requester_area,request_type,request_type_id,title,description,observations,origin,studio_id,system_id,requested_subsystem_id,requested_priority,needs_code,data_system_involved,urgent_requested) VALUES(\'Original customer\',\'customer@fixture.invalid\',\'Legacy area text\',\'Iteration2 full type\','+lit(rtype)+',\'Full classification\',\'All fields source\',\'Original immutable observations\',\'Cliente\','+lit(procont['studio'])+','+lit(system)+','+lit(requested_sub)+",'urgent',true,'Historic system metadata',true) RETURNING id")
+    q('SELECT public.classify_request('+lit(full_request)+','+data({'studio_code_id':procont['id'],'subsystem_id':sub,'area_id':area,'subarea_id':subarea})+')','authenticated',admin)
+    full_source=j('SELECT public.approve_request_with_portfolio('+lit(full_request)+','+data({'title':'Full classification','project_type':'development','priority':'high','assigned_dev':dev})+','+data({'mode':'portfolio','portfolio_id':parent,'initiative_id':feature})+',gen_random_uuid())','authenticated',admin)
+    company=q("INSERT INTO app_private.client_companies(ruc) VALUES('20000000099') RETURNING id")
+    identity=q('INSERT INTO app_private.client_identities(company_id,provider,subject_source,subject,username) VALUES('+lit(company)+",'quipu','username','iteration2-client','iteration2-client') RETURNING id")
+    q('INSERT INTO app_private.client_request_links(request_id,identity_id,company_id,provider,entry_context,idempotency_key,original_payload,authenticated_username) VALUES('+lit(full_request)+','+lit(identity)+','+lit(company)+",'quipu','direct',gen_random_uuid(),'{}','iteration2-client')")
+    q('INSERT INTO app_private.request_access(request_id) VALUES('+lit(full_request)+')')
+    fields=['studio_id','studio_code_id','system_id','subsystem_id','requested_subsystem_id','area_id','subarea_id','requester_area','request_type_id','request_type','requested_priority','needs_code','data_system_involved','urgent_requested','observations']
+    def classification(rid):return j('SELECT jsonb_build_object('+','.join(lit(k)+','+k for k in fields)+') FROM public.requests WHERE id='+lit(rid))
+    original_classification=classification(full_request)
+    assert all(v is not None for v in original_classification.values()),original_classification
+    full_plan=prep({'kind':'duplicate','source_id':full_source['id']});full_duplicate=commit(full_plan)['tickets'][0]
+    assert classification(full_duplicate['request_id'])==original_classification
+    for table in ['app_private.request_access','app_private.client_request_links']:
+        assert q('SELECT count(*) FROM '+table+' WHERE request_id='+lit(full_request))=='1'
+        assert q('SELECT count(*) FROM '+table+' WHERE request_id='+lit(full_duplicate['request_id']))=='0'
+    assert q('SELECT requester_email IS NULL AND requester_name<>(SELECT requester_name FROM public.requests WHERE id='+lit(full_request)+') FROM public.requests WHERE id='+lit(full_duplicate['request_id']))=='t'
+    assert q('SELECT number_series||\'|\'||origin FROM public.requests WHERE id='+lit(full_duplicate['request_id']))=='INT|Interno'
+    assert q('SELECT count(*) FROM public.project_flows WHERE project_id='+lit(full_duplicate['id'])+' AND assigned_to IS NOT NULL')=='0'
+    assert classification(full_request)==original_classification
+    assert q('SELECT app_private.client_owns_request('+lit(identity)+','+lit(full_request)+')')=='t'
+    assert q('SELECT app_private.client_owns_request('+lit(identity)+','+lit(full_duplicate['request_id'])+')')=='f'
+    passed('M-1: every classification field equals source, including area/type/requested urgency; client ownership/tokens/requester never transfer')
+    # Every referenced catalog is checked at prepare and again at commit; no partial copies on drift.
+    for table,catalog_id in [('studios',procont['studio']),('studio_codes',procont['id']),('catalog_systems',system),('catalog_subsystems',sub),('catalog_subsystems',requested_sub),('areas',area),('areas',subarea),('request_types',rtype),('portfolios',parent),('portfolio_initiatives',feature)]:
+        drift_plan=prep({'kind':'duplicate','source_id':full_source['id']});counts=raw_counts()
+        q('UPDATE public.'+table+' SET is_active=false WHERE id='+lit(catalog_id))
+        fails('SELECT public.prepare_card_operation('+data({'kind':'duplicate','source_id':full_source['id']})+',gen_random_uuid())','Copy classification unavailable:','authenticated',admin)
+        fails('SELECT public.commit_card_operation('+lit(drift_plan['id'])+')','Copy classification unavailable:','authenticated',admin)
+        assert raw_counts()==counts
+        q('UPDATE public.'+table+' SET is_active=true WHERE id='+lit(catalog_id))
+        j('SELECT public.cancel_card_operation('+lit(drift_plan['id'])+')','authenticated',admin)
+    passed('M-1: all ten catalog references revalidated at prepare/commit; inactive or mismatched classification aborts safely')
+    # B-2: no new capability to rewrite original observations, including imported/client source metadata.
+    assert q("SELECT to_regprocedure('public.update_card_observations(uuid,text)') IS NULL")=='t'
+    assert q('SELECT observations FROM public.requests WHERE id='+lit(dup['request_id']))=='Original observations'
     assert q('SELECT observations FROM public.requests WHERE id='+lit(source['request_id']))=='Original observations'
-    assert q('SELECT observations FROM public.requests WHERE id='+lit(dup['request_id']))=='Independent changed notes'
-    fails('SELECT public.update_card_observations('+lit(dup['id'])+",'forbidden')",'42501','authenticated',viewer)
-    passed('Copied observations are independently editable; viewer remains read-only and original content is unchanged')
+    passed('B-2: observations remain copied read-only content; update_card_observations does not exist')
+    # m-2: expiry never publishes a partial batch; explicit cancellation unlocks safe cleanup even after expiry.
+    expired=prep(command);upload(expired)
+    q('UPDATE app_private.card_operations SET expires_at=clock_timestamp()-interval \'1 second\' WHERE id='+lit(expired['id']))
+    counts=raw_counts();fails('SELECT public.commit_card_operation('+lit(expired['id'])+')','23514','authenticated',admin);assert raw_counts()==counts
+    cleanup=j('SELECT public.cancel_card_operation('+lit(expired['id'])+')','authenticated',admin)
+    assert cleanup['state']=='cancelled'
+    for path in cleanup['paths']:q("DELETE FROM storage.objects WHERE bucket_id='card-operation-files' AND name="+lit(path),'authenticated',admin)
+    assert q("SELECT count(*) FROM storage.objects WHERE bucket_id='card-operation-files' AND name LIKE "+lit(expired['id']+'/%'))=='0'
+    passed('Expired private staging can be durably cancelled and completely removed, without any ticket creation')
+    # m-3: the new relation/bucket policies must preserve can_read_project's deleted-ticket visibility.
+    q('ALTER TABLE public.projects DISABLE TRIGGER board_project_guard; UPDATE public.projects SET status=\'deleted\' WHERE id='+lit(dup['id'])+'; ALTER TABLE public.projects ENABLE TRIGGER board_project_guard;')
+    for actor in [dev,viewer]:
+        for table in ['card_attachment_copies','card_comment_history']:
+            assert q('SELECT count(*) FROM public.'+table+' WHERE project_id='+lit(dup['id']),'authenticated',actor)=='0'
+        for f in copied['files']:
+            assert q('SELECT public.card_operation_file_allowed('+lit(f['path'])+",'read')",'authenticated',actor)=='f'
+    assert q('SELECT count(*) FROM public.card_comment_history WHERE project_id='+lit(dup['id']),'authenticated',admin)=='3'
+    passed('Deleted-ticket copied history and Storage are hidden from developer/viewer, visible only under original can_read_project permissions')
     # Count limits include copied attachment records when using the ordinary attachment RPC afterwards.
     full=prep({**command,'assignees':[admin],'files':[{'name':str(i)+'.txt','size_bytes':1,'mime_type':'text/plain'} for i in range(4)]});upload(full);full_ticket=commit(full)['tickets'][0]
     fails('SELECT public.reserve_board_evidence('+lit(full_ticket['id'])+",gen_random_uuid(),'fifth.txt',1,'text/plain')",'23514','authenticated',admin)
@@ -299,7 +358,7 @@ try:
     assert q('SELECT count(*) FROM public.comments')=='75'
     passed('All protected synthetic 29/43/75 source records survive creation, failed commits and repeated duplication')
     # Machine-readable local result, no external network or production SQL.
-    output=ROOT/'docs/validation/pre-pwa-20261201';output.mkdir(parents=True,exist_ok=True)
+    output=ROOT/'docs/validation/pre-pwa-iteration2-20261201';output.mkdir(parents=True,exist_ok=True)
     (output/'database-local.json').write_text(json.dumps({'executor':'Codex','postgresql':version,'local_only':True,'tcp_disabled':True,'auth_storage_stubs':True,'production_untouched':True,'checks':checks,'pass':len(checks),'fail':0},indent=2)+'\n')
     print(json.dumps({'checks':checks,'pass':len(checks),'fail':0,'version':version},indent=2))
 finally:

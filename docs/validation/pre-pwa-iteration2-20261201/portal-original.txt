@@ -1,0 +1,25 @@
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✔ [M16 desktop] identidad, urgencia independiente, prioridad, subproyecto y detalle (3178.764029ms)
+✔ [M16 desktop] bandeja y modal distinguen prioridad solicitada y definitiva (1756.12713ms)
+✔ [M16 laptop] identidad, urgencia independiente, prioridad, subproyecto y detalle (2053.97971ms)
+✔ [M16 laptop] bandeja y modal distinguen prioridad solicitada y definitiva (1744.547092ms)
+✔ [M16 tablet] identidad, urgencia independiente, prioridad, subproyecto y detalle (2008.108097ms)
+✔ [M16 tablet] bandeja y modal distinguen prioridad solicitada y definitiva (1729.260938ms)
+✔ [M16 movil] identidad, urgencia independiente, prioridad, subproyecto y detalle (1902.022267ms)
+✔ [M16 movil] bandeja y modal distinguen prioridad solicitada y definitiva (1710.318838ms)
+✔ M16 paginación: 137 tickets empresariales, error recuperable, offset real y fin confirmado (1467.316878ms)
+✔ M16 subproyectos: cambio limpia, catálogo vacío, error y respuesta tardía (828.090626ms)
+✔ M16 identidad: username exacto readonly, otro usuario y ticket ajeno/inexistente (953.08066ms)
+✔ M16 envío incierto: conserva clave/payload, cancela solo antes de enviar y reinicia tras confirmar (929.374694ms)
+✔ M16 estados: etiqueta ausente, lista vacía/error y PT401 (977.186157ms)
+✔ M16 QuipuFac: otro RUC no comparte solicitudes de la empresa (507.156412ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 22230.502924

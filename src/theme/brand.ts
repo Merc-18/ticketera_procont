@@ -62,7 +62,7 @@ export const BRAND_REFERENCE = {
 export const BRAND = {
   company:     'Procont Business',
   appName:     'Ticketera Procont',
-  tagline:     'Gestión de solicitudes y Features',
+  tagline:     'Gestión de solicitudes y tickets',
   teamLabel:   'equipo de Procont Business',
   logoSrc:     '/brand/procont-logo.png', // copia de https://procontbusiness.com/logo.png
   website:     'https://procontbusiness.com/',

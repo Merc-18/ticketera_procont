@@ -232,7 +232,7 @@ for (const theme of ['light', 'dark']) {
     await dialog.locator('#nt-area').waitFor()
     await dialog.locator('#nt-system').selectOption({ index: 1 })
     if(await dialog.locator('#nt-subsystem').count()) await dialog.locator('#nt-subsystem').selectOption({index:1})
-    await dialog.locator('#nt-assignee').selectOption(STAFF['developer@simulado.invalid'].id)
+    await dialog.locator(`input[name="assignees"][value="${STAFF['developer@simulado.invalid'].id}"]`).check()
     await dialog.locator('#nt-priority').click()
     await page.getByRole('option', { name: 'Alto' }).click()
     await dialog.locator('#nt-phase').selectOption('analysis')
@@ -269,7 +269,7 @@ test('Nuevo ticket (interno u operativo): sin datos de cliente; solicitante opci
   await shot(page, `${STAGE}-nuevo-ticket-interno.png`, { theme: 'light', view: 'new-ticket-internal' }, dialog)
   await dialog.locator('#nt-title').fill('Actualizar certificados del servidor')
   await dialog.locator('#nt-description').fill('Tarea operativa ficticia.')
-  await dialog.locator('#nt-assignee').selectOption(STAFF['admin@simulado.invalid'].id)
+  await dialog.locator(`input[name="assignees"][value="${STAFF['admin@simulado.invalid'].id}"]`).check()
   await dialog.locator('#nt-project').selectOption('none')
   await dialog.getByRole('button', { name: 'Crear ticket' }).click()
   await page.getByText('Ticket INT26-9990 creado.').waitFor()
@@ -287,7 +287,11 @@ test('Responsive: barra sin Portafolio y formulario «Nuevo ticket» sin desbord
     overflow = await dialog.evaluate(el => el.scrollWidth - el.clientWidth)
     assert.ok(overflow <= 1, `${width}: formulario sin desbordes (${overflow}px)`)
     for (const el of await dialog.locator('select:visible, input:not([type=radio]):not([type=file]):visible, button:visible').all()) {
-      const b = await el.boundingBox(); if (b) assert.ok(b.height >= 40, `${width}: control alto ≥ 40px (${b.height})`)
+      const checkbox = await el.getAttribute('type') === 'checkbox'
+      const target = checkbox ? el.locator('xpath=ancestor::label[1]') : el
+      const b = await target.boundingBox()
+      // Chromium can report 43.99px for a 44px CSS target after layout rounding.
+      if (b) assert.ok(Math.round(b.height) >= (checkbox ? 44 : 40), `${width}: área táctil ≥ ${checkbox ? 44 : 40}px (${b.height})`)
     }
     if (width === 390) await shot(page, `${STAGE}-nuevo-ticket-390.png`, { theme: 'light', view: 'new-ticket-mobile' }, dialog)
     await page.context().close()

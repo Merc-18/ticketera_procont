@@ -3,6 +3,7 @@
  * otro texto del servidor se sigue sustituyendo por el mensaje genérico de su código.
  */
 const SERVER_VALIDATION: Record<string, string> = {
+  ...Object.fromEntries(['Estudio','Código','Producto','Subproducto','Subproducto solicitado','Área','Subárea','Tipo','Contenedor técnico','Feature'].map(label => [`Copy classification unavailable: ${label}`, `No se puede duplicar: ${label} del origen ya no está activo o no corresponde a su clasificación. Revisa los catálogos.`])),
   'Evidence upload incomplete; retry before confirming': 'Faltan adjuntos por confirmar. Reintenta la operación pendiente; todavía no se ha confirmado el lote.',
   'Card operation expired or cancelled': 'La operación pendiente expiró o fue cancelada. Cancélala para limpiar sus archivos antes de iniciar otra.',
   'Assignee must be an active editor': 'Todos los responsables deben ser usuarios activos con permiso de edición.',

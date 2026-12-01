@@ -29,12 +29,12 @@ export const EMPTY_CHOICE: PortfolioChoice = { mode: '', portfolio_id: null, ini
 export const choiceFromProject = (p: { portfolio_id?: string | null; initiative_id?: string | null }): PortfolioChoice =>
   p.portfolio_id ? { mode: 'portfolio', portfolio_id: p.portfolio_id, initiative_id: p.initiative_id ?? null } : { mode: 'independent', portfolio_id: null, initiative_id: null }
 
-/** Mensaje de error o null. El Feature debe pertenecer al portafolio elegido. */
+/** Mensaje de error o null. La Feature debe pertenecer al portafolio elegido. */
 export function validateChoice(c: PortfolioChoice, initiatives: Initiative[]): string | null {
   if (!c.mode) return 'Elige un portafolio o «Ticket independiente / Sin portafolio».'
   if (c.mode === 'independent') return c.portfolio_id || c.initiative_id ? 'Un ticket independiente no lleva portafolio ni Feature.' : null
   if (!c.portfolio_id) return 'Selecciona el portafolio.'
-  if (c.initiative_id && initiatives.find(i => i.id === c.initiative_id)?.portfolio_id !== c.portfolio_id) return 'El Feature no pertenece al portafolio elegido.'
+  if (c.initiative_id && initiatives.find(i => i.id === c.initiative_id)?.portfolio_id !== c.portfolio_id) return 'La Feature no pertenece al portafolio elegido.'
   return null
 }
 export const choiceIds = (c: PortfolioChoice) => c.mode === 'portfolio'
@@ -59,7 +59,7 @@ export function validateProjectChoice(choice: PortfolioChoice, initiatives: Init
 
 /**
  * Equipo › Features (30/11/2026). El usuario autorizó usar el portafolio existente «Gestión» como contenedor
- * técnico interno de las Features nuevos. Se resuelve por nombre en el catálogo (nunca un UUID fijo) y debe ser
+ * técnico interno de las Features nuevas. Se resuelve por nombre en el catálogo (nunca un UUID fijo) y debe ser
  * exactamente un registro activo; ausencia o duplicidad bloquean la creación sin crear portafolios. El nombre no se
  * muestra en la interfaz. Las Features existentes conservan su portfolio_id original al editarlos.
  */
@@ -74,7 +74,7 @@ export function resolveProjectContainer(portfolios: Portfolio[]): ProjectContain
     : { ok: false, reason: 'ambiguous', message: 'No se puede crear la Feature: hay más de un contenedor interno configurado. Contacta al superadministrador.' }
 }
 
-/** Nombre ya usado por otro Feature, sin importar su contenedor técnico (la lista es plana y se elige por nombre). */
+/** Nombre ya usado por otra Feature, sin importar su contenedor técnico (la lista es plana y se elige por nombre). */
 const nameKey = (s: string) => s.normalize('NFC').trim().toLocaleLowerCase('es')
 export const projectNameTaken = (initiatives: Initiative[], name: string, exceptId?: string) =>
   !!nameKey(name) && initiatives.some(i => i.id !== exceptId && nameKey(i.name) === nameKey(name))

@@ -1,0 +1,320 @@
+[
+  {
+    "path": "screenshots/after-batch-dark-390.png",
+    "sha256": "c88e60782478558757e58b5b7e8b1caac04f7d23e320dec80e2942daf57fc4a8",
+    "phase": "after",
+    "provenance": "iteration2 Chromium local fixtures; see REPORT for final-counter subset"
+  },
+  {
+    "path": "screenshots/after-batch-light-390.png",
+    "sha256": "8ab020793f21422d6efe3f8b661a51ca529e2f32a9536540de52d4e07d63dfc9",
+    "phase": "after",
+    "provenance": "iteration2 Chromium local fixtures; see REPORT for final-counter subset"
+  },
+  {
+    "path": "screenshots/after-card-detail.png",
+    "sha256": "92d9c8ac43064c234c9d4966458a70ab9c8aed0f66e57330b627e6e580672603",
+    "phase": "after",
+    "provenance": "iteration2 Chromium local fixtures; see REPORT for final-counter subset"
+  },
+  {
+    "path": "screenshots/after-checkbox-selection-dark-320.png",
+    "sha256": "29eb52891a0dd3c9b27c585ec06a357def0d454bdd91fd50073904c3dcf600f9",
+    "phase": "after",
+    "provenance": "iteration2 Chromium local fixtures; see REPORT for final-counter subset"
+  },
+  {
+    "path": "screenshots/after-copied-comments-dark-390.png",
+    "sha256": "5cabac31fa0e5ab6a0eb990c1901c78082bf53791d1576564c13730b639d17d3",
+    "phase": "after",
+    "provenance": "iteration2 Chromium local fixtures; see REPORT for final-counter subset"
+  },
+  {
+    "path": "screenshots/after-create-classification.png",
+    "sha256": "285d49d79aacfe040302a0735f7fdc1f2edffb68830afecc815bd1e12154bc86",
+    "phase": "after",
+    "provenance": "iteration2 Chromium local fixtures; see REPORT for final-counter subset"
+  },
+  {
+    "path": "screenshots/after-create-project.png",
+    "sha256": "7183dc70382e5ea30905495c4b45059e17985c7af08d5b2a08f193e9961c7e7f",
+    "phase": "after",
+    "provenance": "iteration2 Chromium local fixtures; see REPORT for final-counter subset"
+  },
+  {
+    "path": "screenshots/after-dark-1440-active.png",
+    "sha256": "b558991e2304dde7721f946c59e2e90e14db0e1c3ddecfc4f782e0bc021f5941",
+    "phase": "after",
+    "provenance": "iteration2 Chromium local fixtures; see REPORT for final-counter subset"
+  },
+  {
+    "path": "screenshots/after-dark-1440-classification-filter.png",
+    "sha256": "592ca4bb789d6e61064bd2be183e1d6f2dc323d51fc08ef923e4b1d6ac8770e6",
+    "phase": "after",
+    "provenance": "iteration2 Chromium local fixtures; see REPORT for final-counter subset"
+  },
+  {
+    "path": "screenshots/after-dark-320-active.png",
+    "sha256": "b3c482fcf32d3eabab0c6babb168bb4ef67ecc3800ff1c332e0656d4cecac657",
+    "phase": "after",
+    "provenance": "iteration2 Chromium local fixtures; see REPORT for final-counter subset"
+  },
+  {
+    "path": "screenshots/after-dark-320-classification-filter.png",
+    "sha256": "26be009bf564fa40317be058833bd55b0095aecb0aeb6d38d55d133e1ea4d4cd",
+    "phase": "after",
+    "provenance": "iteration2 Chromium local fixtures; see REPORT for final-counter subset"
+  },
+  {
+    "path": "screenshots/after-dark-390-active.png",
+    "sha256": "1c35b9e7035d7946b4da046c7bb593b60f421f4ebacf16fc348b3fd29abd61f8",
+    "phase": "after",
+    "provenance": "iteration2 Chromium local fixtures; see REPORT for final-counter subset"
+  },
+  {
+    "path": "screenshots/after-dark-390-classification-filter.png",
+    "sha256": "5352d5f433fd128541ad02d26c2bf992c6ee5e93680e3b31deaa41542adb2692",
+    "phase": "after",
+    "provenance": "iteration2 Chromium local fixtures; see REPORT for final-counter subset"
+  },
+  {
+    "path": "screenshots/after-dark-834-active.png",
+    "sha256": "1d77f84c0751bec6b7d29a91eab9e5aa25605212408daa577677fefde8bce7dc",
+    "phase": "after",
+    "provenance": "iteration2 Chromium local fixtures; see REPORT for final-counter subset"
+  },
+  {
+    "path": "screenshots/after-dark-834-classification-filter.png",
+    "sha256": "04ac6c981bb5c4d638ab82623bbcad8ef6a31f1f5b1b6b40ccadc92716c751f7",
+    "phase": "after",
+    "provenance": "iteration2 Chromium local fixtures; see REPORT for final-counter subset"
+  },
+  {
+    "path": "screenshots/after-duplicate-dark-1440-panel.png",
+    "sha256": "3c5e1f241a8a4ba57e47894b62262d3eac8b3c5d248e6fa55ea6f43424ea7716",
+    "phase": "after",
+    "provenance": "iteration2 Chromium local fixtures; see REPORT for final-counter subset"
+  },
+  {
+    "path": "screenshots/after-duplicate-dark-320-panel.png",
+    "sha256": "22d3319d8b578f2b4c5f6616be4215363e08a398850fa0f9912e94fa8287b16f",
+    "phase": "after",
+    "provenance": "iteration2 Chromium local fixtures; see REPORT for final-counter subset"
+  },
+  {
+    "path": "screenshots/after-duplicate-dark-390-panel.png",
+    "sha256": "3e74ec4374171edabc18351c54bf07e5657c040dddc5592938c7c2bb6b2b53b2",
+    "phase": "after",
+    "provenance": "iteration2 Chromium local fixtures; see REPORT for final-counter subset"
+  },
+  {
+    "path": "screenshots/after-duplicate-dark-390.png",
+    "sha256": "027c8fe4e8b66e4d2bcf6e1c48b0cc8f565f269a0d0d30475def58f613937527",
+    "phase": "after",
+    "provenance": "iteration2 Chromium local fixtures; see REPORT for final-counter subset"
+  },
+  {
+    "path": "screenshots/after-duplicate-dark-834-panel.png",
+    "sha256": "0d2afbbd8ab9d5834bd5e304aa03d3970b57216850bf4fc74ff1965af92994e4",
+    "phase": "after",
+    "provenance": "iteration2 Chromium local fixtures; see REPORT for final-counter subset"
+  },
+  {
+    "path": "screenshots/after-duplicate-light-1440-panel.png",
+    "sha256": "95ff71176a81010f447f96c4af1bc9243be98b3981df1f18ac40f18b6a81ac7c",
+    "phase": "after",
+    "provenance": "iteration2 Chromium local fixtures; see REPORT for final-counter subset"
+  },
+  {
+    "path": "screenshots/after-duplicate-light-320-panel.png",
+    "sha256": "e00fc47725fed44925ce4b356879152db3b05089f59f171fef0ea4e1d324f76b",
+    "phase": "after",
+    "provenance": "iteration2 Chromium local fixtures; see REPORT for final-counter subset"
+  },
+  {
+    "path": "screenshots/after-duplicate-light-390-panel.png",
+    "sha256": "98e483838428dd97991366088544fe061c61c572d0e279a4f511eb3be8a0cb23",
+    "phase": "after",
+    "provenance": "iteration2 Chromium local fixtures; see REPORT for final-counter subset"
+  },
+  {
+    "path": "screenshots/after-duplicate-light-834-panel.png",
+    "sha256": "2e4d8e8ab1cfdc1b405a747ff6bc7d51692d73597892d61c1d5de0efbc0474fb",
+    "phase": "after",
+    "provenance": "iteration2 Chromium local fixtures; see REPORT for final-counter subset"
+  },
+  {
+    "path": "screenshots/after-full-ticket-detail.png",
+    "sha256": "f1872fcb46c41181ef024d6adb8ffbd0a397f17be9409b38da2c8a0a81879048",
+    "phase": "after",
+    "provenance": "iteration2 Chromium local fixtures; see REPORT for final-counter subset"
+  },
+  {
+    "path": "screenshots/after-light-1440-active.png",
+    "sha256": "5fe52ba507e3b109f1a4055b9f0c9c5e21fddd71bcfcab5d038e08c6786cf6c0",
+    "phase": "after",
+    "provenance": "iteration2 Chromium local fixtures; see REPORT for final-counter subset"
+  },
+  {
+    "path": "screenshots/after-light-1440-classification-filter.png",
+    "sha256": "74cac6d4e57f22a4153c00fe70494216bda7590561009fa6aff6a7dba76136ff",
+    "phase": "after",
+    "provenance": "iteration2 Chromium local fixtures; see REPORT for final-counter subset"
+  },
+  {
+    "path": "screenshots/after-light-320-active.png",
+    "sha256": "a70e7e642a3ec88e44275173ad1edfd0f96326313550a49c582722dce2430f5b",
+    "phase": "after",
+    "provenance": "iteration2 Chromium local fixtures; see REPORT for final-counter subset"
+  },
+  {
+    "path": "screenshots/after-light-320-classification-filter.png",
+    "sha256": "2be09cc854df3a29d74e2ac1aebb0fe8fdd37afa0e99f130d7bf06b908ab5541",
+    "phase": "after",
+    "provenance": "iteration2 Chromium local fixtures; see REPORT for final-counter subset"
+  },
+  {
+    "path": "screenshots/after-light-390-active.png",
+    "sha256": "83488b641f901d1fd41b141e16c5dc459766b274740218deb40e658df2563984",
+    "phase": "after",
+    "provenance": "iteration2 Chromium local fixtures; see REPORT for final-counter subset"
+  },
+  {
+    "path": "screenshots/after-light-390-archived.png",
+    "sha256": "bde7bdc6f37e5f49e2b14e6c2730ef436542614da3932842826b550332a74da1",
+    "phase": "after",
+    "provenance": "iteration2 Chromium local fixtures; see REPORT for final-counter subset"
+  },
+  {
+    "path": "screenshots/after-light-390-classification-filter.png",
+    "sha256": "90d5d7e6aaa8a3c27a063bad72ed579cd399fcca787ab8e9917915581d91a892",
+    "phase": "after",
+    "provenance": "iteration2 Chromium local fixtures; see REPORT for final-counter subset"
+  },
+  {
+    "path": "screenshots/after-light-390-completed.png",
+    "sha256": "cdafa26d0380e2595c26d3cca424eac6b481e65e3fd0da137661edd07dfef5cb",
+    "phase": "after",
+    "provenance": "iteration2 Chromium local fixtures; see REPORT for final-counter subset"
+  },
+  {
+    "path": "screenshots/after-light-834-active.png",
+    "sha256": "58bf6f7aff67203fd351c470ffe7ac048aac4e517c7f84445f31cd28cc0e3fd7",
+    "phase": "after",
+    "provenance": "iteration2 Chromium local fixtures; see REPORT for final-counter subset"
+  },
+  {
+    "path": "screenshots/after-light-834-classification-filter.png",
+    "sha256": "91f8397359fa0252710fe9f5066a772350b3ef8653f16c2cefa30b0b2e0cb395",
+    "phase": "after",
+    "provenance": "iteration2 Chromium local fixtures; see REPORT for final-counter subset"
+  },
+  {
+    "path": "screenshots/after-manual-dark-1440.png",
+    "sha256": "ca10e07fe4eaf8b72e82d34ae9c59ddf5dbac27d5d0da858ee2d35b7cda1aa48",
+    "phase": "after",
+    "provenance": "iteration2 Chromium local fixtures; see REPORT for final-counter subset"
+  },
+  {
+    "path": "screenshots/after-manual-dark-320.png",
+    "sha256": "b574cc997cb0842be009d2a152fcad996b854b6484407a014c1d4250112c2175",
+    "phase": "after",
+    "provenance": "iteration2 Chromium local fixtures; see REPORT for final-counter subset"
+  },
+  {
+    "path": "screenshots/after-manual-dark-390.png",
+    "sha256": "d06a9f839d6ad68a46d45ecd8d187e1ddcce3d972fbeaaa72f7d854f3d60074d",
+    "phase": "after",
+    "provenance": "iteration2 Chromium local fixtures; see REPORT for final-counter subset"
+  },
+  {
+    "path": "screenshots/after-manual-dark-834.png",
+    "sha256": "f51c33f5e5668683c7e629a5a27883e899bd06c44911191608e1552f38a8e0c7",
+    "phase": "after",
+    "provenance": "iteration2 Chromium local fixtures; see REPORT for final-counter subset"
+  },
+  {
+    "path": "screenshots/after-manual-light-1440.png",
+    "sha256": "052c1e6a1fb672daa49e43745913346c4997d6fa0cb675a8c78cf01cc97f7705",
+    "phase": "after",
+    "provenance": "iteration2 Chromium local fixtures; see REPORT for final-counter subset"
+  },
+  {
+    "path": "screenshots/after-manual-light-320.png",
+    "sha256": "39155b0a314eeda841e2c919e80b812afa38c467e45180255106dfc17888b4a5",
+    "phase": "after",
+    "provenance": "iteration2 Chromium local fixtures; see REPORT for final-counter subset"
+  },
+  {
+    "path": "screenshots/after-manual-light-390.png",
+    "sha256": "78a928b52ec14fc07ac964d0ed0d0f57349536c6d6515418e8034e56f7954540",
+    "phase": "after",
+    "provenance": "iteration2 Chromium local fixtures; see REPORT for final-counter subset"
+  },
+  {
+    "path": "screenshots/after-manual-light-834.png",
+    "sha256": "aaaba52d46b336d3c0715ecd9748b45ee66beb9b97bf19285ef69c784782be71",
+    "phase": "after",
+    "provenance": "iteration2 Chromium local fixtures; see REPORT for final-counter subset"
+  },
+  {
+    "path": "screenshots/after-selection-320.png",
+    "sha256": "9c3ba449f7cc8c47d38161b7a06bb59c3341781139ab640b1f7040473f868902",
+    "phase": "after",
+    "provenance": "iteration2 Chromium local fixtures; see REPORT for final-counter subset"
+  },
+  {
+    "path": "screenshots/after-table-hierarchy.png",
+    "sha256": "ea2d6e202eb47d297fc444d1cedfb19e6e3c0168fe287be668597bb0c78f54da",
+    "phase": "after",
+    "provenance": "iteration2 Chromium local fixtures; see REPORT for final-counter subset"
+  },
+  {
+    "path": "screenshots/before-manual-dark-1440.png",
+    "sha256": "a6af20ee1b65651f594868d4ed03fd2bc6828e7ca0c161a60b07aa00afa1e470",
+    "phase": "before",
+    "provenance": "preserved from audited cb71e09"
+  },
+  {
+    "path": "screenshots/before-manual-dark-320.png",
+    "sha256": "7c0d5813f5dc9580fdcb5acf209c1a784abf82d4e281c1878ccef4be4ce67027",
+    "phase": "before",
+    "provenance": "preserved from audited cb71e09"
+  },
+  {
+    "path": "screenshots/before-manual-dark-390.png",
+    "sha256": "43fd5a55eb6c31c808b179aba0e477c7e723d7b9d682404661c6c81d9e3d9c2c",
+    "phase": "before",
+    "provenance": "preserved from audited cb71e09"
+  },
+  {
+    "path": "screenshots/before-manual-dark-834.png",
+    "sha256": "3a29b3990f23e96765e0618f22cb0f456a7abd49a0696a5b5c5367170888be0a",
+    "phase": "before",
+    "provenance": "preserved from audited cb71e09"
+  },
+  {
+    "path": "screenshots/before-manual-light-1440.png",
+    "sha256": "a3c695de03db0e14bd094eac8a8cff978097f6bfbe9e64835f093c5fde483ae2",
+    "phase": "before",
+    "provenance": "preserved from audited cb71e09"
+  },
+  {
+    "path": "screenshots/before-manual-light-320.png",
+    "sha256": "b3d4bb93440161c8c595b6e74feb5e4aebd2401a7abce8b91be526cd8e3023d0",
+    "phase": "before",
+    "provenance": "preserved from audited cb71e09"
+  },
+  {
+    "path": "screenshots/before-manual-light-390.png",
+    "sha256": "69a27b4349f49fe0f04400eade8861686ebc3d91471eb6794434ad476713092f",
+    "phase": "before",
+    "provenance": "preserved from audited cb71e09"
+  },
+  {
+    "path": "screenshots/before-manual-light-834.png",
+    "sha256": "1024cea68fc407b31b04221b6cc6db89ade54d054ead664bb9733056b2a3bdd5",
+    "phase": "before",
+    "provenance": "preserved from audited cb71e09"
+  }
+]

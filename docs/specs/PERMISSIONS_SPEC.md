@@ -38,7 +38,7 @@ Todos los permisos siguientes requieren perfil activo, salvo acceso público y c
 
 | Operación | superadmin | admin | developer | viewer | Cliente autenticado | Público |
 |---|---|---|---|---|---|---|
-| Leer tablero/Features/solicitudes e historial interno | Sí | Sí | Sí | Sí | No | No |
+| Leer tablero/tickets/solicitudes e historial interno | Sí | Sí | Sí | Sí | No | No |
 | Crear INT nuevo Development | Sí | Sí | Sí | No | No | No |
 | submit_request / submit_classified_request | Sí | Sí | Sí por RPC; sin importador UI | No | No | No |
 | Aprobar, clasificar, rechazar, iniciar revisión | Sí | Sí | No | No | No | No |
@@ -51,13 +51,13 @@ Todos los permisos siguientes requieren perfil activo, salvo acceso público y c
 | Prioridad y bulk prioridad/archivado (1..100) | Sí | Sí | Sí | No | No | No |
 | Archivar / restaurar archived | Sí | Sí | Sí | No | No | No |
 | Restaurar deleted histórico | Sí | Sí | No | No | No | No |
-| Borrar físicamente Feature o auditoría | No | No | No | No | No | No |
+| Borrar físicamente ticket o auditoría | No | No | No | No | No | No |
 | Crear nuevos Administrative/Dual o cambiar tipo existente | No | No | No | No | No | No |
 | Editar catálogos/estudios/áreas/tipos | Sí | No | No | No | No | No |
 | Administrar roles admin/superadmin | Sí | No | No | No | No | No |
 | Crear/invitar/activar developer o viewer | Sí | Sí, objetivo permitido | No | No | No | No |
 | Asociar RUC→estudio | Sí | Sí | No | No | No | No |
-| Métricas de tiempo / exportación de Features visibles | Sí | Sí | Sí | Sí | No | No |
+| Métricas de tiempo / exportación de tickets visibles | Sí | Sí | Sí | Sí | No | No |
 | Urgencias por solicitante/estudio | Sí | Sí | No | No | No | No |
 | Crear solicitud por client_submit_request | Con capacidad cliente propia, no por rol interno | Igual | Igual | Igual | Sí, capacidad M13 | No sin capacidad |
 | Mis tickets/detalle cliente | Solo con su capacidad cliente | Igual | Igual | Igual | Solo identity_id propio | No |

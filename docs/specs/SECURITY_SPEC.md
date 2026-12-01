@@ -36,7 +36,7 @@ credenciales reales, proveedores ni escrituras remotas.
 
 ## Modelo de confianza
 
-El navegador es no confiable. Las claves públicas solo identifican la Feature/gateway y no autorizan por sí solas una operación. Contraseña externa solo pasa a `client-login`; nunca a RPC ni tablas. Tokens/roles de Quipu/QuipuFac no crean perfiles internos. Estudio, identity_id, contexto de entrada y productos los decide servidor. [Permisos por capa](PERMISSIONS_SPEC.md).
+El navegador es no confiable. Las claves públicas solo identifican el proyecto/gateway y no autorizan por sí solas una operación. Contraseña externa solo pasa a `client-login`; nunca a RPC ni tablas. Tokens/roles de Quipu/QuipuFac no crean perfiles internos. Estudio, identity_id, contexto de entrada y productos los decide servidor. [Permisos por capa](PERMISSIONS_SPEC.md).
 
 **Personal:** Supabase Auth → token Auth → `public.users` activo con rol. `auth-controller` centraliza eventos, sincronización y rechaza un Auth válido sin perfil activo. `admin-users` valida `auth.getUser`; no toma actor del body ni user_metadata como rol.
 
@@ -86,7 +86,7 @@ Errores de proveedores: tratar solo reglas verificadas como credenciales incorre
 
 ## Adjuntos y datos privados
 
-Bucket privado; reserva opaca, cuota 4/2500000 bytes, MIME allowlist, expiración y trigger diferido con metadatos reales. Clientes reservan por sesión y propiedad; internos por actor/editor y Feature, incluso bloqueado. Código no ofrece lectura pública de adjuntos a partir del REQ ni un listado de Storage para cliente anónimo. Un enlace firmado interno vence a los 600 segundos.
+Bucket privado; reserva opaca, cuota 4/2500000 bytes, MIME allowlist, expiración y trigger diferido con metadatos reales. Clientes reservan por sesión y propiedad; internos por actor/editor y ticket, incluso bloqueado. Código no ofrece lectura pública de adjuntos a partir del REQ ni un listado de Storage para cliente anónimo. Un enlace firmado interno vence a los 600 segundos.
 
 Auditoría M12 es inmutable frente a roles de aplicación y captura actor/rol al actuar. SQL owner capaz de modificar esquema/triggers queda fuera de esa frontera de seguridad. No prometer retención inalterable frente al administrador del motor.
 

@@ -12,7 +12,7 @@ Requisitos METRIC-001..007 del [maestro](PRODUCT_REQUIREMENTS.md#metric-001). Im
 
 | Campo | Fuente y cálculo |
 |---|---|
-| `first_started_at` | Primer evento `phase_changed` por `id` de la Feature actual cuyo `from=backlog` y `to` es distinto de Backlog. No exige que sea la fase inmediata siguiente. |
+| `first_started_at` | Primer evento `phase_changed` por `id` del ticket actual cuyo `from=backlog` y `to` es distinto de Backlog. No exige que sea la fase inmediata siguiente. |
 | `completed_at` | Último evento `status_changed` a `done`, solo si estado general actual es `done` y causa distinta de `baseline`. |
 | `cycle_time_seconds` | `completed_at - first_started_at` si orden temporal válido, inicio >= creación y cierre >= inicio. |
 | `lead_time_seconds` | `completed_at - requests.created_at` si cierre >= creación, aunque falte inicio; el resumen comparable puede excluirlo. |
@@ -22,7 +22,7 @@ Días = segundos/86400. Calendario corrido, sin descontar noches, fines de seman
 
 ## Cohortes: no intercambiar RPC
 
-- `get_ticket_performance(p_studio_id default null)` devuelve una fila por solicitud, incluyendo solicitudes sin Feature, excluye Features deleted. Unidad segundos. El estudio filtra por UUID canónico.
+- `get_ticket_performance(p_studio_id default null)` devuelve una fila por solicitud, incluyendo solicitudes sin ticket, excluye tickets deleted. Unidad segundos. El estudio filtra por UUID canónico.
 - `get_ticket_performance_summary` informa total, terminados, muestras y promedios independientes de campos no nulos; **no** es la cohorte pareada de los paneles.
 - `metrics_time_averages(p_period_days default null,p_studio_id default null)` usa **los mismos tickets `metric_status=complete`** para ambos promedios: `cohort=paired_complete`, muestras iguales, `excluded_count` e `completed_count`. Filtro de periodo por `completed_at >= current_timestamp - intervalo`, no por fecha de creación. La carga de trabajo pide 90 días; Dashboard usa su periodo elegido. Un cierre histórico sin timestamp no entra a un periodo finito.
 - Mostrar «sin datos suficientes»/«pendiente de integración»/error según el adaptador; no usar esos textos como una medición de cero.
@@ -41,16 +41,16 @@ Código: [ticket-export.ts](../../src/lib/ticket-export.ts), integrado en [Dashb
 2. Encadenar `eq('general_status','done')`, `order('request_id',{ascending:true})`, `range(filasRecibidas,filasRecibidas+999)`. Filtro y orden se aplican en PostgREST **antes** del límite de 1000 filas.
 3. Continuar por el número realmente recibido, incluso si el servidor recorta a menos de lo solicitado, hasta alcanzar el total exacto. Total cero implica mensaje y ninguna descarga.
 4. Detener ante error, falta de array/count, cambio del total, página vacía prematura, duplicado, fila no done o exceso del total. No producir CSV parcial.
-5. Consultar `projects` por UUID únicos en lotes de **100**, con campos descriptivos y `requests(requester_area)`. Un error de lote detiene exportación. Un Feature ausente deja datos descriptivos vacíos; no se inventan.
+5. Consultar `projects` por UUID únicos en lotes de **100**, con campos descriptivos y `requests(requester_area)`. Un error de lote detiene exportación. Un ticket ausente deja datos descriptivos vacíos; no se inventan.
 6. Orden final del archivo: `completed_at` descendente y desempate `request_id`. Fechas visibles en Lima; tiempos en días con un decimal. Null queda vacío y se explica por «Estado de la métrica».
 
-Columnas exactas: Número, Feature, Área, Prioridad, Tipo, Inicio de trabajo, Finalización, Cycle Time (d), Lead Time (d), Estado de la métrica. La exportación de activos conserva una fecha límite ordinaria `due_date`, sin columna SLA oficial.
+Columnas exactas: Número, Ticket, Área, Prioridad, Tipo, Inicio de trabajo, Finalización, Cycle Time (d), Lead Time (d), Estado de la métrica. La exportación de activos conserva una fecha límite ordinaria `due_date`, sin columna SLA oficial.
 
 **Limitación aceptada:** varias consultas no forman una fotografía transaccional única. Se detectan algunas mutaciones por total/duplicados, pero un cambio de pertenencia que conserve el total puede pasar inadvertido. Ejecutar sobre datos estables cuando la integridad del archivo sea crítica; no prometer snapshot ni cambiar SQL para simularlo. Las pruebas de más de 2500 terminados usan HTTP/servicios simulados y no demuestran una exportación alojada bajo concurrencia real.
 
 ## SLA y vencimientos
 
-No existe política SLA oficial. Campos/eventos heredados se preservan como historia. El hook de alertas automáticas `useSlaWarnings` fue retirado; las RPC de creación/aprobación M12 rechazan parámetros SLA no nulos. `due_date` sigue siendo fecha límite ordinaria y puede alimentar vistas de vencimiento. Roadmap usa solo `due_date`; Features con solo SLA histórico quedan en «Sin fecha de vencimiento». La permanencia de columnas históricas no activa reglas SLA nuevas ni autoriza editarlas como política.
+No existe política SLA oficial. Campos/eventos heredados se preservan como historia. El hook de alertas automáticas `useSlaWarnings` fue retirado; las RPC de creación/aprobación M12 rechazan parámetros SLA no nulos. `due_date` sigue siendo fecha límite ordinaria y puede alimentar vistas de vencimiento. Roadmap usa solo `due_date`; tickets con solo SLA histórico quedan en «Sin fecha de vencimiento». La permanencia de columnas históricas no activa reglas SLA nuevas ni autoriza editarlas como política.
 
 ## Evidencia y pendientes
 

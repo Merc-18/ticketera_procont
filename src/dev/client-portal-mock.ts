@@ -16,9 +16,9 @@ const PRODUCTS = [
 export const MOCK_PRODUCTS = PRODUCTS
 /** Exclusivamente fixtures: la UI de producción consulta las opciones autorizadas por RPC. */
 export const MOCK_SUBPROJECTS = [
-  { id: '00000000-0000-4000-8000-000000008001', system_id: PRODUCTS[0].id, name: 'Subproducto ficticio Quipu' },
-  { id: '00000000-0000-4000-8000-000000008002', system_id: PRODUCTS[1].id, name: 'Subproducto ficticio A' },
-  { id: '00000000-0000-4000-8000-000000008003', system_id: PRODUCTS[1].id, name: 'Subproducto ficticio B' },
+  { id: '00000000-0000-4000-8000-000000008001', system_id: PRODUCTS[0].id, name: 'Subproyecto ficticio Quipu' },
+  { id: '00000000-0000-4000-8000-000000008002', system_id: PRODUCTS[1].id, name: 'Subproyecto ficticio A' },
+  { id: '00000000-0000-4000-8000-000000008003', system_id: PRODUCTS[1].id, name: 'Subproyecto ficticio B' },
 ]
 const BINDING = { quipu: PRODUCTS[0].id, quipufac: PRODUCTS[1].id } as const
 

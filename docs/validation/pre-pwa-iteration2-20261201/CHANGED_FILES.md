@@ -1,0 +1,50 @@
+# Archivos de la segunda iteración
+
+Diferencia contra el head auditado `cb71e09`; se añade también el directorio de evidencia de esta iteración. El PR conserva un solo branch y no altera migraciones anteriores.
+
+- `AGENTS.md`
+- `CLAUDE.md`
+- `README.md`
+- `docs/PROJECT_STATUS.md`
+- `docs/specs/API_CONTRACTS.md`
+- `docs/specs/CARD_OPERATIONS_PRE_PWA.md`
+- `docs/specs/DATABASE_SPEC.md`
+- `docs/specs/DECISION_LOG.md`
+- `docs/specs/DEPLOYMENT_SPEC.md`
+- `docs/specs/DOCUMENTATION_VALIDATION.md`
+- `docs/specs/EVIDENCE_20261120.md`
+- `docs/specs/METRICS_SPEC.md`
+- `docs/specs/PERMISSIONS_SPEC.md`
+- `docs/specs/PRODUCT_REQUIREMENTS.md`
+- `docs/specs/README.md`
+- `docs/specs/SECURITY_SPEC.md`
+- `docs/specs/TESTING_SPEC.md`
+- `docs/specs/WORKFLOWS_SPEC.md`
+- `docs/validation/pre-pwa-20261201/REPORT.md`
+- `src/components/admin/ProjectsPanel.tsx`
+- `src/components/admin/UserModal.tsx`
+- `src/components/boards/KanbanBoard.tsx`
+- `src/components/boards/ProjectListView.tsx`
+- `src/components/boards/TableView.tsx`
+- `src/components/client/useSubprojectNames.ts`
+- `src/components/projects/NewProjectModal.tsx`
+- `src/components/projects/ProjectModal.tsx`
+- `src/components/requests/RequestTimeline.tsx`
+- `src/dev/client-portal-mock.ts`
+- `src/hooks/useDashboardData.ts`
+- `src/index.css`
+- `src/lib/portfolio-model.ts`
+- `src/lib/supabase-errors.ts`
+- `src/lib/ticket-export.ts`
+- `src/lib/tickets-by-studio.ts`
+- `src/theme/brand.ts`
+- `supabase/migrations/20261201173018_pre_pwa_card_operations.sql`
+- `supabase/tests/pre_pwa_card_operations_local.py`
+- `tests/card-operations.test.mjs`
+- `tests/ui/compact-ticket-cards.ui.test.mjs`
+- `tests/ui/fixture-server.mjs`
+- `tests/ui/kanban-attachments-fixtures.mjs`
+- `tests/ui/portal-navigation.ui.test.mjs`
+- `tests/ui/portfolio-cards-ticket.ui.test.mjs`
+- `tests/ui/qa-integral.ui.test.mjs`
+- `docs/validation/pre-pwa-iteration2-20261201/` — informe, logs, capturas, hashes y prueba de restauración.

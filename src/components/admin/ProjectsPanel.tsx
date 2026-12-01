@@ -17,7 +17,7 @@ const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLo
 
 /**
  * Equipo › Features (30/11/2026). Administración plana de Features (portfolio_initiatives) sin administración visible
- * de portafolios. Las Features nuevos se crean en el contenedor técnico «Gestión», resuelto del catálogo y nunca
+ * de portafolios. Las Features nuevas se crean en el contenedor técnico «Gestión», resuelto del catálogo y nunca
  * mostrado; editar o activar/desactivar conserva el portfolio_id original. Escritura solo por save_portfolio_initiative
  * (superadmin/admin, validada en el servidor); el resto del personal consulta. Sin borrado.
  */
