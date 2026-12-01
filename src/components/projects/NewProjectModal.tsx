@@ -237,7 +237,7 @@ export default function NewProjectModal({ onClose, onCreated }: Props) {
                   <span>{u.full_name} <small>({u.role})</small></span>
                 </label>)}
               </div>
-              <p id="nt-assignee-count" className="text-sm" role="status">{assignees.length} {assignees.length === 1 ? 'responsable seleccionado' : 'responsables seleccionados'}</p>
+              <p id="nt-assignee-count" className="text-sm">{assignees.length} {assignees.length === 1 ? 'responsable seleccionado' : 'responsables seleccionados'}</p>
             </fieldset>
             <label className="nt-field" htmlFor="nt-phase"><span>Fase inicial</span>
               <select id="nt-phase" className="ui-input" value={f.initial_phase} onChange={e => set({ initial_phase: e.target.value })}>
@@ -266,7 +266,7 @@ export default function NewProjectModal({ onClose, onCreated }: Props) {
         </div>
 
         <div className="flex flex-wrap items-center justify-end gap-3 px-6 py-4 border-t">
-          <p role="status" className="text-sm w-full">{assignees.length === 1 ? 'Se creará' : 'Se crearán'} <strong>{new Set(assignees).size} {assignees.length === 1 ? 'tarjeta' : 'tarjetas'}</strong>, una por responsable, con contenido independiente.</p>
+          <p role="status" aria-live="polite" className="text-sm w-full">{assignees.length === 1 ? 'Se creará' : 'Se crearán'} <strong>{new Set(assignees).size} {assignees.length === 1 ? 'tarjeta' : 'tarjetas'}</strong>, una por responsable, con contenido independiente.</p>
           <button disabled={saving} onClick={() => { void close() }} className="ui-button ui-button-quiet">Cancelar</button>
           <button onClick={() => { void handleSubmit() }} disabled={saving} className="ui-button ui-button-primary">
             {saving ? 'Creando…' : frozen ? 'Reintentar creación' : assignees.length > 1 ? 'Crear tarjetas' : 'Crear ticket'}

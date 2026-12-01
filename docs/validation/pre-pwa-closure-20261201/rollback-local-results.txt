@@ -1,0 +1,12 @@
+PASS La reversión se aplica en una transacción y conserva tickets, solicitudes, copias, historial, objetos y eventos
+PASS Sin RPC, políticas ni triggers nuevos; guardas idénticas a main; copias e historial inertes (sin GRANT)
+PASS Flujo anterior operativo tras la reversión: create_internal_ticket y adjunto real en request-attachments (SHA-256 verificado)
+{
+ "pass": 3,
+ "fail": 0,
+ "checks": [
+  "La reversión se aplica en una transacción y conserva tickets, solicitudes, copias, historial, objetos y eventos",
+  "Sin RPC, políticas ni triggers nuevos; guardas idénticas a main; copias e historial inertes (sin GRANT)",
+  "Flujo anterior operativo tras la reversión: create_internal_ticket y adjunto real en request-attachments (SHA-256 verificado)"
+ ]
+}

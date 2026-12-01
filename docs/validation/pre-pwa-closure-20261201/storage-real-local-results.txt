@@ -1,0 +1,17 @@
+PASS Cinco sesiones reales de GoTrue local con perfiles superadmin/admin/developer/developer/viewer
+PASS Alta con 2 responsables (3 seleccionados, deduplicados): 2 tickets, 2 objetos independientes en Storage, SHA-256 idéntico al descargar
+PASS Duplicado: adjunto de staging y adjunto ordinario copiados como objetos nuevos (SHA-256 idéntico), sin responsables y con el original intacto
+PASS Aislamiento real: staging pendiente legible solo por su autor (developer y viewer reciben denegación); viewer no puede preparar operaciones
+PASS Limpieza real: solo superadmin; cancela la operación expirada, borra su binario por la API de Storage, conserva las copias confirmadas, es idempotente y bloquea la confirmación posterior
+{
+ "pass": 5,
+ "fail": 0,
+ "storage_api": "supabase/storage-api local",
+ "checks": [
+  "Cinco sesiones reales de GoTrue local con perfiles superadmin/admin/developer/developer/viewer",
+  "Alta con 2 responsables (3 seleccionados, deduplicados): 2 tickets, 2 objetos independientes en Storage, SHA-256 idéntico al descargar",
+  "Duplicado: adjunto de staging y adjunto ordinario copiados como objetos nuevos (SHA-256 idéntico), sin responsables y con el original intacto",
+  "Aislamiento real: staging pendiente legible solo por su autor (developer y viewer reciben denegación); viewer no puede preparar operaciones",
+  "Limpieza real: solo superadmin; cancela la operación expirada, borra su binario por la API de Storage, conserva las copias confirmadas, es idempotente y bloquea la confirmación posterior"
+ ]
+}

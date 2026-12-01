@@ -63,10 +63,13 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path='' AS $$
  SELECT app_private.has_role(ARRAY['superadmin','admin','developer','viewer']) AND EXISTS(
  SELECT 1 FROM app_private.card_operation_files f JOIN app_private.card_operations o ON o.id=f.operation_id WHERE f.path=p_path AND
  CASE p_action
- WHEN 'read' THEN ((o.state<>'committed' AND o.actor_id=auth.uid()) OR EXISTS(SELECT 1 FROM public.card_attachment_copies a WHERE a.file_id=f.id AND app_private.can_read_project(a.project_id)))
+ WHEN 'read' THEN ((o.state<>'committed' AND o.actor_id=auth.uid()) OR EXISTS(SELECT 1 FROM public.card_attachment_copies a WHERE a.file_id=f.id AND app_private.can_read_project(a.project_id))
+   -- storage-api solo borra lo que el usuario puede leer: superadmin ve únicamente staging cancelado para limpiarlo.
+   OR (o.state='cancelled' AND app_private.has_role(ARRAY['superadmin'])))
  WHEN 'insert' THEN o.actor_id=auth.uid() AND o.state='pending' AND o.expires_at>clock_timestamp()
    AND app_private.has_role(ARRAY['superadmin','admin','developer'])
- WHEN 'delete' THEN o.actor_id=auth.uid() AND o.state='cancelled'
+ WHEN 'delete' THEN (o.actor_id=auth.uid() OR app_private.has_role(ARRAY['superadmin'])) AND o.state='cancelled'
+   AND NOT EXISTS(SELECT 1 FROM public.card_attachment_copies a WHERE a.file_id=f.id)
    AND app_private.has_role(ARRAY['superadmin','admin','developer'])
  ELSE false END);
 $$;
@@ -78,24 +81,42 @@ CREATE POLICY card_operation_read ON storage.objects FOR SELECT TO authenticated
  USING(bucket_id='card-operation-files' AND public.card_operation_file_allowed(name,'read'));
 CREATE POLICY card_operation_cleanup ON storage.objects FOR DELETE TO authenticated
  USING(bucket_id='card-operation-files' AND public.card_operation_file_allowed(name,'delete'));
--- Serialize Storage inserts against finalize/cancel; immutable after upload (no UPDATE policy).
+-- Storage real (storage-api) inserta la fila y completa metadata después, en la misma transacción. Por eso, igual que
+-- procont_attachment_final_size en request-attachments: (1) BEFORE INSERT/UPDATE autoriza y serializa sin exigir metadata;
+-- (2) una vez el objeto tiene tamaño es inmutable; (3) un trigger de restricción diferido valida tamaño y MIME finales.
 CREATE FUNCTION app_private.guard_card_operation_object() RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
 DECLARE f app_private.card_operation_files; o app_private.card_operations;
 BEGIN
- IF TG_OP='UPDATE' AND OLD.bucket_id='card-operation-files' THEN RAISE EXCEPTION 'Copied evidence is immutable' USING ERRCODE='42501'; END IF;
+ IF TG_OP='UPDATE' AND OLD.bucket_id='card-operation-files' AND (coalesce(OLD.metadata->>'size','')<>''
+    OR ROW(NEW.bucket_id,NEW.name) IS DISTINCT FROM ROW(OLD.bucket_id,OLD.name)) THEN
+   RAISE EXCEPTION 'Copied evidence is immutable' USING ERRCODE='42501'; END IF;
  IF NEW.bucket_id<>'card-operation-files' THEN RETURN NEW; END IF;
  SELECT * INTO f FROM app_private.card_operation_files WHERE path=NEW.name;
  SELECT * INTO o FROM app_private.card_operations WHERE id=f.operation_id FOR UPDATE;
- IF f.id IS NULL OR o.state<>'pending' OR o.actor_id IS DISTINCT FROM auth.uid() OR o.expires_at<=clock_timestamp()
-   OR NOT app_private.has_role(ARRAY['superadmin','admin','developer']) THEN
+ -- storage-api evalúa RLS con un INSERT de prueba que lleva el JWT (storage.can_insert_object) y escribe la fila final sin
+ -- claims: el actor se comprueba con el owner del objeto (o auth.uid() si existe) y su perfil activo, no con la sesión.
+ IF f.id IS NULL OR o.state<>'pending' OR o.expires_at<=clock_timestamp()
+   OR o.actor_id IS DISTINCT FROM coalesce(auth.uid(),NEW.owner)
+   OR NOT EXISTS(SELECT 1 FROM public.users u WHERE u.id=o.actor_id AND u.is_active AND u.role IN('superadmin','admin','developer')) THEN
    RAISE EXCEPTION 'Evidence staging unavailable' USING ERRCODE='42501'; END IF;
- IF coalesce(NEW.metadata->>'size','') !~ '^[0-9]{1,18}$' OR (NEW.metadata->>'size')::bigint<>f.size_bytes
-  OR NEW.metadata->>'mimetype' IS DISTINCT FROM f.mime_type THEN
-  RAISE EXCEPTION 'Evidence metadata mismatch' USING ERRCODE='23514'; END IF;
  RETURN NEW;
 END $$;
 CREATE TRIGGER guard_card_operation_object BEFORE INSERT OR UPDATE ON storage.objects FOR EACH ROW EXECUTE FUNCTION app_private.guard_card_operation_object();
+CREATE FUNCTION app_private.enforce_card_operation_object() RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
+DECLARE obj record; f app_private.card_operation_files;
+BEGIN
+ SELECT * INTO obj FROM storage.objects WHERE id=NEW.id AND bucket_id='card-operation-files';
+ IF NOT FOUND THEN RETURN NULL; END IF;
+ SELECT * INTO f FROM app_private.card_operation_files WHERE path=obj.name;
+ IF f.id IS NULL OR coalesce(obj.metadata->>'size','') !~ '^[0-9]{1,18}$' OR (obj.metadata->>'size')::bigint<>f.size_bytes
+    OR obj.metadata->>'mimetype' IS DISTINCT FROM f.mime_type THEN
+   RAISE EXCEPTION 'Evidence metadata mismatch' USING ERRCODE='23514'; END IF;
+ RETURN NULL;
+END $$;
+CREATE CONSTRAINT TRIGGER card_operation_final_size AFTER INSERT OR UPDATE ON storage.objects DEFERRABLE INITIALLY DEFERRED
+ FOR EACH ROW WHEN (NEW.bucket_id='card-operation-files') EXECUTE FUNCTION app_private.enforce_card_operation_object();
 
 CREATE FUNCTION app_private.card_copy_authorized(p_id uuid) RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path='' AS $$
@@ -381,9 +402,28 @@ BEGIN
  UPDATE app_private.card_operations SET state='cancelled' WHERE id=o.id;
  RETURN jsonb_build_object('state','cancelled','paths',(SELECT coalesce(jsonb_agg(path),'[]') FROM app_private.card_operation_files WHERE operation_id=o.id));
 END $$;
-REVOKE ALL ON FUNCTION app_private.card_copy_authorized(uuid),app_private.guard_card_operation_object(),app_private.validate_card_manual(jsonb,uuid[]) FROM PUBLIC,anon,authenticated,service_role;
+REVOKE ALL ON FUNCTION app_private.card_copy_authorized(uuid),app_private.guard_card_operation_object(),app_private.enforce_card_operation_object(),app_private.validate_card_manual(jsonb,uuid[]) FROM PUBLIC,anon,authenticated,service_role;
 REVOKE ALL ON FUNCTION public.prepare_card_operation(jsonb,uuid),public.commit_card_operation(uuid),public.cancel_card_operation(uuid) FROM PUBLIC,anon,authenticated,service_role;
 GRANT EXECUTE ON FUNCTION public.prepare_card_operation(jsonb,uuid),public.commit_card_operation(uuid),public.cancel_card_operation(uuid) TO authenticated;
+
+-- Limpieza de staging abandonado (01/12/2026). Solo superadmin. Cancela de forma durable las operaciones pendientes
+-- expiradas y devuelve las rutas aún presentes de operaciones canceladas que NO están enlazadas a ninguna copia confirmada.
+-- El borrado físico se hace después con la API de Storage (política card_operation_cleanup), nunca con SQL sobre
+-- storage.objects, para eliminar también el binario. Idempotente: sin rutas pendientes devuelve una lista vacía.
+CREATE FUNCTION public.expire_card_operations() RETURNS jsonb
+LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
+DECLARE expired integer;
+BEGIN
+ PERFORM app_private.require_role(ARRAY['superadmin']);
+ UPDATE app_private.card_operations SET state='cancelled' WHERE state='pending' AND expires_at<=clock_timestamp();
+ GET DIAGNOSTICS expired = ROW_COUNT;
+ RETURN jsonb_build_object('expired',expired,'paths',(SELECT coalesce(jsonb_agg(f.path ORDER BY f.path),'[]')
+   FROM app_private.card_operation_files f JOIN app_private.card_operations o ON o.id=f.operation_id
+   WHERE o.state='cancelled' AND NOT EXISTS(SELECT 1 FROM public.card_attachment_copies a WHERE a.file_id=f.id)
+     AND EXISTS(SELECT 1 FROM storage.objects s WHERE s.bucket_id='card-operation-files' AND s.name=f.path)));
+END $$;
+REVOKE ALL ON FUNCTION public.expire_card_operations() FROM PUBLIC,anon,authenticated,service_role;
+GRANT EXECUTE ON FUNCTION public.expire_card_operations() TO authenticated;
 -- Existing limits must include the new independent file records before accepting an ordinary board upload.
 
 CREATE OR REPLACE FUNCTION public.reserve_board_evidence(p_project_id uuid,p_upload_key uuid,p_file_name text,p_size_bytes bigint,p_mime_type text)

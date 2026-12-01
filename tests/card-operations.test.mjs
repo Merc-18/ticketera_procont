@@ -60,3 +60,21 @@ test('Catalog drift explains the missing classification without exposing unrecog
  }
  assert.doesNotMatch(errorMessage({code:'22023',message:'Copy classification unavailable: private-token-secret'}),/private-token-secret/)
 })
+test('Abandoned staging cleanup: server lists orphan paths, Storage API removes them in batches; repeat is a no-op; partial failure is retryable',async()=>{
+ const stored=new Set(['op-1/a','op-1/b','op-2/c']),removedBatches=[];let failOnce=true
+ const client={rpc:async name=>{assert.equal(name,'expire_card_operations');return {data:{expired:stored.size?1:0,paths:[...stored].sort()}}},
+  storage:{from:bucket=>{assert.equal(bucket,'card-operation-files');return {remove:async paths=>{
+   if(failOnce&&paths.includes('op-2/c')){failOnce=false;return {error:{message:'network'}}}
+   removedBatches.push(paths);for(const p of paths) stored.delete(p);return {data:paths.map(name=>({name}))}}}}}}
+ const api=createCardOperations(client,{getItem:()=>null,setItem(){},removeItem(){}})
+ await assert.rejects(api.cleanupAbandoned(2),/Se eliminaron 2 de 3/)
+ assert.deepEqual(removedBatches,[['op-1/a','op-1/b']])
+ assert.deepEqual(await api.cleanupAbandoned(2),{expired:1,removed:1})
+ assert.deepEqual(await api.cleanupAbandoned(2),{expired:0,removed:0})
+ assert.equal(stored.size,0)
+})
+test('Cleanup never reports success when Storage confirms fewer deletions than requested (RLS-filtered 200 response)',async()=>{
+ const client={rpc:async()=>({data:{expired:1,paths:['op-9/x']}}),storage:{from:()=>({remove:async()=>({data:[]})})}}
+ const api=createCardOperations(client,{getItem:()=>null,setItem(){},removeItem(){}})
+ await assert.rejects(api.cleanupAbandoned(),/Se eliminaron 0 de 1/)
+})

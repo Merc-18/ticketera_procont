@@ -1,0 +1,15 @@
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✔ [auditor light 390] Nuevo ticket con 3 responsables y menú Duplicar (2232.086721ms)
+✔ [auditor light 1440] Nuevo ticket con 3 responsables y menú Duplicar (1410.96564ms)
+✔ [auditor dark 390] Nuevo ticket con 3 responsables y menú Duplicar (1285.33742ms)
+✔ [auditor dark 1440] Nuevo ticket con 3 responsables y menú Duplicar (1393.827241ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6708.403289

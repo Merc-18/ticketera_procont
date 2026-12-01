@@ -46,7 +46,26 @@ export function createCardOperations(client: Pick<SupabaseClient, 'rpc' | 'stora
       return commit(plan.id)
     })
   }
+  /**
+   * Limpieza de staging abandonado (solo superadmin): el servidor cancela las operaciones pendientes expiradas y devuelve
+   * las rutas huérfanas; el borrado se hace por la API de Storage para eliminar también el binario. Idempotente.
+   */
+  async function cleanupAbandoned(batchSize = 100) {
+    const result = await rpc<{ expired: number; paths: string[] }>('expire_card_operations', {})
+    const paths = result.paths ?? []
+    let removed = 0
+    for (let i = 0; i < paths.length; i += batchSize) {
+      const batch = paths.slice(i, i + batchSize)
+      const done = await client.storage.from(BUCKET).remove(batch)
+      // Storage responde 200 aunque RLS no permita borrar nada: se cuenta lo que el servidor confirma como eliminado.
+      removed += done.error ? 0 : (done.data?.length ?? 0)
+      if (done.error || (done.data?.length ?? 0) !== batch.length)
+        throw new Error(`Se eliminaron ${removed} de ${paths.length} archivos temporales. Reintenta la limpieza; es segura de repetir.`)
+    }
+    return { expired: result.expired ?? 0, removed }
+  }
   return {
+    cleanupAbandoned,
     manual: async (data: Record<string, unknown>, assignees: string[], files: File[], attempt: RpcAttempt) => {
       const unique = [...new Set(assignees)].sort()
       if (!unique.length) throw new Error('Selecciona al menos un responsable activo.')
