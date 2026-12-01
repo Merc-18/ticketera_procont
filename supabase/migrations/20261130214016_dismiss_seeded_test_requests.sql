@@ -1,6 +1,6 @@
--- Retiro administrativo acotado de solicitudes de prueba/demostración autorizadas.
--- No borra solicitudes, clasificaciones ni eventos históricos. Solo cambia pending -> rejected
--- para cuatro huellas exactas, con evento de auditoría dedicado.
+-- Texto aplicado en producción el 30/11/2026 (supabase_migrations.schema_migrations, versión 20261130214016).
+-- Sustituye al borrador del PR: difería solo en comentarios y en un mensaje. La excepción de sesión y la RPC
+-- se retiran en 20261201160000_remove_seeded_dismissal_bypass.sql; no editar esta versión ya aplicada.
 BEGIN;
 
 CREATE OR REPLACE FUNCTION app_private.guard_request_classification() RETURNS trigger
@@ -26,7 +26,7 @@ BEGIN
   IF NEW.studio_code_id IS NOT NULL THEN
     SELECT c.code INTO code FROM public.studio_codes c
       WHERE c.id=NEW.studio_code_id AND c.studio_id=NEW.studio_id AND c.is_active;
-    IF NOT FOUND THEN RAISE EXCEPTION 'El código no corresponde al estudio activo' USING ERRCODE='22023'; END IF;
+    IF NOT FOUND THEN RAISE EXCEPTION 'El código no corresponde al estudio de la solicitud' USING ERRCODE='22023'; END IF;
   END IF;
 
   IF code IS DISTINCT FROM 'PROCONT' AND
