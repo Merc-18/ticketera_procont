@@ -196,7 +196,12 @@ test('Actualización con pestaña abierta: avisa, espera a la persona, se bloque
   await page.fill('#staff-modal-email', 'persona@simulado.invalid'); await page.fill('#staff-modal-password', 'clave-incorrecta')
   await page.getByRole('button', { name: 'Ingresar al sistema' }).click()
   await page.getByRole('dialog').getByRole('alert').waitFor(); await page.waitForTimeout(400)
-  await notice.getByRole('button', { name: 'Actualizar' }).click()
+  // Con el diálogo abierto el aviso queda debajo (no se puede pulsar). La lógica de bloqueo se comprueba además con un
+  // clic programático (sin comprobación de visibilidad), por si el formulario editado no estuviera en un diálogo.
+  const updateButton = notice.getByRole('button', { name: 'Actualizar' })
+  const ub = await updateButton.boundingBox()
+  assert.ok(await page.evaluate(([x, y]) => !document.elementFromPoint(x, y)?.closest('.pwa-notices'), [ub.x + ub.width / 2, ub.y + ub.height / 2]), 'el diálogo cubre el aviso')
+  await updateButton.dispatchEvent('click')
   await page.getByText(/Guarda o cierra el formulario con cambios/).waitFor()
   assert.equal(await controllerVersion(page), V1, 'con un formulario editado (aunque el envío fallara) no se activa ni recarga')
   await page.getByRole('button', { name: 'Cerrar acceso del equipo de TI' }).click(); await page.locator('#staff-modal-email').waitFor({ state: 'detached' })
