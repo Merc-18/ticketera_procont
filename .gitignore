@@ -29,3 +29,6 @@ Thumbs.db
 
 # Builds temporales de la prueba PWA
 .pwa-test-dist/
+
+# Vinculación local de Vercel CLI (preview manual de PWA-01)
+.vercel

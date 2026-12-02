@@ -1105,7 +1105,7 @@ html[data-input=keyboard] .is-drop-animating[data-rfd-draggable-id] { transition
 .pwa-notice svg { flex-shrink: 0; }
 .pwa-notice.is-offline { border-color: color-mix(in srgb, var(--warning-ink) 35%, var(--line)); background: var(--warning-bg); color: var(--warning-ink); }
 .pwa-notice.is-online svg { color: var(--success); }
-.pwa-notice.is-update .ui-button { flex-shrink: 0; min-height: 40px; padding: 8px 14px; }
+.pwa-notice.is-update .ui-button { flex-shrink: 0; min-height: 44px; padding: 8px 14px; }
 @keyframes pwa-in { from { opacity: 0; transform: translateY(6px); } }
 body { padding-bottom: var(--pwa-notices-h, 0px); }
 .pwa-install { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 8px; padding: 2px 12px;

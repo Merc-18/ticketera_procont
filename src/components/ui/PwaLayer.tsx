@@ -1,8 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import Icon from './Icon'
-import { applyUpdate, promptInstall, usePwa } from '../../lib/pwa'
+import { applyUpdate, promptInstall, usePwa, type BusyReason } from '../../lib/pwa'
 
 const DISMISS_KEY = 'ticketera-install-dismissed'
+/** Qué impide recargar ahora: se dice exactamente qué terminar antes de volver a intentarlo. */
+const BUSY_TEXT: Record<BusyReason, string> = {
+  operation: 'Termina la operación de tarjetas en curso y vuelve a intentarlo.',
+  saving: 'Espera a que terminen de guardarse los cambios y vuelve a intentarlo.',
+  editing: 'Guarda o cierra el formulario con cambios y vuelve a intentarlo.',
+}
 const dismissed = () => { try { return localStorage.getItem(DISMISS_KEY) === '1' } catch { return false } }
 
 /**
@@ -12,7 +18,7 @@ const dismissed = () => { try { return localStorage.getItem(DISMISS_KEY) === '1'
  */
 export default function PwaLayer() {
   const pwa = usePwa()
-  const [busy, setBusy] = useState(false)
+  const [busy, setBusy] = useState<BusyReason | null>(null)
   const [hidden, setHidden] = useState(dismissed)
   const [iosOpen, setIosOpen] = useState(false)
   const notices = useRef<HTMLDivElement>(null)
@@ -25,7 +31,7 @@ export default function PwaLayer() {
     return () => { observer.disconnect(); root.style.removeProperty('--pwa-notices-h') }
   }, [])
   const showInstall = !pwa.standalone && !hidden && (pwa.canInstall || pwa.iosInstallHint)
-  const update = () => { const r = applyUpdate(); setBusy(r === 'busy') }
+  const update = () => { const r = applyUpdate(); setBusy(r === 'reloading' || r === 'none' ? null : r) }
   const close = () => { setHidden(true); try { localStorage.setItem(DISMISS_KEY, '1') } catch { /* sin almacenamiento */ } }
 
   return (
@@ -38,10 +44,12 @@ export default function PwaLayer() {
         {pwa.online && pwa.reconnected && (
           <p role="status" className="pwa-notice is-online"><Icon name="check" size={16} aria-hidden="true" /><span>Conexión recuperada.</span></p>
         )}
-        {pwa.updateReady && (
+        {(pwa.updateReady || pwa.updatedElsewhere) && (
           <div role="status" className="pwa-notice is-update">
-            <span>{busy ? 'Termina la operación de tarjetas en curso y vuelve a intentarlo.' : 'Hay una nueva versión de Ticketera. Actualiza cuando termines lo que estás haciendo.'}</span>
-            <button type="button" className="ui-button ui-button-primary" onClick={update}>Actualizar</button>
+            <span>{busy ? BUSY_TEXT[busy] : pwa.updateReady
+              ? 'Hay una nueva versión de Ticketera. Actualiza cuando termines lo que estás haciendo.'
+              : 'Ticketera se actualizó en otra pestaña. Recarga esta cuando termines lo que estás haciendo.'}</span>
+            <button type="button" className="ui-button ui-button-primary" onClick={update}>{pwa.updateReady ? 'Actualizar' : 'Recargar'}</button>
           </div>
         )}
       </div>

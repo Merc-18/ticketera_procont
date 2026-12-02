@@ -36,3 +36,11 @@ test('La caché se nombra por versión y el HTML se guarda solo como shell públ
   assert.doesNotMatch(source, /cache\.put\(request[\s\S]{0,40}navigate/)
   assert.doesNotMatch(source, /skipWaiting\(\)[\s\S]{0,30}install/, 'la versión nueva espera a la persona')
 })
+
+test('Precarga del build y SW de retiro', () => {
+  assert.match(source, /const BUILD_ASSETS = \/\*__SW_ASSETS__\*\/\[\]/, 'el build inyecta la lista de /assets')
+  const retire = readFileSync(new URL('../scripts/pwa-rollback/sw.js', import.meta.url), 'utf8')
+  assert.doesNotMatch(retire, /addEventListener\('fetch'/, 'el SW de retiro no sirve nada desde caché')
+  assert.match(retire, /registration\.unregister\(\)/); assert.match(retire, /startsWith\('ticketera-'\)/)
+  assert.doesNotMatch(retire, /location\.reload|navigate\(/, 'no recarga ni navega pestañas')
+})

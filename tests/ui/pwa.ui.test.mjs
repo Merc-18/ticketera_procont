@@ -5,7 +5,7 @@ import test, { before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { fileURLToPath } from 'node:url'
 import { createServer } from 'node:http'
-import { readFile, stat } from 'node:fs/promises'
+import { readFile, readdir, stat } from 'node:fs/promises'
 import { mkdirSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, extname } from 'node:path'
@@ -18,8 +18,8 @@ import { createBoardState, installBoardFixtures } from './boards-dashboard-fixtu
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url))
 const SHOTS = process.env.PWA_SHOTS
-const V1 = '202612011700', V2 = '202612011701'
-const OUT = { [V1]: join(ROOT, '.pwa-test-dist', V1), [V2]: join(ROOT, '.pwa-test-dist', V2) }
+const V1 = '202612011700', V2 = '202612011701', V3 = '202612011702', ROLLBACK = 'rollback'
+const OUT = Object.fromEntries([V1, V2, V3, ROLLBACK].map(v => [v, join(ROOT, '.pwa-test-dist', v)]))
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg',
   '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.txt': 'text/plain' }
 let fixture, server, origin, browser, current = V1
@@ -27,11 +27,12 @@ let fixture, server, origin, browser, current = V1
 before(async () => {
   fixture = await startFixtureServer()
   Object.assign(process.env, { VITE_SUPABASE_URL: fixture.url, VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_simulada_solo_pruebas', VITE_CLIENT_PORTAL_MOCK: '0', VITE_CLIENT_LOGIN_ENABLED: '1' })
-  for (const v of [V1, V2]) {
-    process.env.TICKETERA_BUILD_VERSION = v
+  for (const v of [V1, V2, V3, ROLLBACK]) {
+    process.env.TICKETERA_BUILD_VERSION = v === ROLLBACK ? '202612011703' : v
+    if (v === ROLLBACK) process.env.TICKETERA_PWA_ROLLBACK = '1'
     await build({ root: ROOT, logLevel: 'error', mode: 'production', build: { outDir: OUT[v], emptyOutDir: true } })
   }
-  delete process.env.TICKETERA_BUILD_VERSION
+  delete process.env.TICKETERA_BUILD_VERSION; delete process.env.TICKETERA_PWA_ROLLBACK
   // Servidor estático con la misma política que Vercel: archivo si existe; si no, index.html (SPA).
   server = createServer(async (req, res) => {
     const path = decodeURIComponent(new URL(req.url, 'http://x').pathname)
@@ -84,7 +85,8 @@ test('Instalable: manifest válido, iconos oficiales, Service Worker con control
   for (const icon of manifest.icons) assert.equal((await page.request.get(origin + icon.src)).status(), 200, icon.src)
   assert.ok(manifest.icons.some(i => i.purpose === 'maskable' && i.sizes === '512x512'))
   const incognito = await (await ctx.newCDPSession(page)).send('Page.getInstallabilityErrors')
-  assert.deepEqual(incognito.installabilityErrors.map(e => e.errorId), ['in-incognito'], 'en incógnito solo falta el perfil persistente')
+  // Según la versión de Chromium, en incógnito aparece 'in-incognito' o ninguno; cualquier otro error es un fallo.
+  assert.deepEqual(incognito.installabilityErrors.map(e => e.errorId).filter(id => id !== 'in-incognito'), [], 'en incógnito, como mucho, falta el perfil persistente')
   const profile = mkdtempSync(join(tmpdir(), 'ticketera-pwa-'))
   const persistent = await chromium.launchPersistentContext(profile, { executablePath: process.env.CHROMIUM_EXECUTABLE || undefined, serviceWorkers: 'allow' })
   const ppage = persistent.pages()[0] ?? await persistent.newPage()
@@ -168,10 +170,18 @@ test('Actualización con pestaña abierta: avisa, espera a la persona, se bloque
   await page.getByText(/Termina la operación de tarjetas en curso/).waitFor()
   assert.equal(await controllerVersion(page), V1, 'con una operación pendiente no se activa ni recarga')
   await page.evaluate(() => sessionStorage.removeItem('ticketera_pending_card_operation'))
+  // Formulario con cambios sin guardar (acceso del equipo): tampoco se recarga hasta guardarlo o cerrarlo.
+  await page.getByRole('button', { name: /Acceso del equipo de TI/ }).click()
+  await page.fill('#staff-modal-email', 'persona@simulado.invalid')
+  await notice.getByRole('button', { name: 'Actualizar' }).click()
+  await page.getByText(/Guarda o cierra el formulario con cambios/).waitFor()
+  assert.equal(await controllerVersion(page), V1, 'con un formulario editado no se activa ni recarga')
+  await page.getByRole('button', { name: 'Cerrar acceso del equipo de TI' }).click(); await page.locator('#staff-modal-email').waitFor({ state: 'detached' })
   await notice.getByRole('button', { name: 'Actualizar' }).click()
   await page.getByTestId('build-version').filter({ hasText: V2 }).waitFor({ timeout: 20000 })
   assert.equal(await controllerVersion(page), V2)
-  assert.deepEqual(await page.evaluate(() => caches.keys()), [`ticketera-static-${V2}`], 'la caché anterior se elimina')
+  assert.deepEqual((await page.evaluate(() => caches.keys())).sort(), [`ticketera-static-${V1}`, `ticketera-static-${V2}`],
+    'se conserva solo la caché inmediatamente anterior (para pestañas aún abiertas con ese código)')
   assert.deepEqual(page.errors, []); await ctx.close()
 })
 
@@ -187,8 +197,71 @@ test('Actualización en carga nueva: el código ya es el nuevo, se activa en sil
   for (let i = 0; i < 40 && await controllerVersion(page) !== V2; i++) await page.waitForTimeout(250)
   assert.equal(await controllerVersion(page), V2)
   assert.equal(await page.locator('.pwa-notice.is-update').count(), 0, 'sin aviso innecesario')
-  await page.waitForFunction(async () => (await caches.keys()).join() === 'ticketera-static-202612011701', null, { timeout: 10000 })
+  await page.waitForFunction(async () => (await caches.keys()).sort().join() === 'ticketera-static-202612011700,ticketera-static-202612011701', null, { timeout: 10000 })
   assert.deepEqual(page.errors, []); await ctx.close()
+})
+
+test('Precarga completa: todos los archivos de /assets del build quedan en caché desde la primera instalación', async () => {
+  current = V1
+  const { ctx, page } = await context()
+  await page.goto(origin + '/portal'); await swReady(page)
+  const expected = (await readdir(join(OUT[V1], 'assets'), { recursive: true, withFileTypes: true }))
+    .filter(e => e.isFile() && !e.name.endsWith('.map')).map(e => '/' + join(e.parentPath ?? e.path, e.name).slice(OUT[V1].length + 1).replaceAll('\\', '/')).sort()
+  const cached = (await cacheInventory(page))[`ticketera-static-${V1}`].map(e => new URL(e.url).pathname)
+  for (const path of expected) assert.ok(cached.includes(path), `precargado: ${path}`)
+  assert.ok(expected.length > 5, 'el build tiene fragmentos diferidos')
+  await ctx.close()
+})
+
+test('Tres versiones: solo se conservan la actual y la inmediatamente anterior', async () => {
+  current = V1
+  const { ctx, page } = await context()
+  await page.goto(origin + '/portal'); await swReady(page); await page.reload(); await swReady(page)
+  for (const next of [V2, V3]) {
+    current = next; await page.reload(); await page.getByTestId('build-version').filter({ hasText: next }).waitFor()
+    for (let i = 0; i < 40 && await controllerVersion(page) !== next; i++) await page.waitForTimeout(250)
+    assert.equal(await controllerVersion(page), next)
+  }
+  await page.waitForFunction(async () => (await caches.keys()).sort().join() === 'ticketera-static-202612011701,ticketera-static-202612011702', null, { timeout: 10000 })
+  assert.deepEqual(page.errors, []); await ctx.close()
+})
+
+test('Dos pestañas: la que actualiza recarga; la otra no se recarga, avisa y sigue cargando su código anterior', async () => {
+  current = V1
+  const { ctx, page: a } = await context()
+  await a.goto(origin + '/portal'); await swReady(a); await a.reload(); await swReady(a)
+  const b = await ctx.newPage(); b.errors = []; b.on('pageerror', e => b.errors.push(e.message))
+  await installVisualFixtures(b, fixture.url); await installKanbanFixtures(b, fixture.url); await installBoardFixtures(b, fixture.url, createBoardState())
+  await login(b, 'superadmin@simulado.invalid')
+  current = V2
+  for (const p of [a, b]) await p.evaluate(async () => (await navigator.serviceWorker.getRegistration()).update())
+  await a.getByRole('status').filter({ hasText: /nueva versión/ }).waitFor({ timeout: 20000 })
+  await a.locator('.pwa-notice.is-update').getByRole('button', { name: 'Actualizar' }).click()
+  await a.getByTestId('build-version').filter({ hasText: V2 }).waitFor({ timeout: 20000 })
+  await b.getByRole('status').filter({ hasText: /se actualizó en otra pestaña/ }).waitFor({ timeout: 20000 })
+  assert.match(await b.getByTestId('build-version').innerText(), new RegExp(V1), 'la otra pestaña no se recarga sola')
+  // Fragmento diferido aún no visitado: el servidor ya publica V2, pero la caché anterior conserva el código de V1.
+  await b.getByRole('button', { name: /^Boards/ }).click(); await b.locator('.project-card').first().waitFor()
+  assert.deepEqual(b.errors, [], 'la pestaña con código anterior sigue funcionando')
+  await b.locator('.pwa-notice.is-update').getByRole('button', { name: 'Recargar' }).click()
+  await b.getByTestId('build-version').filter({ hasText: V2 }).waitFor({ timeout: 20000 })
+  assert.deepEqual(a.errors, []); await ctx.close()
+})
+
+test('Rollback de emergencia: el SW de retiro borra las cachés, se da de baja y no recarga la página', async () => {
+  current = V1
+  const { ctx, page } = await context()
+  await page.goto(origin + '/portal'); await swReady(page); await page.reload(); await swReady(page)
+  assert.ok((await page.evaluate(() => caches.keys())).length > 0)
+  current = ROLLBACK
+  await page.evaluate(async () => { try { await (await navigator.serviceWorker.getRegistration()).update() } catch {} })
+  await page.waitForFunction(async () => !(await navigator.serviceWorker.getRegistration()) && (await caches.keys()).length === 0, null, { timeout: 20000 })
+  assert.match(await page.getByTestId('build-version').innerText(), new RegExp(V1), 'no recarga ni navega la pestaña abierta')
+  await page.reload(); await page.getByTestId('build-version').waitFor(); await page.waitForTimeout(800)
+  assert.equal(await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length), 0, 'la build de retiro no registra ningún SW')
+  assert.deepEqual(await page.evaluate(() => caches.keys()), [])
+  assert.deepEqual(page.errors, []); await ctx.close()
+  current = V1
 })
 
 test('Instalación discreta: botón nativo (Windows/Android), instrucciones en iOS y oculto en modo standalone', async () => {

@@ -9,6 +9,8 @@ export type PwaState = {
   /** Hubo una desconexión en esta sesión y se acaba de recuperar (aviso breve). */
   reconnected: boolean
   updateReady: boolean
+  /** Otra pestaña activó una versión nueva: esta sigue con su código y se avisa para recargar cuando convenga. */
+  updatedElsewhere: boolean
   canInstall: boolean
   /** iOS/iPadOS sin evento de instalación: se ofrecen instrucciones de «Añadir a pantalla de inicio». */
   iosInstallHint: boolean
@@ -21,7 +23,7 @@ const isStandalone = () => typeof window !== 'undefined' &&
   (window.matchMedia?.('(display-mode: standalone)').matches || (nav as Navigator & { standalone?: boolean })?.standalone === true)
 const isIOS = () => !!nav && (/iPad|iPhone|iPod/.test(nav.userAgent) || (nav.platform === 'MacIntel' && nav.maxTouchPoints > 1))
 
-let state: PwaState = { online: nav?.onLine ?? true, reconnected: false, updateReady: false, canInstall: false,
+let state: PwaState = { online: nav?.onLine ?? true, reconnected: false, updateReady: false, updatedElsewhere: false, canInstall: false,
   iosInstallHint: false, standalone: false }
 let deferredPrompt: InstallPrompt | null = null
 let registration: ServiceWorkerRegistration | null = null
@@ -31,8 +33,50 @@ const set = (patch: Partial<PwaState>) => { state = { ...state, ...patch }; list
 /** Hay una operación de tarjetas pendiente de confirmar: recargar ahora podría interrumpirla. */
 export const operationInProgress = () => { try { return !!sessionStorage.getItem(PENDING_CARD_OPERATION) } catch { return false } }
 
+// Escrituras en curso (guardados, RPC, subidas de adjuntos a Storage): todas usan fetch con un método distinto de GET.
+let writesInFlight = 0
+function trackWrites() {
+  const original = window.fetch
+  if (typeof original !== 'function') return
+  window.fetch = function (input: RequestInfo | URL, init?: RequestInit) {
+    const method = (init?.method ?? (input instanceof Request ? input.method : 'GET')).toUpperCase()
+    if (method === 'GET' || method === 'HEAD') return original.call(window, input, init)
+    writesInFlight++
+    return original.call(window, input, init).finally(() => { writesInFlight-- })
+  } as typeof window.fetch
+}
+
+// Formularios con cambios sin guardar: campos editados dentro de un formulario o diálogo que siguen en pantalla.
+// Enviar el formulario o cerrarlo (el campo sale del DOM) deja de contar. Búsquedas y filtros no cuentan.
+const edited = new Set<Element>()
+function trackEdits() {
+  const mark = (event: Event) => {
+    const el = event.target
+    if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement)) return
+    if (el instanceof HTMLInputElement && ['search', 'hidden'].includes(el.type)) return
+    if (!el.closest('form, [role="dialog"], dialog') || el.closest('[role="search"]')) return
+    edited.add(el)
+  }
+  document.addEventListener('input', mark, true)
+  document.addEventListener('change', mark, true)
+  document.addEventListener('submit', event => {
+    for (const el of [...edited]) if (event.target instanceof Node && event.target.contains(el)) edited.delete(el)
+  }, true)
+}
+const unsavedEdits = () => { for (const el of [...edited]) if (!el.isConnected) edited.delete(el); return edited.size > 0 }
+
+export type BusyReason = 'operation' | 'saving' | 'editing'
+/** Motivo por el que recargar ahora interrumpiría algo en ESTA pestaña (o null si se puede recargar). */
+export function busyReason(): BusyReason | null {
+  if (operationInProgress()) return 'operation'
+  if (writesInFlight > 0) return 'saving'
+  if (unsavedEdits()) return 'editing'
+  return null
+}
+
 export function initPwa() {
   if (typeof window === 'undefined') return
+  trackWrites(); trackEdits()
   const standalone = isStandalone()
   set({ standalone, iosInstallHint: !standalone && isIOS() })
   window.addEventListener('online', () => {
@@ -44,7 +88,17 @@ export function initPwa() {
   window.addEventListener('beforeinstallprompt', event => { event.preventDefault(); deferredPrompt = event as InstallPrompt; set({ canInstall: !isStandalone() }) })
   window.addEventListener('appinstalled', () => { deferredPrompt = null; set({ canInstall: false, iosInstallHint: false }) })
   window.matchMedia?.('(display-mode: standalone)').addEventListener?.('change', e => set({ standalone: e.matches, canInstall: !e.matches && !!deferredPrompt }))
-  if (import.meta.env.PROD && 'serviceWorker' in navigator) void registerServiceWorker()
+  if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return
+  if (__PWA_ENABLED__) void registerServiceWorker()
+  else void retirePwa()
+}
+
+/** Build de rollback: se da de baja el SW de Ticketera y se borran sus cachés, sin recargar la página. */
+async function retirePwa() {
+  try {
+    for (const reg of await navigator.serviceWorker.getRegistrations()) if (/\/sw\.js$/.test(reg.active?.scriptURL ?? reg.installing?.scriptURL ?? reg.waiting?.scriptURL ?? '')) await reg.unregister()
+    for (const key of await caches.keys()) if (key.startsWith('ticketera-')) await caches.delete(key)
+  } catch { /* sin permisos de almacenamiento: nada que retirar */ }
 }
 
 const workerVersion = (worker: ServiceWorker) => new Promise<string | null>(resolve => {
@@ -58,14 +112,30 @@ const workerVersion = (worker: ServiceWorker) => new Promise<string | null>(reso
  * sigue con código anterior (pestaña abierta durante un despliegue), se avisa y la persona decide cuándo recargar. */
 async function onWaiting(worker: ServiceWorker | null) {
   if (!worker || !navigator.serviceWorker.controller) return
-  if ((await workerVersion(worker)) === __BUILD_VERSION__) { worker.postMessage({ type: 'SKIP_WAITING' }); return }
+  if ((await workerVersion(worker)) === __BUILD_VERSION__) { expected = 'silent'; worker.postMessage({ type: 'SKIP_WAITING' }); return }
   set({ updateReady: true })
+}
+
+// Cambio de controlador: solo recarga la pestaña que pulsó «Actualizar». La activación silenciosa de una carga nueva no
+// recarga nada. Las demás pestañas NO se recargan: conservan formularios, cargas y operaciones en curso, siguen
+// cargando su código desde la caché anterior (que el SW conserva) y muestran un aviso para recargar cuando convenga.
+let expected: 'none' | 'silent' | 'reload' = 'none'
+function watchController() {
+  let controlled = !!navigator.serviceWorker.controller
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    const was = controlled, mode = expected
+    controlled = true; expected = 'none'
+    if (mode === 'reload') { window.location.reload(); return }
+    if (mode === 'silent' || !was) return
+    set({ updatedElsewhere: true, updateReady: false })
+  })
 }
 
 async function registerServiceWorker() {
   try {
     registration = await navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' })
   } catch { return }
+  watchController()
   const watch = (worker: ServiceWorker | null) => worker?.addEventListener('statechange', () => {
     if (worker.state === 'installed') void onWaiting(worker)
   })
@@ -78,14 +148,23 @@ async function registerServiceWorker() {
   window.setInterval(check, 30 * 60 * 1000)
 }
 
-/** Activa la versión en espera y recarga una sola vez, solo por decisión de la persona y sin operaciones pendientes. */
-export function applyUpdate(): 'reloading' | 'busy' | 'none' {
-  if (operationInProgress()) return 'busy'
+/** Activa la versión en espera y recarga una sola vez, solo por decisión de la persona y si nada está en curso aquí.
+ * Las demás pestañas no se recargan (ver watchController). */
+export function applyUpdate(): 'reloading' | 'none' | BusyReason {
+  const busy = busyReason()
+  if (busy) return busy
   const waiting = registration?.waiting
-  if (!waiting) return 'none'
-  let reloaded = false
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!reloaded) { reloaded = true; window.location.reload() } })
+  if (!waiting) return state.updatedElsewhere ? reloadNow() : 'none'
+  expected = 'reload'
   waiting.postMessage({ type: 'SKIP_WAITING' })
+  return 'reloading'
+}
+
+/** Recarga esta pestaña (tras una actualización hecha desde otra) solo si nada está en curso. */
+export function reloadNow(): 'reloading' | BusyReason {
+  const busy = busyReason()
+  if (busy) return busy
+  window.location.reload()
   return 'reloading'
 }
 
