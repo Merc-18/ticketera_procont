@@ -1,0 +1,30 @@
+== ed9beac (original) #1
+ℹ pass 37
+ℹ fail 0
+== 36bd856 (espera de catálogos) #1
+ℹ pass 37
+ℹ fail 0
+== ed9beac (original) #2
+ℹ pass 37
+ℹ fail 0
+== 36bd856 (espera de catálogos) #2
+ℹ pass 37
+ℹ fail 0
+== ed9beac (original) #3
+ℹ pass 37
+ℹ fail 0
+== 36bd856 (espera de catálogos) #3
+ℹ pass 37
+ℹ fail 0
+== ed9beac (original) #4
+ℹ pass 37
+ℹ fail 0
+== 36bd856 (espera de catálogos) #4
+ℹ pass 37
+ℹ fail 0
+== ed9beac (original) #5
+ℹ pass 37
+ℹ fail 0
+== 36bd856 (espera de catálogos) #5
+ℹ pass 37
+ℹ fail 0

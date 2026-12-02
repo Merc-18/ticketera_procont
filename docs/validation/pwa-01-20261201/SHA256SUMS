@@ -1,0 +1,16 @@
+191c4ac8238ed72977f021a45619a0b9efc1bb18923e40ba80ed5133cd331bc9  ./REPORT.md
+8b0a35d07e9bce75ba3ee3a58f8ad16ed7c6b13e545f04075f126bb565bddd29  ./build-results.txt
+d40509da9b1a5f649b964756f83b6f8e94c39f33d66fae4cbaa20dd791f60a06  ./node-results.txt
+770a215780a376abd1ff940cad5e341a85c032b3194c3681489a2bd6c67b66a4  ./pwa-ui-results.txt
+1adc7db7932492f3efedff43083bb3fd79b1f8e96cba488578fff7794b6e5afc  ./screenshots/install-light-1440.png
+85c03fdacccc0241374524152d1b9468e80328eaefdb5c157bdcc6041f43ecfe  ./screenshots/offline-light-1440.png
+4e2bacd5d512ea7145dd700e3162020f063235c4bebd5b1988ab2f469e28f415  ./screenshots/pwa-dark-1440.png
+2b3278481005cc8fb4b047d678ba415ab4842bac812738ffa544a6b7d94a78be  ./screenshots/pwa-dark-320.png
+b6c72a9ece588c1bfd8702913ec21f8931389b8a81f5cf79e35deaa6890ff444  ./screenshots/pwa-dark-390.png
+7bb9cd907434f964f748e6fde9be235c3bbbdace6c616d81d275e408d4b8fb6f  ./screenshots/pwa-dark-834.png
+97a99d2f3c3d7670cf3e50c155398a955d694a0ced746d934d77a232c6ae5e44  ./screenshots/pwa-light-1440.png
+0e0a05827adeda742b6f65cba7c49a8e038d6536d44a98d607bb2c36fc969159  ./screenshots/pwa-light-320.png
+0cddd5414b398a79777bd5c990a727791aab40fc8b60a4a9e07eb05b793be2fe  ./screenshots/pwa-light-390.png
+2432a198940bf2a4b826efd8cacc37a1bc92700902c60601bd18f2a97d1d2b1e  ./screenshots/pwa-light-834.png
+1df95762fc7f6dacb58bd0252baa6ef2aacb5fc666a6faae050a7cf4039c287a  ./screenshots/update-light-1440.png
+436b6fddbb2b2246f07160dc80d08303466aad870d41a9e7fa7f875b16ad4c5a  ./ui-full-results.txt

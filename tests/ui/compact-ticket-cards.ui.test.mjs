@@ -201,8 +201,11 @@ if (STAGE !== 'before') test('Full metadata stays in detail: product, subproduct
     await page.locator('.project-card').first().click()
     const dialog=page.getByRole('dialog'); await dialog.waitFor()
     await dialog.getByText(rows[0].project_number,{exact:true}).waitFor()
+    const expected=[initiative.name,system.name,subsystem.name,rows[0].requests.requester_name,rows[0].requests.requester_area,rows[0].blocked_reason]
+    // Producto/Subproducto llegan con useCatalogs('member') del detalle, después del número: esperar cada valor antes de leer el texto.
+    for(const value of expected) await dialog.getByText(value).first().waitFor()
     const text=await dialog.innerText()
-    for(const value of [initiative.name,system.name,subsystem.name,rows[0].requests.requester_name,rows[0].requests.requester_area,rows[0].blocked_reason]) assert.ok(text.includes(value),value)
+    for(const value of expected) assert.ok(text.includes(value),value)
     assert.equal(await dialog.locator('#project-portfolio').count(),0);assert.ok(!(await dialog.innerText()).includes(portfolio.name))
     assert.equal(await dialog.locator('#project-project').inputValue(),initiative.id)
     await dialog.locator('.ticket-hierarchy').scrollIntoViewIfNeeded()

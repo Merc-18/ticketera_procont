@@ -1093,3 +1093,43 @@ html[data-input=keyboard] .is-drop-animating[data-rfd-draggable-id] { transition
 .assignee-check-option input { flex: 0 0 auto; width: 18px; height: 18px; margin-top: 2px; accent-color: var(--p-action); }
 .assignee-check-option span { min-width: 0; overflow-wrap: anywhere; line-height: 22px; }
 .assignee-check-option:focus-within { outline: 2px solid var(--p-focus); outline-offset: -2px; }
+
+/* ─── PWA-01 (01/12/2026): avisos, instalación discreta y adaptación móvil ─────────────────────────────────── */
+.pwa-notices { position: fixed; z-index: 45; /* bajo los diálogos (50–70): nunca tapa sus botones */ left: 50%; transform: translateX(-50%); display: grid; gap: 8px;
+  bottom: calc(12px + env(safe-area-inset-bottom)); width: min(560px, calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+  pointer-events: none; }
+.pwa-notice { pointer-events: auto; display: flex; align-items: center; gap: 10px; margin: 0; padding: 10px 12px 10px 14px;
+  border: 1px solid var(--line); border-radius: var(--r-md); background: var(--p-elevated); color: var(--p-ink); font-size: 14px; line-height: 1.4;
+  box-shadow: 0 8px 24px rgb(1 37 123 / .14); animation: pwa-in 200ms var(--ease-out); }
+.pwa-notice > span { flex: 1 1 auto; min-width: 0; }
+.pwa-notice svg { flex-shrink: 0; }
+.pwa-notice.is-offline { border-color: color-mix(in srgb, var(--warning-ink) 35%, var(--line)); background: var(--warning-bg); color: var(--warning-ink); }
+.pwa-notice.is-online svg { color: var(--success); }
+.pwa-notice.is-update .ui-button { flex-shrink: 0; min-height: 44px; padding: 8px 14px; }
+@keyframes pwa-in { from { opacity: 0; transform: translateY(6px); } }
+body { padding-bottom: var(--pwa-notices-h, 0px); }
+.pwa-install { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 8px; padding: 2px 12px;
+  background: var(--p-surface); border-top: 1px solid var(--line); font-size: 13px; color: var(--p-muted); }
+.pwa-install-action { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 10px; border-radius: var(--r-sm); color: var(--p-action); font-weight: 500; }
+.pwa-install-action:hover { background: var(--p-tint-weak); }
+.pwa-install-help { flex-basis: 100%; text-align: center; padding-bottom: 8px; }
+.pwa-install-close { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: var(--r-sm); color: var(--p-meta); }
+.pwa-install-close:hover { background: var(--p-alt); }
+:root[data-theme="dark"] .pwa-notice { box-shadow: 0 8px 24px rgb(0 0 0 / .5); }
+@media (prefers-reduced-motion: reduce) { .pwa-notice { animation: none; } }
+
+/* Controles táctiles sin retardo de doble toque; sin resaltado gris de WebKit (el foco visible se conserva). */
+button, a, [role="button"], input, select, textarea, label { touch-action: manipulation; }
+html { -webkit-tap-highlight-color: transparent; }
+/* iOS amplía la página al enfocar campos de menos de 16 px: solo allí se fija 16 px. */
+@supports (-webkit-touch-callout: none) { input, select, textarea { font-size: max(16px, 1em) !important; } }
+
+/* App instalada (standalone): respetar muesca, isla y barra de inicio. En navegador no cambia nada. */
+@media (display-mode: standalone) {
+  body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+  .enterprise-header, .public-nav, .workspace-header { padding-top: env(safe-area-inset-top); }
+  .build-version { padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+  .modal-backdrop { padding-top: calc(24px + env(safe-area-inset-top)); padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+}
+/* Teclado virtual: los diálogos usan la altura dinámica para no quedar ocultos bajo el teclado. */
+@supports (height: 100dvh) { .modal-panel.max-h-\[90vh\] { max-height: 90dvh; } }

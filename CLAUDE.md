@@ -1,5 +1,9 @@
 # CLAUDE.md — Reglas del proyecto
 
+## PWA-01 — 01/12/2026
+
+Rama `feat/pwa-01-20261201` desde `main` `bed1ee6` (PRE-PWA publicada). Manifest, Service Worker sin dependencias (solo estáticos públicos del propio origen; nunca Supabase, tokens, navegaciones ni datos), actualización bajo demanda (bloqueada con operación de tarjetas pendiente), avisos de conexión e instalación discreta. Sin sincronización offline ni push. Detalle y límites: [REPORT](docs/validation/pwa-01-20261201/REPORT.md). La sección PRE-PWA siguiente es histórica en lo relativo a «PWA suspendida».
+
 ## PRE-PWA — instrucción vigente del 01/12/2026
 
 Segunda iteración del PR #16 (01/12/2026): **Feature solo para portfolio_initiatives; Ticket para public.projects; Proyecto para Supabase/repositorio/configuración técnica.** Portal de clientes, mock y pruebas cliente originales quedan íntegros. No añadir edición de observaciones ni RPC para sobrescribirlas. Duplicar conserva toda la clasificación (Estudio, código, Producto/Subproducto solicitado y clasificado, Área/Subárea, Tipo, prioridad solicitada, urgencia y metadata), con validación de catálogos al preparar y confirmar; sin solicitante/email ni enlaces/capacidades del cliente. Selección manual mediante lista de casillas accesibles sin Ctrl, con contadores de responsables y tarjetas. Cierre 01/12/2026 (Claude): pila sobre PR #15, una sola región viva, validación con Storage real en stack local, limpieza de staging por superadmin y reversión probada; publicar según [PUBLICATION.md](docs/validation/pre-pwa-closure-20261201/PUBLICATION.md). [Respuesta a B-1/B-2/M-1/M-2](docs/validation/pre-pwa-iteration2-20261201/REPORT.md).

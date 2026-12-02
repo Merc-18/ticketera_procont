@@ -4,9 +4,13 @@ import App from './App'
 import ErrorBoundary from './components/ErrorBoundary'
 import Toaster from './components/ui/Toaster'
 import BuildVersion from './components/ui/BuildVersion'
+import PwaLayer from './components/ui/PwaLayer'
+import { initPwa } from './lib/pwa'
 import InteractionMode from './components/ui/InteractionMode'
 import './index.css'
 import { configurationError } from './lib/supabase'
+
+initPwa()
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
@@ -22,6 +26,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
       ) : <App />}
       <Toaster />
     </ErrorBoundary>
+    <PwaLayer />
     {/* Versión de la compilación al pie de todas las pantallas (incluida la de error). */}
     <BuildVersion />
   </React.StrictMode>,
