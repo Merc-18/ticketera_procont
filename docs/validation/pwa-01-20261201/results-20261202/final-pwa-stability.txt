@@ -1,0 +1,3 @@
+== ejecución 4: ℹ pass 20 ℹ fail 0 
+== ejecución 5: ℹ pass 20 ℹ fail 0 
+== ejecución 6: ℹ pass 20 ℹ fail 0 

@@ -1,0 +1,310 @@
+
+> ticketera-controlling@1.0.0 test:ui
+> node --test tests/ui/*.ui.test.mjs
+
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✔ [light] Mi color: 10 opciones, asignación actual conservada, ocupados no elegibles; Kanban y Tabla coherentes (5045.19148ms)
+✔ [dark] Mi color: 10 opciones, asignación actual conservada, ocupados no elegibles; Kanban y Tabla coherentes (2374.521151ms)
+✔ Mi color: un color retirado se conserva y se informa; con los 10 ocupados no se repite ninguno (3078.628617ms)
+✔ [light] Barra de Boards: sin Área, filtros vigentes y dos filas compactas (2420.69985ms)
+✔ [dark] Barra de Boards: sin Área, filtros vigentes y dos filas compactas (2068.89535ms)
+✔ Barra de Boards responsive: 1920, 1440, 768, 390, 360 y 320 sin desbordar y con objetivos de 44 px (8248.827624ms)
+✔ [light] Dashboard: «Tickets por estudio» sustituye a Áreas; conteo paginado exacto, periodo y sin estudio (1135.263449ms)
+✔ [dark] Dashboard: «Tickets por estudio» sustituye a Áreas; conteo paginado exacto, periodo y sin estudio (974.01785ms)
+✔ [light] Checklist: tarjeta existente en Analysis sin tareas → sugerencias y alta explícita sin tocar lo completado (1512.641562ms)
+✔ [dark] Checklist: tarjeta existente en Analysis sin tareas → sugerencias y alta explícita sin tocar lo completado (1489.822878ms)
+✔ Checklist: edición manual, eliminación y alta conservan el resto de tareas (1628.804569ms)
+✔ Checklist: cambiar de fase NO materializa tareas; cada fase vacía sugiere 3 y se agregan solo con la acción explícita (2134.574517ms)
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✔ after refined cards light 320px: active, completed, archived (6000.851077ms)
+✔ after refined cards light 390px: active, completed, archived (2698.384971ms)
+✔ after refined cards light 834px: active, completed, archived (2513.134448ms)
+✔ after refined cards light 1440px: active, completed, archived (2210.634719ms)
+✔ after refined cards dark 320px: active, completed, archived (2058.499631ms)
+✔ after refined cards dark 390px: active, completed, archived (2132.019679ms)
+✔ after refined cards dark 834px: active, completed, archived (1746.247345ms)
+✔ after refined cards dark 1440px: active, completed, archived (1766.112881ms)
+✔ Full metadata stays in detail: product, subproduct, project, INT/REQ, requester and area without portfolio (1306.440184ms)
+✔ Assignment is available only inside ticket detail and preserves the existing RPC/flow (1250.15173ms)
+✔ Selection mode: mouse, Enter/Space, Escape, Cancel and normal keyboard drag/open (no-preference) (1956.033973ms)
+✔ Selection mode: mouse, Enter/Space, Escape, Cancel and normal keyboard drag/open (reduce) (1744.12472ms)
+✔ Existing bulk RPC: exact selected IDs, priority and archive, for superadmin/admin/developer (14516.34395ms)
+✔ Bulk failure keeps selection; busy guard, filter reset, view change and mobile action bar (2469.113523ms)
+✔ Viewer: no selection/bulk actions, normal keyboard access to ticket remains (681.814058ms)
+✔ Dependent subproduct and independent project combine with all filters, search and clear (light) (1353.36264ms)
+✔ Dependent subproduct and independent project combine with all filters, search and clear (dark) (1326.280607ms)
+✔ Obsolete portfolio preference is removed while valid project, classification and owner preferences survive (1180.712823ms)
+✔ Detail, Table, Gantt, Roadmap and CSV restore Subproducto but cards and all ticket surfaces omit Portafolio (1338.128453ms)
+✔ Internal creation enforces dependent Subproducto and sends Feature to the atomic card operation (1111.67587ms)
+✔ Project association edits derive the correct parent, allow explicit removal and preserve historical parent-only records (1958.284479ms)
+✔ Reopen, archive and server history retain their existing actions and independent audit keys (1344.026864ms)
+✔ PRE-PWA manual batch light: count, independent assignees, checklist/notes and safe upload retry (1418.845839ms)
+✔ PRE-PWA manual batch dark: count, independent assignees, checklist/notes and safe upload retry (1422.222521ms)
+✔ PRE-PWA duplicate: contextual mouse/keyboard menu and detail action create internal copy; historical author remains explicit (1633.691083ms)
+✔ PRE-PWA interrupted creation blocks a second intent and recovers the durable receipt (918.475678ms)
+✔ PRE-PWA creation/copy controls respect developer@simulado.invalid (859.811964ms)
+✔ PRE-PWA creation/copy controls respect viewer@simulado.invalid (847.904922ms)
+✔ PRE-PWA form geometry light 320px: multi-selection and duplicate dialog (1434.863827ms)
+✔ PRE-PWA form geometry light 390px: multi-selection and duplicate dialog (1448.374441ms)
+✔ PRE-PWA form geometry light 834px: multi-selection and duplicate dialog (1454.200329ms)
+✔ PRE-PWA form geometry light 1440px: multi-selection and duplicate dialog (1464.735669ms)
+✔ PRE-PWA form geometry dark 320px: multi-selection and duplicate dialog (1467.678488ms)
+✔ PRE-PWA form geometry dark 390px: multi-selection and duplicate dialog (1434.370328ms)
+✔ PRE-PWA form geometry dark 834px: multi-selection and duplicate dialog (1444.314938ms)
+✔ PRE-PWA form geometry dark 1440px: multi-selection and duplicate dialog (1436.038393ms)
+✔ Iteration2 checkbox selection is additive by tap and keyboard, with independent counters and read-only observations (1168.584374ms)
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✔ Identidad TI: «Acceso del equipo de TI» en el portal, el modal y /login; la autenticación no cambia (4390.340908ms)
+✔ Área solo PROCONT: el modal de validación muestra áreas para PROCONT y no para otro estudio (2258.196782ms)
+✔ [light] Boards: prioridades con relleno y acento propios; Bajo en contorno; el filtro marca su color (2433.841665ms)
+✔ [light] Color personal: el responsable elige su color, persiste, aplica a Kanban y Tabla y no tapa prioridad (5380.703622ms)
+✔ [dark] Boards: prioridades con relleno y acento propios; Bajo en contorno; el filtro marca su color (1737.189196ms)
+✔ [dark] Color personal: el responsable elige su color, persiste, aplica a Kanban y Tabla y no tapa prioridad (4061.863342ms)
+✔ Color personal: el espacio del cliente no ofrece el selector (636.509676ms)
+✔ Boards: sin filtro de área (24/11/2026); un filtro de área guardado ya no oculta tarjetas (1339.474853ms)
+✔ Dashboard: sin «Por Tipo»; secciones con datos reales; áreas solo PROCONT; urgencias compactas por prioridad solicitada (1231.239049ms)
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✔ [light] Kanban: cada columna real tiene identidad de etapa propia y legible (5238.542426ms)
+✔ [light] Kanban: sin barra azul universal; prioridad en insignia, responsable en franja y anillo, bloqueo aparte (1988.996945ms)
+✔ [light] Tabla: misma prioridad, responsable, etapa y bloqueo que el Kanban (1921.867647ms)
+✔ [dark] Kanban: cada columna real tiene identidad de etapa propia y legible (2406.530332ms)
+✔ [dark] Kanban: sin barra azul universal; prioridad en insignia, responsable en franja y anillo, bloqueo aparte (1612.086665ms)
+✔ [dark] Tabla: misma prioridad, responsable, etapa y bloqueo que el Kanban (1549.564189ms)
+✔ Kanban responsive: 1920, 1440, 768, 390, 360 y 320 sin desbordar la página; columnas con su desplazamiento (7340.133697ms)
+✔ Adjuntos: instrucción visible, «Seleccionar archivos» y selección por explorador con el filtro común (855.73963ms)
+✔ Adjuntos: arrastrar uno y varios, estado activo, duplicado, formato, tamaño, límite y eliminar (1000.732072ms)
+✔ Adjuntos: soltar fuera de la zona no abre el archivo ni altera el formulario (775.21876ms)
+✔ Adjuntos: pegar con Ctrl/Cmd + V — imagen y varios archivos; el texto no se toma como documento (773.848827ms)
+✔ Adjuntos: teclado — Tab llega a la zona, Enter abre el explorador y la zona tiene nombre y ayuda (729.270219ms)
+✔ Adjuntos: envío con el flujo existente — una reserva, una subida por archivo, sin duplicados; éxito visible (840.914079ms)
+✔ [light] Adjuntos: contraste de instrucción, ayuda, botón, mensajes y estado de arrastre (979.353646ms)
+✔ [dark] Adjuntos: contraste de instrucción, ayuda, botón, mensajes y estado de arrastre (916.674304ms)
+✔ Adjuntos responsive: 1440, 768, 390, 360 y 320 — sin desbordes, botón táctil de 44 px y zona usable (2569.979888ms)
+✔ Movimiento reducido: la tarjeta no se desplaza al pasar el puntero (869.185697ms)
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✔ [after light] Kanban a 320/390/834/1440 px y vista completa de las ocho fases (11094.787004ms)
+✔ [after dark] Kanban a 320/390/834/1440 px y vista completa de las ocho fases (6917.45589ms)
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✔ [after light] Selector, Kanban real y banco de diez tarjetas (5256.424579ms)
+✔ [after dark] Selector, Kanban real y banco de diez tarjetas (2516.378029ms)
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✔ [escritorio] 1. /portal muestra dos accesos públicos e ingreso del personal (3393.398863ms)
+✔ [escritorio] 2. Nueva Solicitud navega a /cliente (selección Quipu/QuipuFac) (772.114189ms)
+✔ [escritorio] 3. /request no abre el formulario público y redirige al ingreso (334.089943ms)
+✔ [escritorio] 4-5. Quipu pide RUC, usuario y contraseña; QuipuFac solo RUC y contraseña (703.27411ms)
+✔ [escritorio] 6. Login desactivado: estado inequívocamente no operativo (1042.45483ms)
+✔ [escritorio] 7. Login válido conduce a /cliente/nuevo con productos de la sesión; Salir cierra (1316.689113ms)
+✔ [escritorio] 8-9. Sin sesión no se entra a /cliente/nuevo ni a /cliente/tickets; tras ingresar vuelve al destino (1226.583601ms)
+✔ [escritorio] 10. Mis tickets y detalle: solo la identidad autenticada; ajeno no visible (860.839273ms)
+✔ [escritorio] 11. Rastrear Solicitud es público, ocurre en el portal y muestra solo número y estado (569.668557ms)
+✔ [movil] 1. /portal muestra dos accesos públicos e ingreso del personal (360.016641ms)
+✔ [movil] 2. Nueva Solicitud navega a /cliente (selección Quipu/QuipuFac) (501.20288ms)
+✔ [movil] 3. /request no abre el formulario público y redirige al ingreso (330.250538ms)
+✔ [movil] 4-5. Quipu pide RUC, usuario y contraseña; QuipuFac solo RUC y contraseña (676.093755ms)
+✔ [movil] 6. Login desactivado: estado inequívocamente no operativo (456.209793ms)
+✔ [movil] 7. Login válido conduce a /cliente/nuevo con productos de la sesión; Salir cierra (964.758531ms)
+✔ [movil] 8-9. Sin sesión no se entra a /cliente/nuevo ni a /cliente/tickets; tras ingresar vuelve al destino (962.026275ms)
+✔ [movil] 10. Mis tickets y detalle: solo la identidad autenticada; ajeno no visible (758.614764ms)
+✔ [movil] 11. Rastrear Solicitud es público, ocurre en el portal y muestra solo número y estado (530.621758ms)
+✔ [escritorio] 12. Acceso interno independiente: cuatro roles con sus pestañas aprobadas (3988.541549ms)
+✔ [movil] 12. Acceso interno independiente: cuatro roles con sus pestañas aprobadas (3665.152876ms)
+✔ 13. Exportaciones sin métricas SLA ficticias; datos por ticket del servidor y ausencias explícitas (1549.938513ms)
+✔ 14. No se disparan alertas SLA heredadas (sin inserciones de notificaciones al cargar el tablero) (2130.703898ms)
+✔ 13A. Cero terminados (1.500 registros sin terminar): mensaje correcto y sin descarga (1836.283562ms)
+✔ 13C/D. Más de 1.000 registros con terminados fuera de la primera página: no se omiten (1804.925494ms)
+✔ 13E/G/H. 1.200 sin terminar + 2.500 terminados: tres páginas ordenadas, sin duplicados ni pérdidas; null intactos (2188.099773ms)
+✔ 13F. Error en la segunda página: no se descarga un CSV parcial y se informa el error (1690.101747ms)
+✔ [escritorio] integración: formulario crea Quipu y QuipuFac con adjunto simulado y separa Mis tickets (930.616912ms)
+✔ [movil] integración: formulario crea Quipu y QuipuFac con adjunto simulado y separa Mis tickets (934.698664ms)
+✔ integración: Planner procesa Excel real y conserva payload/acuse de la RPC interna (1086.854138ms)
+✔ [escritorio] Versión de la compilación visible y estable en todas las pantallas (1483.344237ms)
+✔ [movil] Versión de la compilación visible y estable en todas las pantallas (1419.417187ms)
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✔ [light] portal: dos tarjetas; «Rastrear Solicitud» contiene icono, título, texto, campo y Buscar (2826.132522ms)
+✔ [light] vacío y formato inválido: error bajo el campo, foco y ninguna consulta (1163.148539ms)
+✔ [light] encontrado (botón) y sucesiva (Enter): solo número y estado; sin navegar (914.493765ms)
+✔ [light] cargando, error de servicio y reintento (878.465033ms)
+✔ [light] enlace antiguo /tracking → /portal#seguimiento con el foco en el campo (563.530036ms)
+✔ [dark] portal: dos tarjetas; «Rastrear Solicitud» contiene icono, título, texto, campo y Buscar (634.201881ms)
+✔ [dark] vacío y formato inválido: error bajo el campo, foco y ninguna consulta (1001.586012ms)
+✔ [dark] encontrado (botón) y sucesiva (Enter): solo número y estado; sin navegar (988.626054ms)
+✔ [dark] cargando, error de servicio y reintento (839.753059ms)
+✔ [dark] enlace antiguo /tracking → /portal#seguimiento con el foco en el campo (413.018661ms)
+✔ /cliente: ya no repite el formulario; enlaza al seguimiento del portal (635.819321ms)
+✔ Mis tickets autenticado (fixtures) conserva el detalle completo; el seguimiento público no lo sustituye (1262.534386ms)
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✔ [light] Tarjeta: fondo con tinte sutil del color personal, avatar con ese color y semáforo de prioridad legible (5368.426131ms)
+✔ [dark] Tarjeta: fondo con tinte sutil del color personal, avatar con ese color y semáforo de prioridad legible (2435.024835ms)
+✔ Feature: filtro independiente, sin Portafolio en tarjeta, Tabla ni búsqueda (2265.6438ms)
+✔ Feature: el detalle deriva su padre con la RPC auditada; administración de catálogos conservada (2839.991349ms)
+✔ Feature: un developer filtra Features sin Portafolio ni gestión de catálogos (1381.344484ms)
+✔ [light] Nuevo ticket (originado por cliente): campos obligatorios, área solo con código exacto PROCONT, adjunto y payload completo (3075.745387ms)
+✔ [dark] Nuevo ticket (originado por cliente): campos obligatorios, área solo con código exacto PROCONT, adjunto y payload completo (2768.838941ms)
+✔ Nuevo ticket (interno u operativo): sin datos de cliente; solicitante opcional; payload mínimo correcto (1841.584749ms)
+✔ Responsive: barra sin Portafolio y formulario «Nuevo ticket» sin desbordes a 1440, 768, 390 y 320 (6186.680595ms)
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✔ shared portfolio catalog refreshes, recovers, preserves filters and cleans up across logout/login (6141.49076ms)
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✔ [after light 320px] Equipo › Features: captura y geometría (4465.785654ms)
+✔ [after light 390px] Equipo › Features: captura y geometría (1676.791487ms)
+✔ [after light 834px] Equipo › Features: captura y geometría (1752.983274ms)
+✔ [after light 1440px] Equipo › Features: captura y geometría (1703.089827ms)
+✔ [after dark 320px] Equipo › Features: captura y geometría (1627.346446ms)
+✔ [after dark 390px] Equipo › Features: captura y geometría (1469.356374ms)
+✔ [after dark 834px] Equipo › Features: captura y geometría (1347.346195ms)
+✔ [after dark 1440px] Equipo › Features: captura y geometría (1453.361293ms)
+✔ La pestaña Features no presenta ninguna administración ni nombre de portafolio (1127.154511ms)
+✔ Tickets asociados y «Tickets sin Feature» (con y sin portafolio histórico) consultables (1299.917044ms)
+✔ Búsqueda de Features por nombre y descripción, sin resultados y restablecer (1114.835228ms)
+✔ superadmin: crea una Feature bajo Gestión sin mostrar ni pedir el contenedor (1274.352241ms)
+✔ admin: crea una Feature bajo Gestión sin mostrar ni pedir el contenedor (1237.059019ms)
+✔ Editar una Feature de Gestión y uno histórico conserva su portfolio_id original (2028.771102ms)
+✔ Activar y desactivar Features de distintos portafolios conservando su padre (1100.066887ms)
+✔ Nombre duplicado: se bloquea en cliente aunque exista en otro portafolio y el error del servidor no menciona portafolios (995.95172ms)
+✔ Gestión ausente: bloquea la creación con un error claro y no crea portafolios (949.555865ms)
+✔ Gestión inactivo: bloquea la creación con un error claro y no crea portafolios (907.995488ms)
+✔ Gestión duplicado: bloquea la creación con un error claro y no crea portafolios (925.504189ms)
+✔ Error de catálogo: muestra el error y no permite crear (731.022818ms)
+✔ developer: consulta Features y tickets en solo lectura (813.002634ms)
+✔ viewer: consulta Features y tickets en solo lectura (777.110767ms)
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✔ Instalable: manifest válido, iconos oficiales, Service Worker con control y sin errores de instalabilidad (Chromium) (22828.077472ms)
+✔ Cache Storage: solo estáticos públicos y ningún dato; aislamiento entre dos usuarios en el mismo dispositivo (2363.693282ms)
+✔ Desconexión: aviso visible, recarga sin red con el shell en caché y aviso de conexión recuperada (4769.683119ms)
+✔ Actualización con pestaña abierta: avisa, espera a la persona, se bloquea con una operación pendiente y limpia la caché anterior (4687.412971ms)
+✔ Actualización en carga nueva: el código ya es el nuevo, se activa en silencio y sin aviso (2032.015116ms)
+✔ Precarga completa: todos los archivos de /assets del build quedan en caché desde la primera instalación (306.951713ms)
+✔ Tres versiones seguidas con una sola pestaña: solo queda la caché actual (4776.999488ms)
+✔ Pestaña antigua abierta durante dos actualizaciones: su caché se conserva y sigue cargando vistas nuevas (5455.028991ms)
+✔ Pestaña que no responde (congelada) durante dos actualizaciones: no se borra ninguna caché anterior (7661.334993ms)
+✔ Dos builds del mismo minuto con contenido distinto: identidad y caché propias, con aviso (no activación silenciosa) (1672.645461ms)
+✔ Dos pestañas: la que actualiza recarga; la otra no se recarga, avisa y sigue cargando su código anterior (3684.023702ms)
+✔ Rollback de emergencia: el SW de retiro borra las cachés, se da de baja y no recarga la página (11353.320724ms)
+✔ Rollback sin poder descargar /sw.js: no se da de baja con el SW anterior al mando y reintenta al recuperar la red (5242.710524ms)
+✔ Rollback con /sw.js aún sin cambiar (update() resuelve sin el SW de retiro): no se da de baja y reintenta (12240.350317ms)
+✔ Avisos PWA bajo los diálogos: un diálogo abierto en móvil nunca queda tapado por el aviso (208.787993ms)
+✔ Instalación discreta: botón nativo (Windows/Android), instrucciones en iOS y oculto en modo standalone (718.495382ms)
+✔ [light 320px] Avisos PWA e instalación sin desbordes ni solapes con controles (137.363631ms)
+✔ [light 390px] Avisos PWA e instalación sin desbordes ni solapes con controles (131.796349ms)
+✔ [light 834px] Avisos PWA e instalación sin desbordes ni solapes con controles (133.604905ms)
+✔ [light 1440px] Avisos PWA e instalación sin desbordes ni solapes con controles (132.656545ms)
+✔ [dark 320px] Avisos PWA e instalación sin desbordes ni solapes con controles (133.726881ms)
+✔ [dark 390px] Avisos PWA e instalación sin desbordes ni solapes con controles (133.378584ms)
+✔ [dark 834px] Avisos PWA e instalación sin desbordes ni solapes con controles (133.028952ms)
+✔ [dark 1440px] Avisos PWA e instalación sin desbordes ni solapes con controles (133.351747ms)
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✔ Dashboard: sin filtros de Estudio/Área, Tickets por estudio global, Equipo y Exportar secundario (4583.804966ms)
+✔ Equipo: carga por responsable con los 5 responsables del contrato y conteos reales (1428.172502ms)
+✔ Catálogo QA de subproyectos conserva IDs y relación con cada producto (1316.345836ms)
+✔ Equipo › Features: lista plana sin portafolios, tickets asociados y «Tickets sin Feature» consultables (1427.034081ms)
+✔ Permisos: developer y viewer consultan Equipo; viewer no ve pestañas ni acciones de escritura (2621.815136ms)
+✔ Tarjetas compactas: Feature y responsables; metadatos completos conservados en Tabla (1916.325291ms)
+✔ Progreso: casos de checklist del contrato; sugerencias no cuentan y la fase es posición (2493.009114ms)
+✔ Confirmación: Feature directo y clasificación válida, validación y RPC atómica; también ticket independiente (2801.630404ms)
+✔ Nuevo ticket interno: campos agrupados y Feature directo y payload con IDs del contrato (2435.560138ms)
+✔ [light] Responsive 1920/1440/768/390/360/320: Dashboard, Equipo, Boards, Tabla y Requests sin desborde (14103.449858ms)
+✔ [dark] Responsive 1920/1440/768/390/360/320: Dashboard, Equipo, Boards, Tabla y Requests sin desborde (12569.087741ms)
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✔ [QA 320px light] Dashboard, Boards, bandeja y Features sin encajonar texto (6339.09534ms)
+✔ [QA 390px dark] Dashboard, Boards, bandeja y Features sin encajonar texto (3475.380339ms)
+✔ [QA 1440px] Dashboard: «Actualizar» queda en la misma fila que Equipo y Exportar (1804.249929ms)
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✔ claro por defecto: sin preferencia guardada no se cambia el tema (3179.611889ms)
+✔ selector accesible: grupo con nombre, Lucide Sun/Moon, tooltip, 44 px y foco visible (766.93655ms)
+✔ puntero: un único fundido de página (View Transition); se guarda solo la palabra del tema (932.513625ms)
+✔ teclado: el cambio no se anima (Emil) y es inmediato (544.613049ms)
+✔ movimiento reducido: el fundido se conserva solo como opacidad breve (120 ms) (592.254716ms)
+✔ persistencia sin destello: navegar, recargar y las rutas públicas abren ya en oscuro (2418.693553ms)
+✔ sesión del cliente (fixtures): el tema se mantiene al entrar, navegar y salir (1566.170778ms)
+✔ panel interno (fixtures): selector en la banda, se mantiene al entrar y al cerrar sesión (2456.678929ms)
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✔ after light desktop: hierarchy, checklist, ownership and neutral age (4393.811181ms)
+✔ after light tablet: hierarchy, checklist, ownership and neutral age (1885.793342ms)
+✔ after light mobile: hierarchy, checklist, ownership and neutral age (1885.881233ms)
+✔ after dark desktop: hierarchy, checklist, ownership and neutral age (1690.272259ms)
+✔ after dark tablet: hierarchy, checklist, ownership and neutral age (1660.057283ms)
+✔ after dark mobile: hierarchy, checklist, ownership and neutral age (1586.657859ms)
+✔ Cross-view hierarchy, real creation age and deadline-free export/form (3454.881079ms)
+✔ Completed and archived cards preserve full hierarchy, owner and own checklist (1395.786373ms)
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✔ Equipo: carga completa por responsable incluye vencidos y archivados, sin tratar fallos como ceros (6681.616898ms)
+✔ Equipo: si falla la consulta de flujos, oculta métricas y ofrece reintento (1833.071534ms)
+﹣ [UX desktop] carga de ambos ingresos sin cambiar su comportamiento (0.677317ms) # SKIP
+✔ [UX desktop] portal, proveedores y accesibilidad de ingreso (2210.535818ms)
+✔ [UX desktop] nuevo ticket, adjuntos, lista privada, detalle y seguimiento (2361.516215ms)
+✔ [UX desktop] panel Enterprise, bandeja, ocho fases y las cuatro vistas (4066.341594ms)
+﹣ [UX laptop] carga de ambos ingresos sin cambiar su comportamiento (0.41896ms) # SKIP
+✔ [UX laptop] portal, proveedores y accesibilidad de ingreso (1865.08587ms)
+✔ [UX laptop] nuevo ticket, adjuntos, lista privada, detalle y seguimiento (1917.551629ms)
+✔ [UX laptop] panel Enterprise, bandeja, ocho fases y las cuatro vistas (3568.323608ms)
+﹣ [UX tablet] carga de ambos ingresos sin cambiar su comportamiento (0.338872ms) # SKIP
+✔ [UX tablet] portal, proveedores y accesibilidad de ingreso (1576.47755ms)
+✔ [UX tablet] nuevo ticket, adjuntos, lista privada, detalle y seguimiento (1705.41713ms)
+✔ [UX tablet] panel Enterprise, bandeja, ocho fases y las cuatro vistas (2795.549126ms)
+﹣ [UX movil] carga de ambos ingresos sin cambiar su comportamiento (0.185827ms) # SKIP
+✔ [UX movil] portal, proveedores y accesibilidad de ingreso (1346.547825ms)
+✔ [UX movil] nuevo ticket, adjuntos, lista privada, detalle y seguimiento (1282.79461ms)
+✔ [UX movil] panel Enterprise, bandeja, ocho fases y las cuatro vistas (2373.846151ms)
+✔ UX motion: hover, pulsación, teclado y reduced-motion no alteran el contenido (516.866677ms)
+✔ UX Kanban: arrastre real y cancelación no envían una operación de negocio (1463.763314ms)
+✔ UX métricas: ausencia de registros, contrato no disponible y error son estados distintos (1143.842734ms)
+✔ UX seguimiento: cada respuesta pública muestra exclusivamente su número y estado actual (1371.466974ms)
+﹣ [UX desktop] presupuesto real y carga diferida de vistas internas y Planner (0.181038ms) # SKIP
+﹣ [UX movil] presupuesto real y carga diferida de vistas internas y Planner (0.040828ms) # SKIP
+✔ [UX desktop] M17: áreas solo para el código exacto PROCONT y no para ARAPA del mismo estudio (1209.205365ms)
+✔ [M16 desktop] identidad, urgencia independiente, prioridad, subproyecto y detalle (1999.78938ms)
+✔ [M16 desktop] bandeja y modal distinguen prioridad solicitada y definitiva (1813.693408ms)
+✔ [M16 laptop] identidad, urgencia independiente, prioridad, subproyecto y detalle (1973.600881ms)
+✔ [M16 laptop] bandeja y modal distinguen prioridad solicitada y definitiva (1754.85042ms)
+✔ [M16 tablet] identidad, urgencia independiente, prioridad, subproyecto y detalle (1942.123556ms)
+✔ [M16 tablet] bandeja y modal distinguen prioridad solicitada y definitiva (1727.709235ms)
+✔ [M16 movil] identidad, urgencia independiente, prioridad, subproyecto y detalle (1870.820441ms)
+✔ [M16 movil] bandeja y modal distinguen prioridad solicitada y definitiva (1744.194207ms)
+✔ M16 paginación: 137 tickets empresariales, error recuperable, offset real y fin confirmado (1489.286343ms)
+✔ M16 subproyectos: cambio limpia, catálogo vacío, error y respuesta tardía (791.290888ms)
+✔ M16 identidad: username exacto readonly, otro usuario y ticket ajeno/inexistente (933.279255ms)
+✔ M16 envío incierto: conserva clave/payload, cancela solo antes de enviar y reinicia tras confirmar (929.955074ms)
+✔ M16 estados: etiqueta ausente, lista vacía/error y PT401 (942.881104ms)
+✔ M16 QuipuFac: otro RUC no comparte solicitudes de la empresa (477.140184ms)
+ℹ tests 247
+ℹ suites 0
+ℹ pass 241
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 6
+ℹ todo 0
+ℹ duration_ms 91637.070837

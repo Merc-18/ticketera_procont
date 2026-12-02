@@ -2,6 +2,8 @@
 
 Ve a la URL de la preview HTTPS (está en el PR #17) con datos móviles o Wi‑Fi.
 
+> **Requisito previo (02/12/2026):** la preview `https://ticketera-procont-nkukol7r6-merc-18s-projects.vercel.app` está detrás de la Protección de despliegues de Vercel: sin sesión de Vercel redirige al inicio de sesión. Hasta que se habilite un acceso (decisión del propietario), estas pruebas no pueden empezar.
+
 **Reglas de la prueba**
 - Solo lectura: no crees, edites, dupliques ni borres tickets o adjuntos.
 - Si inicias sesión, hazlo directamente en el teléfono. Nunca escribas contraseñas en el chat.

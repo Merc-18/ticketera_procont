@@ -1,0 +1,29 @@
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✔ Instalable: manifest válido, iconos oficiales, Service Worker con control y sin errores de instalabilidad (Chromium) (7046.646831ms)
+✔ Cache Storage: solo estáticos públicos y ningún dato; aislamiento entre dos usuarios en el mismo dispositivo (1383.959608ms)
+✔ Desconexión: aviso visible, recarga sin red con el shell en caché y aviso de conexión recuperada (4542.700844ms)
+✔ Actualización con pestaña abierta: avisa, espera a la persona, se bloquea con una operación pendiente y limpia la caché anterior (2290.939713ms)
+✔ Actualización en carga nueva: el código ya es el nuevo, se activa en silencio y sin aviso (2018.534981ms)
+✔ Precarga completa: todos los archivos de /assets del build quedan en caché desde la primera instalación (214.171684ms)
+✔ Tres versiones: solo se conservan la actual y la inmediatamente anterior (4620.093751ms)
+✔ Dos pestañas: la que actualiza recarga; la otra no se recarga, avisa y sigue cargando su código anterior (2180.404302ms)
+✔ Rollback de emergencia: el SW de retiro borra las cachés, se da de baja y no recarga la página (2031.801111ms)
+✔ Instalación discreta: botón nativo (Windows/Android), instrucciones en iOS y oculto en modo standalone (704.098913ms)
+✔ [light 320px] Avisos PWA e instalación sin desbordes ni solapes con controles (133.346475ms)
+✔ [light 390px] Avisos PWA e instalación sin desbordes ni solapes con controles (126.709966ms)
+✔ [light 834px] Avisos PWA e instalación sin desbordes ni solapes con controles (133.011612ms)
+✔ [light 1440px] Avisos PWA e instalación sin desbordes ni solapes con controles (133.417326ms)
+✔ [dark 320px] Avisos PWA e instalación sin desbordes ni solapes con controles (149.922016ms)
+✔ [dark 390px] Avisos PWA e instalación sin desbordes ni solapes con controles (133.397613ms)
+✔ [dark 834px] Avisos PWA e instalación sin desbordes ni solapes con controles (133.245953ms)
+✔ [dark 1440px] Avisos PWA e instalación sin desbordes ni solapes con controles (132.937132ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 28450.074921

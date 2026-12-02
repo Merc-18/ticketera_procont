@@ -12,7 +12,9 @@ El SW de retiro:
 
 1. En Vercel, añadir la variable de entorno `TICKETERA_PWA_ROLLBACK=1` al entorno afectado (Production o Preview).
 2. Volver a desplegar el mismo commit.
-3. Con esa variable, `vite.config.ts` escribe el SW de retiro en `dist/sw.js` y la app compila con `__PWA_ENABLED__ = false`: no registra ningún SW, da de baja el que encuentre y borra sus cachés.
+3. Con esa variable, `vite.config.ts` escribe el SW de retiro en `dist/sw.js` y la app compila con `__PWA_ENABLED__ = false`: no registra ningún SW y pide al navegador el `/sw.js` de retiro.
+   - Las cachés se borran solo cuando el SW de retiro está activo o ya se dio de baja.
+   - Si `/sw.js` no se puede descargar, o aún llega el SW anterior (p. ej. una caché HTTP intermedia), **no** se da de baja: el SW anterior seguiría interceptando la página. Reintenta al volver la red, al mostrarse la pestaña y cada minuto.
 4. Para volver a activar la PWA: quitar la variable y desplegar de nuevo.
 
 ## Opción B: revertir el merge del PR #17
@@ -24,5 +26,9 @@ El SW de retiro:
 ## Verificación
 
 - En DevTools › Application, `Service Workers` aparece vacío y `Cache Storage` no tiene entradas `ticketera-*`.
-- La prueba automática `Rollback de emergencia` (`tests/ui/pwa.ui.test.mjs`) cubre ambos efectos con builds de producción reales.
+- Las pruebas automáticas de rollback (`tests/ui/pwa.ui.test.mjs`) usan builds de producción reales. Cubren:
+  - la actualización;
+  - la navegación;
+  - `/sw.js` caído;
+  - `/sw.js` sin cambiar.
 - La reversión no toca Supabase, datos ni sesiones: la PWA nunca guardó datos privados en Cache Storage.
