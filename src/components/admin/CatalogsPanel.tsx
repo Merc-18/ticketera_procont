@@ -27,7 +27,7 @@ function Row({ table, id, name, code, active, codeLabel, onSaved, indent = false
   const values = () => table === 'studio_codes' ? { code: c.trim().toUpperCase() }
     : { name: n.trim(), ...(codeLabel ? { code: c.trim().toUpperCase() || null } : {}) }
   return (
-    <div className={`flex flex-wrap items-center gap-2 py-2 ${indent ? 'pl-6' : ''} ${active ? '' : 'opacity-60'}`}>
+    <div data-unsaved-edit={editing || undefined} className={`flex flex-wrap items-center gap-2 py-2 ${indent ? 'pl-6' : ''} ${active ? '' : 'opacity-60'}`}>
       {editing ? (
         <>
           {table !== 'studio_codes' && <input className={`${input} flex-1 min-w-[10rem]`} value={n} maxLength={300} onChange={e => setN(e.target.value)} />}

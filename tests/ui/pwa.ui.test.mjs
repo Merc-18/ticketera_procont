@@ -205,6 +205,14 @@ test('Actualización con pestaña abierta: avisa, espera a la persona, se bloque
   await page.getByText(/Guarda o cierra el formulario con cambios/).waitFor()
   assert.equal(await controllerVersion(page), V1, 'con un formulario editado (aunque el envío fallara) no se activa ni recarga')
   await page.getByRole('button', { name: 'Cerrar acceso del equipo de TI' }).click(); await page.locator('#staff-modal-email').waitFor({ state: 'detached' })
+  // Editor en línea fuera de formulario/diálogo (patrón de las filas de catálogos y áreas, marcado con data-unsaved-edit).
+  await page.evaluate(() => { const row = document.createElement('div'); row.id = 'inline-edit'; row.dataset.unsavedEdit = 'true'
+    row.innerHTML = '<input aria-label="Nombre en línea">'; document.querySelector('main, #root').prepend(row) })
+  await page.getByLabel('Nombre en línea').fill('Borrador sin guardar')
+  await notice.getByRole('button', { name: 'Actualizar' }).click()
+  await page.getByText(/Guarda o cierra el formulario con cambios/).waitFor()
+  assert.equal(await controllerVersion(page), V1, 'con una edición en línea sin guardar no se activa ni recarga')
+  await page.evaluate(() => document.getElementById('inline-edit').remove()) // = Guardar o Cancelar (la fila vuelve a solo lectura)
   await notice.getByRole('button', { name: 'Actualizar' }).click()
   await page.getByTestId('build-version').filter({ hasText: V2 }).waitFor({ timeout: 20000 })
   assert.equal(await controllerVersion(page), V2)

@@ -53,7 +53,8 @@ function trackWrites() {
   } as typeof window.fetch
 }
 
-// Formularios con cambios sin guardar: campos editados dentro de un formulario o diálogo que siguen en pantalla.
+// Formularios con cambios sin guardar: campos editados dentro de un formulario, un diálogo o un editor en línea marcado
+// con data-unsaved-edit (p. ej. filas de catálogos y áreas) que siguen en pantalla.
 // Solo deja de contar al cerrarlo (el campo sale del DOM) o restablecerlo: enviar no basta, porque el envío puede fallar
 // (validación o error del servidor) y el borrador seguiría en pantalla. Búsquedas y filtros no cuentan.
 const edited = new Set<Element>()
@@ -62,7 +63,7 @@ function trackEdits() {
     const el = event.target
     if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement)) return
     if (el instanceof HTMLInputElement && ['search', 'hidden'].includes(el.type)) return
-    if (!el.closest('form, [role="dialog"], dialog') || el.closest('[role="search"]')) return
+    if (!el.closest('form, [role="dialog"], dialog, [data-unsaved-edit]') || el.closest('[role="search"]')) return
     edited.add(el)
   }
   document.addEventListener('input', mark, true)

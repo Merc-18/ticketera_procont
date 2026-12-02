@@ -77,3 +77,10 @@ test('La identidad del build cambia con los bytes de archivos públicos de nombr
 test('Activación: si una pestaña no responde no se borra ninguna caché anterior', () => {
   assert.match(source, /const keep = new Set\(silent \? others : \[\]\)/)
 })
+
+test('Editores en línea de catálogos y áreas marcados como cambios sin guardar', () => {
+  const pwa = readFileSync(new URL('../src/lib/pwa.ts', import.meta.url), 'utf8')
+  assert.match(pwa, /closest\('form, \[role="dialog"\], dialog, \[data-unsaved-edit\]'\)/)
+  assert.match(readFileSync(new URL('../src/components/admin/CatalogsPanel.tsx', import.meta.url), 'utf8'), /data-unsaved-edit=\{editing \|\| undefined\}/)
+  assert.match(readFileSync(new URL('../src/components/admin/AreasPanel.tsx', import.meta.url), 'utf8'), /<input data-unsaved-edit value=\{editName\}/)
+})

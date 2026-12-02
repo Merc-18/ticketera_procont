@@ -81,7 +81,7 @@ export default function AreasPanel() {
                 <tr key={area.id} className={area.is_active ? '' : 'opacity-60'}>
                   <td className="px-4 py-3 text-sm">
                     {editingId === area.id ? (
-                      <input value={editName} onChange={e => setEditName(e.target.value)} maxLength={200} autoFocus
+                      <input data-unsaved-edit value={editName} onChange={e => setEditName(e.target.value)} maxLength={200} autoFocus
                         className="w-full px-2 py-1 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary" />
                     ) : <span className="font-medium text-gray-900">{area.name}</span>}
                   </td>
