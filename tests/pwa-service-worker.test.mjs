@@ -44,3 +44,30 @@ test('Precarga del build y SW de retiro', () => {
   assert.match(retire, /registration\.unregister\(\)/); assert.match(retire, /startsWith\('ticketera-'\)/)
   assert.doesNotMatch(retire, /location\.reload|navigate\(/, 'no recarga ni navega pestañas')
 })
+
+test('La identidad del build cambia con los bytes de archivos públicos de nombre fijo y coincide con la precarga', async () => {
+  const { buildId, FIXED_PRECACHE } = await import('../scripts/pwa-build-id.mjs')
+  const { mkdtempSync, mkdirSync, writeFileSync, rmSync } = await import('node:fs')
+  const { tmpdir } = await import('node:os')
+  const { join, dirname } = await import('node:path')
+  const dir = mkdtempSync(join(tmpdir(), 'pwa-id-'))
+  try {
+    const assets = ['/assets/index-abc.js', '/assets/motion/motion.css']
+    for (const path of ['index.html', ...FIXED_PRECACHE, ...assets.map(a => a.slice(1))]) {
+      mkdirSync(dirname(join(dir, path)), { recursive: true }); writeFileSync(join(dir, path), 'v1 ' + path)
+    }
+    const first = buildId(dir, assets)
+    assert.match(first, /^[0-9a-f]{8}$/)
+    assert.equal(buildId(dir, assets), first, 'determinista')
+    writeFileSync(join(dir, 'assets/motion/motion.css'), 'v2 cambia solo el contenido')
+    const second = buildId(dir, assets)
+    assert.notEqual(second, first, 'un archivo de /assets sin hash en el nombre cambia la identidad')
+    writeFileSync(join(dir, 'manifest.webmanifest'), 'v2')
+    assert.notEqual(buildId(dir, assets), second, 'un archivo público fijo cambia la identidad')
+  } finally { rmSync(dir, { recursive: true, force: true }) }
+  for (const path of FIXED_PRECACHE) assert.ok(source.includes(`'/${path}'`), `PRECACHE de sw.js incluye /${path}`)
+})
+
+test('Activación: si una pestaña no responde no se borra ninguna caché anterior', () => {
+  assert.match(source, /const keep = new Set\(silent \? others : \[\]\)/)
+})

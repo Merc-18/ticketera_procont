@@ -101,22 +101,39 @@ export function initPwa() {
   else void retirePwa()
 }
 
-/** Build de rollback: retira el SW de Ticketera y sus cachés, sin recargar la página. Primero se pide al navegador
- * el /sw.js publicado (el SW de retiro), que toma el control, borra las cachés y se da de baja: un unregister() directo
- * dejaría al SW anterior interceptando esta página hasta la siguiente navegación. Después, retiro directo de respaldo. */
+/** Build de rollback: retira el SW de Ticketera y sus cachés, sin recargar la página. Se pide al navegador el /sw.js
+ * publicado (el SW de retiro), que toma el control, borra las cachés y se da de baja. Nunca se hace un unregister()
+ * directo sin ese paso: dejaría al SW anterior interceptando esta página. Si /sw.js no se puede descargar (sin red o
+ * error), se reintenta al recuperar la conexión, al volver a la pestaña y cada minuto. */
+let retiring = false
 async function retirePwa() {
+  if (retiring) return
+  retiring = true
+  let pending = false
   try {
     for (const reg of await navigator.serviceWorker.getRegistrations()) {
       if (!/\/sw\.js$/.test(reg.active?.scriptURL ?? reg.installing?.scriptURL ?? reg.waiting?.scriptURL ?? '')) continue
-      await reg.update().catch(() => undefined)
+      try { await reg.update() } catch { pending = true; continue }
       await new Promise(resolve => window.setTimeout(resolve, 3000))
-      await reg.unregister().catch(() => false)
+      // Respaldo solo tras una actualización correcta (p. ej. el navegador ya tenía el SW de retiro y no lo reinstala).
+      if ((await navigator.serviceWorker.getRegistrations()).includes(reg)) await reg.unregister().catch(() => false)
     }
-    const sweep = async () => { for (const key of await caches.keys()) if (key.startsWith('ticketera-')) await caches.delete(key) }
-    await sweep()
-    window.setTimeout(() => { void sweep().catch(() => undefined) }, 5000) // segunda pasada (peticiones en vuelo)
+    if (!pending) {
+      const sweep = async () => { for (const key of await caches.keys()) if (key.startsWith('ticketera-')) await caches.delete(key) }
+      await sweep()
+      window.setTimeout(() => { void sweep().catch(() => undefined) }, 5000) // segunda pasada (peticiones en vuelo)
+    }
   } catch { /* sin permisos de almacenamiento: nada que retirar */ }
+  retiring = false
+  if (pending && !retryArmed) {
+    retryArmed = true
+    const retry = () => { void retirePwa() }
+    window.addEventListener('online', retry)
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') retry() })
+    window.setInterval(retry, 60 * 1000)
+  }
 }
+let retryArmed = false
 
 /** Script de entrada de esta página (nombre con hash de contenido): identifica exactamente el código que ejecuta. */
 const entryScript = () => {

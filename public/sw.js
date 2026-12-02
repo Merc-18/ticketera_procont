@@ -33,11 +33,12 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     // Se conservan las cachés que aún usa alguna pestaña abierta (con código anterior, para que pueda cargar sus
-    // fragmentos diferidos aunque el servidor ya publique otra versión). Si alguna pestaña no responde, se conserva
-    // además la inmediatamente anterior. Las demás se eliminan. Solo hay estáticos públicos: conservarlas no expone datos.
+    // fragmentos diferidos aunque el servidor ya publique otra versión). Si alguna pestaña no responde (p. ej. congelada
+    // en segundo plano en el móvil), no se borra ninguna: se limpiarán en una activación en la que respondan todas.
+    // Solo hay estáticos públicos: conservarlas no expone datos.
     const others = (await caches.keys()).filter(key => key.startsWith(PREFIX) && key !== CACHE)
     const { entries, silent } = await openEntries()
-    const keep = new Set(silent ? others.slice(-1) : [])
+    const keep = new Set(silent ? others : [])
     for (const key of others) {
       const cache = await caches.open(key)
       for (const entry of entries) if (await cache.match(entry)) keep.add(key)

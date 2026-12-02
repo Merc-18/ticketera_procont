@@ -24,7 +24,7 @@ const V1B = 'v1b'
 const OUT = Object.fromEntries([V1, V2, V3, V1B, ROLLBACK].map(v => [v, join(ROOT, '.pwa-test-dist', v)]))
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg',
   '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.txt': 'text/plain' }
-let fixture, server, origin, browser, current = V1
+let fixture, server, origin, browser, current = V1, failSw = false
 
 before(async () => {
   fixture = await startFixtureServer()
@@ -41,6 +41,7 @@ before(async () => {
     const path = decodeURIComponent(new URL(req.url, 'http://x').pathname)
     // Escritura lenta: cabeceras inmediatas y cuerpo 1,5 s después (fetch ya resolvió, el cuerpo sigue pendiente).
     if (path === '/__slow-write') { res.writeHead(200, { 'Content-Type': 'application/json' }); res.write('{"ok":'); setTimeout(() => res.end('true}'), 1500); return }
+    if (path === '/sw.js' && failSw) { res.writeHead(503); res.end(); return } // /sw.js inalcanzable (servidor caído)
     let file = join(OUT[current], path)
     try { if (!(await stat(file)).isFile()) throw new Error() } catch { file = join(OUT[current], 'index.html') }
     const headers = { 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream' }
@@ -264,6 +265,22 @@ test('Pestaña antigua abierta durante dos actualizaciones: su caché se conserv
   await ctx.close()
 })
 
+test('Pestaña que no responde (congelada) durante dos actualizaciones: no se borra ninguna caché anterior', async () => {
+  current = V1
+  const { ctx, page: a } = await context()
+  await a.goto(origin + '/portal'); await swReady(a); await a.reload(); await swReady(a)
+  // Una ventana del mismo origen que nunca contesta GET_ENTRY, como una pestaña congelada en segundo plano.
+  const frozen = await ctx.newPage(); await frozen.goto(origin + '/fonts/host-grotesk-OFL.txt')
+  for (const next of [V2, V3]) {
+    current = next; await a.reload(); await a.getByTestId('build-version').filter({ hasText: next }).waitFor()
+    for (let i = 0; i < 40 && await controllerVersion(a) !== next; i++) await a.waitForTimeout(250)
+    assert.equal(await controllerVersion(a), next)
+  }
+  await a.waitForTimeout(1500) // activación con la espera de 1 s por pestaña
+  assert.deepEqual(await cacheVersions(a), [V1, V2, V3].map(v => `ticketera-static-${v}`).sort(), 'sin respuesta de todas las pestañas no se borra nada')
+  assert.deepEqual(a.errors, []); await ctx.close()
+})
+
 test('Dos builds del mismo minuto con contenido distinto: identidad y caché propias, con aviso (no activación silenciosa)', async () => {
   current = V1
   const { ctx, page } = await context()
@@ -340,6 +357,23 @@ test('Rollback de emergencia: el SW de retiro borra las cachés, se da de baja y
   assert.deepEqual(leftover.keys, [], `ningún SW anterior vuelve a crear cachés: ${JSON.stringify(leftover)}`)
   assert.equal(await second.page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length), 0, 'sin registros: la próxima navegación ya no tiene SW')
   assert.deepEqual(second.page.errors, []); await second.ctx.close()
+  current = V1
+})
+
+test('Rollback sin poder descargar /sw.js: no se da de baja con el SW anterior al mando y reintenta al recuperar la red', async () => {
+  current = V1
+  const { ctx, page } = await context()
+  await page.goto(origin + '/portal'); await swReady(page); await page.reload(); await swReady(page)
+  current = ROLLBACK; failSw = true
+  try {
+    await page.reload(); await page.getByTestId('build-version').filter({ hasText: '202612011703' }).waitFor()
+    await page.waitForTimeout(5000)
+    const state = await page.evaluate(async () => ({ regs: (await navigator.serviceWorker.getRegistrations()).length, caches: (await caches.keys()).length, controller: !!navigator.serviceWorker.controller }))
+    assert.deepEqual(state, { regs: 1, caches: 1, controller: true }, 'sin el SW de retiro no hay unregister() directo ni caché borrada bajo el SW anterior')
+  } finally { failSw = false }
+  await page.evaluate(() => window.dispatchEvent(new Event('online')))
+  await page.waitForFunction(async () => !(await navigator.serviceWorker.getRegistration()) && (await caches.keys()).length === 0, null, { timeout: 20000 })
+  assert.deepEqual(page.errors, []); await ctx.close()
   current = V1
 })
 
