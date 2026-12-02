@@ -31,7 +31,7 @@ test('Nunca se guardan datos, credenciales, documentos ni rutas sensibles', () =
 
 test('La caché se nombra por versión y el HTML se guarda solo como shell público', () => {
   assert.match(source, /const VERSION = '__SW_VERSION__'/, 'el build sella la versión dentro del archivo')
-  assert.match(source, /const CACHE = PREFIX \+ VERSION/)
+  assert.match(source, /const CACHE = PREFIX \+ VERSION \+ '-' \+ BUILD_ID/, 'identidad por contenido, no solo por minuto')
   assert.match(source, /request\.mode === 'navigate'[\s\S]*caches\.match\(SHELL/)
   assert.doesNotMatch(source, /cache\.put\(request[\s\S]{0,40}navigate/)
   assert.doesNotMatch(source, /skipWaiting\(\)[\s\S]{0,30}install/, 'la versión nueva espera a la persona')

@@ -1,4 +1,5 @@
 import { defineConfig, type Plugin } from 'vite'
+import { createHash } from 'node:crypto'
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, relative, resolve, sep } from 'node:path'
 import react from '@vitejs/plugin-react'
@@ -37,7 +38,10 @@ const stampServiceWorker = (): Plugin => {
         .filter(entry => entry.isFile() && /\.(?:js|css|woff2?|png|svg|webp|jpg)$/.test(entry.name))
         .map(entry => '/' + relative(outDir, join((entry as { parentPath?: string; path?: string }).parentPath ?? (entry as { path?: string }).path ?? assetsDir, entry.name)).split(sep).join('/')).sort() : []
       if (!assets.length) throw new Error('build sin recursos para precargar')
-      writeFileSync(file, source.replaceAll('__SW_VERSION__', BUILD_VERSION).replace('/*__SW_ASSETS__*/[]', JSON.stringify(assets)))
+      if (!source.includes('__SW_ID__')) throw new Error('sw.js sin marcador de identidad')
+      // Identidad por contenido: los nombres de /assets llevan hash y el HTML referencia el script de entrada.
+      const id = createHash('sha256').update(JSON.stringify(assets)).update(readFileSync(join(outDir, 'index.html'))).digest('hex').slice(0, 8)
+      writeFileSync(file, source.replaceAll('__SW_VERSION__', BUILD_VERSION).replace('__SW_ID__', id).replace('/*__SW_ASSETS__*/[]', JSON.stringify(assets)))
     },
   }
 }

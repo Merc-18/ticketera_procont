@@ -8,8 +8,13 @@
 self.addEventListener('install', () => { self.skipWaiting() })
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
-    for (const key of await caches.keys()) if (key.startsWith('ticketera-')) await caches.delete(key)
+    // Toma el control de las pestañas (sustituye al SW anterior, que dejaría de interceptar) y después se da de baja.
+    await self.clients.claim()
+    const sweep = async () => { for (const key of await caches.keys()) if (key.startsWith('ticketera-')) await caches.delete(key) }
+    await sweep()
     await self.registration.unregister()
+    // Segunda pasada: peticiones que el SW anterior tenía en vuelo al tomar el control.
+    await new Promise(resolve => setTimeout(resolve, 3000)); await sweep()
   })())
 })
 self.addEventListener('message', event => {

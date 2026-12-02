@@ -42,12 +42,20 @@ function trackWrites() {
     const method = (init?.method ?? (input instanceof Request ? input.method : 'GET')).toUpperCase()
     if (method === 'GET' || method === 'HEAD') return original.call(window, input, init)
     writesInFlight++
-    return original.call(window, input, init).finally(() => { writesInFlight-- })
+    // fetch se resuelve con las cabeceras: la escritura sigue «en curso» hasta recibir el cuerpo completo y 250 ms más,
+    // para que el código que procesa la respuesta (p. ej. guardar el plan de una operación de tarjetas) termine antes.
+    let done = false
+    const finish = () => { if (!done) { done = true; window.setTimeout(() => { writesInFlight-- }, 250) } }
+    return original.call(window, input, init).then(response => {
+      response.clone().arrayBuffer().then(finish, finish)
+      return response
+    }, error => { finish(); throw error })
   } as typeof window.fetch
 }
 
 // Formularios con cambios sin guardar: campos editados dentro de un formulario o diálogo que siguen en pantalla.
-// Enviar el formulario o cerrarlo (el campo sale del DOM) deja de contar. Búsquedas y filtros no cuentan.
+// Solo deja de contar al cerrarlo (el campo sale del DOM) o restablecerlo: enviar no basta, porque el envío puede fallar
+// (validación o error del servidor) y el borrador seguiría en pantalla. Búsquedas y filtros no cuentan.
 const edited = new Set<Element>()
 function trackEdits() {
   const mark = (event: Event) => {
@@ -59,7 +67,7 @@ function trackEdits() {
   }
   document.addEventListener('input', mark, true)
   document.addEventListener('change', mark, true)
-  document.addEventListener('submit', event => {
+  document.addEventListener('reset', event => {
     for (const el of [...edited]) if (event.target instanceof Node && event.target.contains(el)) edited.delete(el)
   }, true)
 }
@@ -93,26 +101,44 @@ export function initPwa() {
   else void retirePwa()
 }
 
-/** Build de rollback: se da de baja el SW de Ticketera y se borran sus cachés, sin recargar la página. */
+/** Build de rollback: retira el SW de Ticketera y sus cachés, sin recargar la página. Primero se pide al navegador
+ * el /sw.js publicado (el SW de retiro), que toma el control, borra las cachés y se da de baja: un unregister() directo
+ * dejaría al SW anterior interceptando esta página hasta la siguiente navegación. Después, retiro directo de respaldo. */
 async function retirePwa() {
   try {
-    for (const reg of await navigator.serviceWorker.getRegistrations()) if (/\/sw\.js$/.test(reg.active?.scriptURL ?? reg.installing?.scriptURL ?? reg.waiting?.scriptURL ?? '')) await reg.unregister()
-    for (const key of await caches.keys()) if (key.startsWith('ticketera-')) await caches.delete(key)
+    for (const reg of await navigator.serviceWorker.getRegistrations()) {
+      if (!/\/sw\.js$/.test(reg.active?.scriptURL ?? reg.installing?.scriptURL ?? reg.waiting?.scriptURL ?? '')) continue
+      await reg.update().catch(() => undefined)
+      await new Promise(resolve => window.setTimeout(resolve, 3000))
+      await reg.unregister().catch(() => false)
+    }
+    const sweep = async () => { for (const key of await caches.keys()) if (key.startsWith('ticketera-')) await caches.delete(key) }
+    await sweep()
+    window.setTimeout(() => { void sweep().catch(() => undefined) }, 5000) // segunda pasada (peticiones en vuelo)
   } catch { /* sin permisos de almacenamiento: nada que retirar */ }
 }
 
-const workerVersion = (worker: ServiceWorker) => new Promise<string | null>(resolve => {
+/** Script de entrada de esta página (nombre con hash de contenido): identifica exactamente el código que ejecuta. */
+const entryScript = () => {
+  const src = document.querySelector('script[type="module"][src*="/assets/index-"]')?.getAttribute('src')
+  return src ? new URL(src, window.location.href).pathname : null
+}
+
+/** ¿La versión en espera contiene exactamente el código de esta página? */
+const workerHasEntry = (worker: ServiceWorker) => new Promise<boolean>(resolve => {
+  const entry = entryScript()
+  if (!entry) { resolve(false); return }
   const channel = new MessageChannel()
-  const timer = window.setTimeout(() => resolve(null), 3000)
-  channel.port1.onmessage = e => { window.clearTimeout(timer); resolve(typeof e.data === 'string' ? e.data : null) }
-  worker.postMessage({ type: 'GET_VERSION' }, [channel.port2])
+  const timer = window.setTimeout(() => resolve(false), 3000)
+  channel.port1.onmessage = e => { window.clearTimeout(timer); resolve(e.data === true) }
+  worker.postMessage({ type: 'HAS_ENTRY', entry }, [channel.port2])
 })
 
 /** Hay una versión en espera: si esta página ya ejecuta ese código (carga nueva), se activa en silencio; si la página
  * sigue con código anterior (pestaña abierta durante un despliegue), se avisa y la persona decide cuándo recargar. */
 async function onWaiting(worker: ServiceWorker | null) {
   if (!worker || !navigator.serviceWorker.controller) return
-  if ((await workerVersion(worker)) === __BUILD_VERSION__) { expected = 'silent'; worker.postMessage({ type: 'SKIP_WAITING' }); return }
+  if (await workerHasEntry(worker)) { expected = 'silent'; worker.postMessage({ type: 'SKIP_WAITING' }); return }
   set({ updateReady: true })
 }
 
@@ -132,6 +158,11 @@ function watchController() {
 }
 
 async function registerServiceWorker() {
+  // El SW pregunta a las pestañas abiertas qué código ejecutan para no borrar cachés que aún usan.
+  navigator.serviceWorker.addEventListener('message', event => {
+    if (event.data?.type === 'GET_ENTRY' && event.ports[0]) event.ports[0].postMessage(entryScript())
+  })
+  navigator.serviceWorker.startMessages()
   try {
     registration = await navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' })
   } catch { return }

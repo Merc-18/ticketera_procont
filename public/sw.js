@@ -4,9 +4,11 @@
  * El HTML se guarda una sola vez como «shell» público ('/'), sin claves por URL (los enlaces con token no se almacenan).
  * Actualización: la versión nueva queda en espera hasta que la persona pulse «Actualizar» (mensaje SKIP_WAITING).
  * Retiro de emergencia: scripts/pwa-rollback/sw.js (ver docs/validation/pwa-01-20261201/ROLLBACK.md). */
-const VERSION = '__SW_VERSION__' // lo sustituye el build (vite.config.ts) por la versión AAAAMMDDHHmm
+const VERSION = '__SW_VERSION__' // lo sustituye el build (vite.config.ts) por la versión visible AAAAMMDDHHmm
+// Identidad por contenido (hash de la lista de /assets y del HTML): dos builds del mismo minuto no comparten caché.
+const BUILD_ID = '__SW_ID__'
 const PREFIX = 'ticketera-static-'
-const CACHE = PREFIX + VERSION
+const CACHE = PREFIX + VERSION + '-' + BUILD_ID
 const SHELL = '/'
 // El build sustituye la lista vacía por TODOS los archivos generados en /assets (JS, CSS, fuentes, imágenes), incluidos
 // los fragmentos diferidos: así la app arranca y navega sin red desde la primera instalación, no solo tras visitarlos.
@@ -30,20 +32,39 @@ self.addEventListener('install', event => {
 
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
-    // Se conserva la caché de la versión anterior (la última creada antes de esta): las pestañas que siguen abiertas con
-    // el código anterior pueden cargar sus fragmentos diferidos aunque el servidor ya publique otra versión. Las más
-    // antiguas se eliminan. Solo hay estáticos públicos, así que conservarla no expone datos.
+    // Se conservan las cachés que aún usa alguna pestaña abierta (con código anterior, para que pueda cargar sus
+    // fragmentos diferidos aunque el servidor ya publique otra versión). Si alguna pestaña no responde, se conserva
+    // además la inmediatamente anterior. Las demás se eliminan. Solo hay estáticos públicos: conservarlas no expone datos.
     const others = (await caches.keys()).filter(key => key.startsWith(PREFIX) && key !== CACHE)
-    const previous = others[others.length - 1]
-    for (const key of others) if (key !== previous) await caches.delete(key)
+    const { entries, silent } = await openEntries()
+    const keep = new Set(silent ? others.slice(-1) : [])
+    for (const key of others) {
+      const cache = await caches.open(key)
+      for (const entry of entries) if (await cache.match(entry)) keep.add(key)
+    }
+    for (const key of others) if (!keep.has(key)) await caches.delete(key)
     await self.clients.claim()
   })())
 })
+
+/** Pregunta a cada pestaña abierta qué script de entrada ejecuta (máx. 1 s). silent = alguna no respondió. */
+async function openEntries() {
+  const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+  const answers = await Promise.all(windows.map(client => new Promise(resolve => {
+    const channel = new MessageChannel()
+    const timer = setTimeout(() => resolve(null), 1000)
+    channel.port1.onmessage = event => { clearTimeout(timer); resolve(typeof event.data === 'string' ? event.data : null) }
+    try { client.postMessage({ type: 'GET_ENTRY' }, [channel.port2]) } catch { clearTimeout(timer); resolve(null) }
+  })))
+  return { entries: answers.filter(Boolean), silent: answers.some(answer => answer === null) }
+}
 
 self.addEventListener('message', event => {
   if (!event.data) return
   if (event.data.type === 'SKIP_WAITING') self.skipWaiting()
   if (event.data.type === 'GET_VERSION' && event.ports[0]) event.ports[0].postMessage(VERSION)
+  // ¿Esta versión contiene exactamente el código de la página que pregunta? (script de entrada con hash de contenido)
+  if (event.data.type === 'HAS_ENTRY' && event.ports[0]) event.ports[0].postMessage(BUILD_ASSETS.includes(event.data.entry))
 })
 
 self.addEventListener('fetch', event => {
@@ -62,7 +83,9 @@ self.addEventListener('fetch', event => {
     const hit = (await caches.match(request, { cacheName: CACHE })) || (await caches.match(request))
     if (hit) return hit
     const response = await fetch(request)
-    if (response.ok && response.type === 'basic') await (await caches.open(CACHE)).put(request, response.clone())
+    // Solo si la caché sigue existiendo: si un retiro (rollback) la borró mientras esta petición estaba en vuelo, no se
+    // vuelve a crear.
+    if (response.ok && response.type === 'basic' && await caches.has(CACHE)) await (await caches.open(CACHE)).put(request, response.clone())
     return response
   })())
 })

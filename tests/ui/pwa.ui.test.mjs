@@ -19,7 +19,9 @@ import { createBoardState, installBoardFixtures } from './boards-dashboard-fixtu
 const ROOT = fileURLToPath(new URL('../..', import.meta.url))
 const SHOTS = process.env.PWA_SHOTS
 const V1 = '202612011700', V2 = '202612011701', V3 = '202612011702', ROLLBACK = 'rollback'
-const OUT = Object.fromEntries([V1, V2, V3, ROLLBACK].map(v => [v, join(ROOT, '.pwa-test-dist', v)]))
+// V1B: mismo minuto que V1 pero contenido distinto (otra configuración): debe tratarse como versión nueva.
+const V1B = 'v1b'
+const OUT = Object.fromEntries([V1, V2, V3, V1B, ROLLBACK].map(v => [v, join(ROOT, '.pwa-test-dist', v)]))
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg',
   '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.txt': 'text/plain' }
 let fixture, server, origin, browser, current = V1
@@ -27,15 +29,18 @@ let fixture, server, origin, browser, current = V1
 before(async () => {
   fixture = await startFixtureServer()
   Object.assign(process.env, { VITE_SUPABASE_URL: fixture.url, VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_simulada_solo_pruebas', VITE_CLIENT_PORTAL_MOCK: '0', VITE_CLIENT_LOGIN_ENABLED: '1' })
-  for (const v of [V1, V2, V3, ROLLBACK]) {
-    process.env.TICKETERA_BUILD_VERSION = v === ROLLBACK ? '202612011703' : v
+  for (const v of [V1, V2, V3, V1B, ROLLBACK]) {
+    process.env.TICKETERA_BUILD_VERSION = v === ROLLBACK ? '202612011703' : v === V1B ? V1 : v
     if (v === ROLLBACK) process.env.TICKETERA_PWA_ROLLBACK = '1'
+    process.env.VITE_CLIENT_LOGIN_ENABLED = v === V1B ? '0' : '1'
     await build({ root: ROOT, logLevel: 'error', mode: 'production', build: { outDir: OUT[v], emptyOutDir: true } })
   }
-  delete process.env.TICKETERA_BUILD_VERSION; delete process.env.TICKETERA_PWA_ROLLBACK
+  delete process.env.TICKETERA_BUILD_VERSION; delete process.env.TICKETERA_PWA_ROLLBACK; process.env.VITE_CLIENT_LOGIN_ENABLED = '1'
   // Servidor estático con la misma política que Vercel: archivo si existe; si no, index.html (SPA).
   server = createServer(async (req, res) => {
     const path = decodeURIComponent(new URL(req.url, 'http://x').pathname)
+    // Escritura lenta: cabeceras inmediatas y cuerpo 1,5 s después (fetch ya resolvió, el cuerpo sigue pendiente).
+    if (path === '/__slow-write') { res.writeHead(200, { 'Content-Type': 'application/json' }); res.write('{"ok":'); setTimeout(() => res.end('true}'), 1500); return }
     let file = join(OUT[current], path)
     try { if (!(await stat(file)).isFile()) throw new Error() } catch { file = join(OUT[current], 'index.html') }
     const headers = { 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream' }
@@ -57,12 +62,16 @@ async function context(opts = {}) {
   return { ctx, page }
 }
 const swReady = page => page.evaluate(async () => { await navigator.serviceWorker.ready; return !!navigator.serviceWorker.controller })
+// Las cachés se llaman ticketera-static-<versión>-<identidad>; las pruebas comparan por versión visible.
+const cacheVersions = page => page.evaluate(async () => (await caches.keys()).map(k => k.replace(/-[0-9a-f]{8}$/, '')).sort())
+const waitCaches = (page, versions) => page.waitForFunction(async expected => (await caches.keys()).map(k => k.replace(/-[0-9a-f]{8}$/, '')).sort().join() === expected,
+  versions.map(v => `ticketera-static-${v}`).sort().join(), { timeout: 10000 })
 async function cacheInventory(page) {
   return page.evaluate(async () => {
     const out = {}
     for (const name of await caches.keys()) {
-      const cache = await caches.open(name); out[name] = []
-      for (const req of await cache.keys()) { const res = await cache.match(req); out[name].push({ url: req.url, body: (await res.clone().text()).slice(0, 200000) }) }
+      const cache = await caches.open(name); out[name.replace(/-[0-9a-f]{8}$/, '')] = []
+      for (const req of await cache.keys()) { const res = await cache.match(req); out[name.replace(/-[0-9a-f]{8}$/, '')].push({ url: req.url, body: (await res.clone().text()).slice(0, 200000) }) }
     }
     return out
   })
@@ -170,18 +179,28 @@ test('Actualización con pestaña abierta: avisa, espera a la persona, se bloque
   await page.getByText(/Termina la operación de tarjetas en curso/).waitFor()
   assert.equal(await controllerVersion(page), V1, 'con una operación pendiente no se activa ni recarga')
   await page.evaluate(() => sessionStorage.removeItem('ticketera_pending_card_operation'))
-  // Formulario con cambios sin guardar (acceso del equipo): tampoco se recarga hasta guardarlo o cerrarlo.
+  // Escritura cuyo cuerpo aún no llega (fetch ya resolvió con las cabeceras): sigue bloqueando.
+  await page.evaluate(() => { window.__slow = fetch('/__slow-write', { method: 'POST' }).then(r => r.json()) })
+  await page.waitForTimeout(400)
+  await notice.getByRole('button', { name: 'Actualizar' }).click()
+  await page.getByText(/Espera a que terminen de guardarse los cambios/).waitFor()
+  assert.equal(await controllerVersion(page), V1, 'con una escritura en curso no se activa ni recarga')
+  await page.evaluate(() => window.__slow); await page.waitForTimeout(400)
+  // Formulario con cambios sin guardar (acceso del equipo): tampoco se recarga hasta guardarlo o cerrarlo,
+  // ni siquiera tras un envío fallido (credenciales rechazadas): el borrador sigue en pantalla.
   await page.getByRole('button', { name: /Acceso del equipo de TI/ }).click()
-  await page.fill('#staff-modal-email', 'persona@simulado.invalid')
+  await page.fill('#staff-modal-email', 'persona@simulado.invalid'); await page.fill('#staff-modal-password', 'clave-incorrecta')
+  await page.getByRole('button', { name: 'Ingresar al sistema' }).click()
+  await page.getByRole('dialog').getByRole('alert').waitFor(); await page.waitForTimeout(400)
   await notice.getByRole('button', { name: 'Actualizar' }).click()
   await page.getByText(/Guarda o cierra el formulario con cambios/).waitFor()
-  assert.equal(await controllerVersion(page), V1, 'con un formulario editado no se activa ni recarga')
+  assert.equal(await controllerVersion(page), V1, 'con un formulario editado (aunque el envío fallara) no se activa ni recarga')
   await page.getByRole('button', { name: 'Cerrar acceso del equipo de TI' }).click(); await page.locator('#staff-modal-email').waitFor({ state: 'detached' })
   await notice.getByRole('button', { name: 'Actualizar' }).click()
   await page.getByTestId('build-version').filter({ hasText: V2 }).waitFor({ timeout: 20000 })
   assert.equal(await controllerVersion(page), V2)
-  assert.deepEqual((await page.evaluate(() => caches.keys())).sort(), [`ticketera-static-${V1}`, `ticketera-static-${V2}`],
-    'se conserva solo la caché inmediatamente anterior (para pestañas aún abiertas con ese código)')
+  // Durante la activación la pestaña aún ejecutaba V1: se conserva esa caché; se eliminará cuando nadie la use.
+  assert.deepEqual(await cacheVersions(page), [`ticketera-static-${V1}`, `ticketera-static-${V2}`])
   assert.deepEqual(page.errors, []); await ctx.close()
 })
 
@@ -197,7 +216,7 @@ test('Actualización en carga nueva: el código ya es el nuevo, se activa en sil
   for (let i = 0; i < 40 && await controllerVersion(page) !== V2; i++) await page.waitForTimeout(250)
   assert.equal(await controllerVersion(page), V2)
   assert.equal(await page.locator('.pwa-notice.is-update').count(), 0, 'sin aviso innecesario')
-  await page.waitForFunction(async () => (await caches.keys()).sort().join() === 'ticketera-static-202612011700,ticketera-static-202612011701', null, { timeout: 10000 })
+  await waitCaches(page, [V2]) // ninguna pestaña usa ya V1: se elimina
   assert.deepEqual(page.errors, []); await ctx.close()
 })
 
@@ -213,7 +232,7 @@ test('Precarga completa: todos los archivos de /assets del build quedan en cach�
   await ctx.close()
 })
 
-test('Tres versiones: solo se conservan la actual y la inmediatamente anterior', async () => {
+test('Tres versiones seguidas con una sola pestaña: solo queda la caché actual', async () => {
   current = V1
   const { ctx, page } = await context()
   await page.goto(origin + '/portal'); await swReady(page); await page.reload(); await swReady(page)
@@ -222,7 +241,41 @@ test('Tres versiones: solo se conservan la actual y la inmediatamente anterior',
     for (let i = 0; i < 40 && await controllerVersion(page) !== next; i++) await page.waitForTimeout(250)
     assert.equal(await controllerVersion(page), next)
   }
-  await page.waitForFunction(async () => (await caches.keys()).sort().join() === 'ticketera-static-202612011701,ticketera-static-202612011702', null, { timeout: 10000 })
+  await waitCaches(page, [V3])
+  assert.deepEqual(page.errors, []); await ctx.close()
+})
+
+test('Pestaña antigua abierta durante dos actualizaciones: su caché se conserva y sigue cargando vistas nuevas', async () => {
+  current = V1
+  const { ctx, page: a } = await context()
+  await a.goto(origin + '/portal'); await swReady(a); await a.reload(); await swReady(a)
+  const b = await ctx.newPage(); b.errors = []; b.on('pageerror', e => b.errors.push(e.message))
+  await installVisualFixtures(b, fixture.url); await installKanbanFixtures(b, fixture.url); await installBoardFixtures(b, fixture.url, createBoardState())
+  await login(b, 'superadmin@simulado.invalid') // V1, sin haber abierto Boards
+  for (const next of [V2, V3]) {
+    current = next; await a.reload(); await a.getByTestId('build-version').filter({ hasText: next }).waitFor()
+    for (let i = 0; i < 40 && await controllerVersion(a) !== next; i++) await a.waitForTimeout(250)
+    assert.equal(await controllerVersion(a), next)
+  }
+  await waitCaches(a, [V1, V3]) // V1: la usa la pestaña B; V2: nadie
+  await b.getByRole('button', { name: /^Boards/ }).click(); await b.locator('.project-card').first().waitFor()
+  assert.match(await b.getByTestId('build-version').innerText(), new RegExp(V1))
+  assert.deepEqual(b.errors, [], 'la pestaña V1 carga su fragmento diferido tras dos actualizaciones')
+  await ctx.close()
+})
+
+test('Dos builds del mismo minuto con contenido distinto: identidad y caché propias, con aviso (no activación silenciosa)', async () => {
+  current = V1
+  const { ctx, page } = await context()
+  await page.goto(origin + '/portal'); await swReady(page); await page.reload(); await swReady(page)
+  const before = await page.evaluate(() => caches.keys())
+  current = V1B
+  await page.evaluate(async () => (await navigator.serviceWorker.getRegistration()).update())
+  await page.getByRole('status').filter({ hasText: /nueva versión/ }).waitFor({ timeout: 20000 })
+  await page.locator('.pwa-notice.is-update').getByRole('button', { name: 'Actualizar' }).click()
+  await page.waitForFunction(async n => (await caches.keys()).length === 2, null, { timeout: 20000 })
+  const after = await page.evaluate(() => caches.keys())
+  assert.equal(after.filter(k => !before.includes(k)).length, 1, `caché nueva con otra identidad: ${after}`)
   assert.deepEqual(page.errors, []); await ctx.close()
 })
 
@@ -237,14 +290,28 @@ test('Dos pestañas: la que actualiza recarga; la otra no se recarga, avisa y si
   for (const p of [a, b]) await p.evaluate(async () => (await navigator.serviceWorker.getRegistration()).update())
   await a.getByRole('status').filter({ hasText: /nueva versión/ }).waitFor({ timeout: 20000 })
   await a.locator('.pwa-notice.is-update').getByRole('button', { name: 'Actualizar' }).click()
-  await a.getByTestId('build-version').filter({ hasText: V2 }).waitFor({ timeout: 20000 })
+  await a.getByTestId('build-version').filter({ hasText: V2 }).waitFor({ timeout: 20000 }).catch(async error => {
+    const state = await a.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration()
+      return { notice: document.querySelector('.pwa-notice')?.textContent, version: document.querySelector('[data-testid="build-version"]')?.textContent,
+        active: r?.active?.state, waiting: !!r?.waiting, installing: !!r?.installing, controller: !!navigator.serviceWorker.controller } }).catch(e => String(e))
+    throw new Error(`la pestaña que pulsó Actualizar no llegó a V2: ${JSON.stringify(state)} (${error.message.split('\n')[0]})`)
+  })
   await b.getByRole('status').filter({ hasText: /se actualizó en otra pestaña/ }).waitFor({ timeout: 20000 })
   assert.match(await b.getByTestId('build-version').innerText(), new RegExp(V1), 'la otra pestaña no se recarga sola')
   // Fragmento diferido aún no visitado: el servidor ya publica V2, pero la caché anterior conserva el código de V1.
   await b.getByRole('button', { name: /^Boards/ }).click(); await b.locator('.project-card').first().waitFor()
   assert.deepEqual(b.errors, [], 'la pestaña con código anterior sigue funcionando')
-  await b.locator('.pwa-notice.is-update').getByRole('button', { name: 'Recargar' }).click()
-  await b.getByTestId('build-version').filter({ hasText: V2 }).waitFor({ timeout: 20000 })
+  // Boards acaba de cargar sus datos (lecturas RPC por POST): si «Recargar» llega con una escritura aún en curso, se
+  // bloquea con su motivo y se reintenta como haría la persona.
+  for (let i = 0; i < 10; i++) {
+    await b.locator('.pwa-notice.is-update').getByRole('button', { name: 'Recargar' }).click()
+    if (await b.getByTestId('build-version').filter({ hasText: V2 }).waitFor({ timeout: 1500 }).then(() => true, () => false)) break
+    assert.match(await b.locator('.pwa-notice.is-update').innerText(), /Espera a que terminen de guardarse/)
+  }
+  await b.getByTestId('build-version').filter({ hasText: V2 }).waitFor({ timeout: 20000 }).catch(async error => {
+    const state = await b.evaluate(() => ({ notice: document.querySelector('.pwa-notice')?.textContent, version: document.querySelector('[data-testid="build-version"]')?.textContent })).catch(e => String(e))
+    throw new Error(`la pestaña B no recargó a V2: ${JSON.stringify(state)} (${error.message.split('\n')[0]})`)
+  })
   assert.deepEqual(a.errors, []); await ctx.close()
 })
 
@@ -261,6 +328,18 @@ test('Rollback de emergencia: el SW de retiro borra las cachés, se da de baja y
   assert.equal(await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length), 0, 'la build de retiro no registra ningún SW')
   assert.deepEqual(await page.evaluate(() => caches.keys()), [])
   assert.deepEqual(page.errors, []); await ctx.close()
+  // Variante: la pestaña recibe primero la build de rollback (navegación) con el SW normal aún al mando.
+  current = V1
+  const second = await context()
+  await second.page.goto(origin + '/portal'); await swReady(second.page); await second.page.reload(); await swReady(second.page)
+  current = ROLLBACK
+  await second.page.reload(); await second.page.getByTestId('build-version').waitFor()
+  await second.page.waitForFunction(async () => !(await navigator.serviceWorker.getRegistration()) && (await caches.keys()).length === 0, null, { timeout: 20000 })
+  await second.page.getByRole('button', { name: /Acceso del equipo de TI/ }).click(); await second.page.waitForTimeout(6000)
+  const leftover = await second.page.evaluate(async () => ({ keys: await caches.keys(), urls: (await Promise.all((await caches.keys()).map(async k => (await (await caches.open(k)).keys()).map(r => r.url)))).flat(), controller: navigator.serviceWorker.controller?.scriptURL ?? null }))
+  assert.deepEqual(leftover.keys, [], `ningún SW anterior vuelve a crear cachés: ${JSON.stringify(leftover)}`)
+  assert.equal(await second.page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length), 0, 'sin registros: la próxima navegación ya no tiene SW')
+  assert.deepEqual(second.page.errors, []); await second.ctx.close()
   current = V1
 })
 
