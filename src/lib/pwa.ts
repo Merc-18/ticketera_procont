@@ -103,8 +103,9 @@ export function initPwa() {
 
 /** Build de rollback: retira el SW de Ticketera y sus cachés, sin recargar la página. Se pide al navegador el /sw.js
  * publicado (el SW de retiro), que toma el control, borra las cachés y se da de baja. Nunca se hace un unregister()
- * directo sin ese paso: dejaría al SW anterior interceptando esta página. Si /sw.js no se puede descargar (sin red o
- * error), se reintenta al recuperar la conexión, al volver a la pestaña y cada minuto. */
+ * directo con el SW anterior activo: lo dejaría interceptando esta página. Si /sw.js no se puede descargar (sin red o
+ * error) o sigue sirviendo el SW anterior (p. ej. caché HTTP intermedia), el retiro queda pendiente y se reintenta al
+ * recuperar la conexión, al volver a la pestaña y cada minuto. Las cachés solo se borran con el retiro completado. */
 let retiring = false
 async function retirePwa() {
   if (retiring) return
@@ -114,9 +115,16 @@ async function retirePwa() {
     for (const reg of await navigator.serviceWorker.getRegistrations()) {
       if (!/\/sw\.js$/.test(reg.active?.scriptURL ?? reg.installing?.scriptURL ?? reg.waiting?.scriptURL ?? '')) continue
       try { await reg.update() } catch { pending = true; continue }
-      await new Promise(resolve => window.setTimeout(resolve, 3000))
-      // Respaldo solo tras una actualización correcta (p. ej. el navegador ya tenía el SW de retiro y no lo reinstala).
-      if ((await navigator.serviceWorker.getRegistrations()).includes(reg)) await reg.unregister().catch(() => false)
+      // update() puede resolverse sin cambios o antes de instalar: se espera (máx. 10 s) a que el SW de retiro se dé de
+      // baja él mismo, o a que sea el activo. unregister() de respaldo SOLO si el activo es el de retiro (no sirve nada);
+      // si sigue activo el SW anterior, el retiro queda pendiente y se reintenta.
+      let done = false
+      for (let i = 0; i < 20 && !done; i++) {
+        await new Promise(resolve => window.setTimeout(resolve, 500))
+        if (!(await navigator.serviceWorker.getRegistrations()).includes(reg)) done = true
+        else if (reg.active && await workerVersion(reg.active) === 'retired') { await reg.unregister().catch(() => false); done = true }
+      }
+      if (!done) pending = true
     }
     if (!pending) {
       const sweep = async () => { for (const key of await caches.keys()) if (key.startsWith('ticketera-')) await caches.delete(key) }
@@ -140,6 +148,14 @@ const entryScript = () => {
   const src = document.querySelector('script[type="module"][src*="/assets/index-"]')?.getAttribute('src')
   return src ? new URL(src, window.location.href).pathname : null
 }
+
+/** Versión que declara un SW ('retired' = SW de retiro); null si no responde en 1 s. */
+const workerVersion = (worker: ServiceWorker) => new Promise<string | null>(resolve => {
+  const channel = new MessageChannel()
+  const timer = window.setTimeout(() => resolve(null), 1000)
+  channel.port1.onmessage = e => { window.clearTimeout(timer); resolve(typeof e.data === 'string' ? e.data : null) }
+  try { worker.postMessage({ type: 'GET_VERSION' }, [channel.port2]) } catch { window.clearTimeout(timer); resolve(null) }
+})
 
 /** ¿La versión en espera contiene exactamente el código de esta página? */
 const workerHasEntry = (worker: ServiceWorker) => new Promise<boolean>(resolve => {

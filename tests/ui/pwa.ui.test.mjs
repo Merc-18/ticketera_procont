@@ -24,7 +24,7 @@ const V1B = 'v1b'
 const OUT = Object.fromEntries([V1, V2, V3, V1B, ROLLBACK].map(v => [v, join(ROOT, '.pwa-test-dist', v)]))
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg',
   '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.txt': 'text/plain' }
-let fixture, server, origin, browser, current = V1, failSw = false
+let fixture, server, origin, browser, current = V1, failSw = false, swFrom = null
 
 before(async () => {
   fixture = await startFixtureServer()
@@ -42,7 +42,7 @@ before(async () => {
     // Escritura lenta: cabeceras inmediatas y cuerpo 1,5 s después (fetch ya resolvió, el cuerpo sigue pendiente).
     if (path === '/__slow-write') { res.writeHead(200, { 'Content-Type': 'application/json' }); res.write('{"ok":'); setTimeout(() => res.end('true}'), 1500); return }
     if (path === '/sw.js' && failSw) { res.writeHead(503); res.end(); return } // /sw.js inalcanzable (servidor caído)
-    let file = join(OUT[current], path)
+    let file = join(OUT[path === '/sw.js' && swFrom ? swFrom : current], path)
     try { if (!(await stat(file)).isFile()) throw new Error() } catch { file = join(OUT[current], 'index.html') }
     const headers = { 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream' }
     if (path === '/sw.js') headers['Cache-Control'] = 'no-cache, no-store, must-revalidate'
@@ -72,7 +72,7 @@ async function cacheInventory(page) {
     const out = {}
     for (const name of await caches.keys()) {
       const cache = await caches.open(name); out[name.replace(/-[0-9a-f]{8}$/, '')] = []
-      for (const req of await cache.keys()) { const res = await cache.match(req); out[name.replace(/-[0-9a-f]{8}$/, '')].push({ url: req.url, body: (await res.clone().text()).slice(0, 200000) }) }
+      for (const req of await cache.keys()) { const res = await cache.match(req); out[name.replace(/-[0-9a-f]{8}$/, '')].push({ url: req.url, body: await res.clone().text() }) }
     }
     return out
   })
@@ -124,7 +124,10 @@ test('Cache Storage: solo estáticos públicos y ningún dato; aislamiento entre
     assert.equal(u.origin, origin, `solo propio origen: ${url}`)
     assert.match(u.pathname, /^\/($|assets\/|fonts\/|brand\/|icons\/|manifest\.webmanifest$)/, url)
     assert.equal(u.search, '', `sin parámetros: ${url}`)
-    for (const secret of [fixture.url, session.access_token, session.refresh_token, 'superadmin@simulado.invalid', kanbanProjects[0].title])
+    assert.ok(!url.startsWith(fixture.url), `ninguna respuesta de Supabase: ${url}`)
+    // Cuerpo COMPLETO. La URL de Supabase no se busca en los cuerpos: es configuración pública que Vite incrusta en el
+    // bundle (VITE_SUPABASE_URL) y que cualquiera descarga; los datos de Supabase se excluyen por origen (línea anterior).
+    for (const secret of [session.access_token, session.refresh_token, 'superadmin@simulado.invalid', kanbanProjects[0].title])
       assert.ok(!body.includes(secret), `${url} no contiene ${secret}`)
   }
   assert.ok(entries.some(e => /\/assets\/index-.*\.js$/.test(e.url)), 'el bundle principal queda en caché para el shell')
@@ -375,6 +378,42 @@ test('Rollback sin poder descargar /sw.js: no se da de baja con el SW anterior a
   await page.waitForFunction(async () => !(await navigator.serviceWorker.getRegistration()) && (await caches.keys()).length === 0, null, { timeout: 20000 })
   assert.deepEqual(page.errors, []); await ctx.close()
   current = V1
+})
+
+test('Rollback con /sw.js aún sin cambiar (update() resuelve sin el SW de retiro): no se da de baja y reintenta', async () => {
+  current = V1
+  const { ctx, page } = await context()
+  await page.goto(origin + '/portal'); await swReady(page); await page.reload(); await swReady(page)
+  current = ROLLBACK; swFrom = V1 // p. ej. una caché HTTP intermedia aún entrega el SW anterior
+  try {
+    await page.reload(); await page.getByTestId('build-version').filter({ hasText: '202612011703' }).waitFor()
+    await page.waitForTimeout(12000)
+    const state = await page.evaluate(async () => ({ regs: (await navigator.serviceWorker.getRegistrations()).length, caches: (await caches.keys()).length, controller: !!navigator.serviceWorker.controller }))
+    assert.deepEqual(state, { regs: 1, caches: 1, controller: true }, 'con el SW anterior activo no hay unregister() ni borrado de cachés')
+  } finally { swFrom = null }
+  await page.evaluate(() => window.dispatchEvent(new Event('online')))
+  await page.waitForFunction(async () => !(await navigator.serviceWorker.getRegistration()) && (await caches.keys()).length === 0, null, { timeout: 20000 })
+  assert.deepEqual(page.errors, []); await ctx.close()
+  current = V1
+})
+
+test('Avisos PWA bajo los diálogos: un diálogo abierto en móvil nunca queda tapado por el aviso', async () => {
+  current = V1
+  const { ctx, page } = await context({ viewport: { width: 390, height: 844 } })
+  await page.goto(origin + '/portal'); await swReady(page)
+  await ctx.setOffline(true)
+  const notice = page.locator('.pwa-notice.is-offline'); await notice.waitFor()
+  await page.getByRole('button', { name: /Acceso del equipo de TI/ }).click()
+  const submit = page.getByRole('button', { name: 'Ingresar al sistema' }); await submit.waitFor()
+  const covered = await page.evaluate(() => {
+    const n = document.querySelector('.pwa-notice.is-offline').getBoundingClientRect()
+    const top = document.elementFromPoint(n.left + n.width / 2, n.top + n.height / 2)
+    return !!top && !top.closest('.pwa-notices')
+  })
+  assert.ok(covered, 'el diálogo (o su fondo) queda por encima del aviso')
+  const box = await submit.boundingBox()
+  assert.ok(await page.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest('button')?.textContent?.includes('Ingresar al sistema'), [box.x + box.width / 2, box.y + box.height / 2]), 'el botón del diálogo es pulsable')
+  await ctx.setOffline(false); assert.deepEqual(page.errors, []); await ctx.close()
 })
 
 test('Instalación discreta: botón nativo (Windows/Android), instrucciones en iOS y oculto en modo standalone', async () => {

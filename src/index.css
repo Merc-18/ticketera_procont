@@ -1095,7 +1095,7 @@ html[data-input=keyboard] .is-drop-animating[data-rfd-draggable-id] { transition
 .assignee-check-option:focus-within { outline: 2px solid var(--p-focus); outline-offset: -2px; }
 
 /* ─── PWA-01 (01/12/2026): avisos, instalación discreta y adaptación móvil ─────────────────────────────────── */
-.pwa-notices { position: fixed; z-index: 80; left: 50%; transform: translateX(-50%); display: grid; gap: 8px;
+.pwa-notices { position: fixed; z-index: 45; /* bajo los diálogos (50–70): nunca tapa sus botones */ left: 50%; transform: translateX(-50%); display: grid; gap: 8px;
   bottom: calc(12px + env(safe-area-inset-bottom)); width: min(560px, calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
   pointer-events: none; }
 .pwa-notice { pointer-events: auto; display: flex; align-items: center; gap: 10px; margin: 0; padding: 10px 12px 10px 14px;
